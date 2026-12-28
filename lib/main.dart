@@ -29,7 +29,7 @@ class App extends ConsumerWidget {
     final themeMode = ref.watch(themeModeControllerProvider);
 
     return MaterialApp.router(
-      title: 'Flutter Starter',
+      title: 'Hazina — Chama & SACCO OS',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

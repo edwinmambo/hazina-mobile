@@ -12,7 +12,8 @@ part of 'theme_controller.dart';
 @ProviderFor(ThemeModeController)
 final themeModeControllerProvider = ThemeModeControllerProvider._();
 
-final class ThemeModeControllerProvider extends $NotifierProvider<ThemeModeController, ThemeMode> {
+final class ThemeModeControllerProvider
+    extends $NotifierProvider<ThemeModeController, ThemeMode> {
   ThemeModeControllerProvider._()
     : super(
         from: null,
@@ -33,11 +34,15 @@ final class ThemeModeControllerProvider extends $NotifierProvider<ThemeModeContr
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(ThemeMode value) {
-    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<ThemeMode>(value));
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ThemeMode>(value),
+    );
   }
 }
 
-String _$themeModeControllerHash() => r'62e65238813c68af5dd08c23ff69ed66a7b288b7';
+String _$themeModeControllerHash() =>
+    r'62e65238813c68af5dd08c23ff69ed66a7b288b7';
 
 abstract class _$ThemeModeController extends $Notifier<ThemeMode> {
   ThemeMode build();

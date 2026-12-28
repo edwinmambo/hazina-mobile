@@ -1,0 +1,566 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter_starter/core/database/app_database.dart';
+import 'package:flutter_starter/core/network/dio_client.dart';
+import 'package:flutter_starter/core/sync/sync_models.dart';
+import 'package:flutter_starter/core/utils/connectivity_provider.dart';
+import 'package:flutter_starter/core/utils/formatters.dart';
+import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'sync_controller.g.dart';
+
+class SyncState {
+  const new({this.isSyncing = false, this.lastSyncedAt, this.lastMessage});
+
+  final bool isSyncing;
+  final DateTime? lastSyncedAt;
+  final String? lastMessage;
+
+  SyncState copyWith({bool? isSyncing, DateTime? lastSyncedAt, String? lastMessage}) {
+    return SyncState(
+      isSyncing: isSyncing ?? this.isSyncing,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      lastMessage: lastMessage ?? this.lastMessage,
+    );
+  }
+}
+
+@Riverpod(keepAlive: true)
+Stream<List<SyncOpItem>> pendingSyncOpsStream(Ref ref) {
+  return ref
+      .watch(appDatabaseProvider)
+      .watchPendingSyncOps()
+      .map(
+        (rows) => rows
+            .map(
+              (r) => SyncOpItem(
+                id: r.id,
+                idempotencyKey: r.idempotencyKey,
+                groupId: r.groupId,
+                entityType: r.entityType,
+                httpMethod: r.httpMethod,
+                status: r.status,
+                lastError: r.lastError,
+              ),
+            )
+            .toList(),
+      );
+}
+
+@riverpod
+Stream<MemberSummaryItem?> activeMemberSummary(Ref ref, String groupId) {
+  return ref.watch(appDatabaseProvider).watchMemberSummary(groupId).map((row) {
+    if (row == null) return null;
+    return MemberSummaryItem(
+      groupId: row.groupId,
+      membershipId: row.membershipId,
+      currency: row.currency,
+      savingsBalance: row.savingsBalance,
+      welfareBalance: row.welfareBalance,
+      totalEquity: row.totalEquity,
+      activeLoanPrincipal: row.activeLoanPrincipal,
+      unpaidFines: row.unpaidFines,
+      monthlyContributionTarget: row.monthlyContributionTarget,
+      currentMonthPaid: row.currentMonthPaid,
+      contributionStreakMonths: row.contributionStreakMonths,
+      nextDueDate: row.nextDueDate,
+      sparklineJson: row.sparklineJson,
+    );
+  });
+}
+
+@riverpod
+Stream<List<MemberItem>> groupMembersStream(Ref ref, String groupId) {
+  return ref
+      .watch(appDatabaseProvider)
+      .watchMembers(groupId)
+      .map(
+        (rows) => rows
+            .map(
+              (r) => MemberItem(
+                id: r.id,
+                groupId: r.groupId,
+                fullName: r.fullName,
+                phone: r.phone,
+                role: r.role,
+                savings: r.savings,
+                loanPrincipal: r.loanPrincipal,
+              ),
+            )
+            .toList(),
+      );
+}
+
+@riverpod
+Stream<List<ContributionItem>> groupContributionsStream(Ref ref, String groupId) {
+  return ref
+      .watch(appDatabaseProvider)
+      .watchContributions(groupId)
+      .map(
+        (rows) => rows
+            .map(
+              (r) => ContributionItem(
+                id: r.id,
+                groupId: r.groupId,
+                memberName: r.memberName,
+                category: r.category,
+                amount: r.amount,
+                periodMonth: r.periodMonth,
+                paymentMethod: r.paymentMethod,
+                externalRef: r.externalRef,
+                paidAt: r.paidAt,
+                syncStatus: r.syncStatus,
+                idempotencyKey: r.idempotencyKey,
+              ),
+            )
+            .toList(),
+      );
+}
+
+@riverpod
+Stream<List<MeetingItem>> groupMeetingsStream(Ref ref, String groupId) {
+  return ref
+      .watch(appDatabaseProvider)
+      .watchMeetings(groupId)
+      .map(
+        (rows) => rows
+            .map(
+              (r) => MeetingItem(
+                id: r.id,
+                groupId: r.groupId,
+                title: r.title,
+                scheduledAt: r.scheduledAt,
+                location: r.location,
+                minutes: r.minutes,
+                attendancesJson: r.attendancesJson,
+                syncStatus: r.syncStatus,
+                idempotencyKey: r.idempotencyKey,
+              ),
+            )
+            .toList(),
+      );
+}
+
+@Riverpod(keepAlive: true)
+class SyncController extends _$SyncController {
+  @override
+  SyncState build() {
+    ref
+      ..listen<AsyncValue<bool>>(isOnlineProvider, (previous, next) {
+        final wasOffline = previous?.value == false;
+        final nowOnline = next.value == true;
+        if (wasOffline && nowOnline) {
+          unawaited(syncNow());
+        }
+      })
+      ..listen(authControllerProvider, (prev, next) {
+        final groupId = next.activeMembership?.groupId;
+        if (groupId != null && groupId != prev?.activeMembership?.groupId) {
+          unawaited(syncNow());
+        }
+      });
+
+    return const SyncState();
+  }
+
+  Future<void> syncNow() async {
+    if (state.isSyncing) return;
+    final auth = ref.read(authControllerProvider);
+    final activeGroup = auth.activeMembership?.groupId;
+    if (!auth.isAuthenticated || activeGroup == null) return;
+
+    final simulatedOffline = ref.read(simulatedOfflineProvider);
+    final online = !simulatedOffline && (ref.read(isOnlineProvider).value ?? false);
+    if (!online) {
+      state = state.copyWith(lastMessage: 'Offline — changes queued in local Drift SQLite');
+      return;
+    }
+
+    state = state.copyWith(isSyncing: true);
+    try {
+      await _flushPendingOutbox();
+      if (!ref.mounted) return;
+      await refreshGroupCaches(activeGroup);
+      if (!ref.mounted) return;
+      state = SyncState(
+        lastSyncedAt: DateTime.now(),
+        lastMessage: 'All records synced with Hazina Ledger',
+      );
+    } on Object {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isSyncing: false,
+        lastMessage: 'Using offline SQLite cache — sync will retry on reconnect',
+      );
+    }
+  }
+
+  Future<void> _flushPendingOutbox() async {
+    final db = ref.read(appDatabaseProvider);
+    final dio = ref.read(dioClientProvider);
+    final queue = await db.getOutboxQueue();
+
+    for (final op in queue) {
+      final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
+      try {
+        if (op.httpMethod == 'PUT') {
+          await dio.put<dynamic>(op.endpoint, data: payload);
+        } else {
+          await dio.post<dynamic>(op.endpoint, data: payload);
+        }
+        await db.markSyncOpCompleted(op);
+      } on DioException catch (e) {
+        final reason = e.response?.data is Map<String, dynamic>
+            ? ((e.response!.data as Map<String, dynamic>)['message']?.toString() ??
+                  'Server validation error')
+            : (e.message ?? 'Network timeout');
+        await db.markSyncOpFailed(op, reason);
+      } on Object catch (e) {
+        await db.markSyncOpFailed(op, e.toString());
+      }
+    }
+  }
+
+  Future<void> refreshGroupCaches(String groupId) async {
+    final dio = ref.read(dioClientProvider);
+    final db = ref.read(appDatabaseProvider);
+
+    final responses = await Future.wait<Response<dynamic>>([
+      dio.get<List<dynamic>>('/groups'),
+      dio.get<Map<String, dynamic>>('/groups/$groupId/contributions/me'),
+      dio.get<List<dynamic>>('/groups/$groupId/members'),
+      dio.get<Map<String, dynamic>>('/groups/$groupId/contributions?limit=30'),
+      dio.get<List<dynamic>>('/groups/$groupId/meetings'),
+    ]);
+
+    final groupsJson = (responses[0].data as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    await db.upsertGroups(
+      groupsJson
+          .map(
+            (g) => CachedGroupsCompanion.insert(
+              id: g['id'] as String,
+              name: g['name'] as String,
+              currency: Value(g['currency'] as String? ?? 'KES'),
+              inviteCode: g['inviteCode'] as String? ?? '',
+              myRole: g['myRole'] as String? ?? 'MEMBER',
+              myMembershipId: g['myMembershipId'] as String? ?? '',
+              memberCount: Value(g['memberCount'] as int? ?? 1),
+              poolBalance: Value(g['poolBalance'] as String? ?? '0.00'),
+              totalSavings: Value(g['totalSavings'] as String? ?? '0.00'),
+              activeLoansPrincipal: Value(g['activeLoansPrincipal'] as String? ?? '0.00'),
+              contributionAmount: Value(g['contributionAmount'] as String? ?? '5000.00'),
+            ),
+          )
+          .toList(),
+    );
+
+    final meJson = responses[1].data as Map<String, dynamic>? ?? {};
+    await db.upsertMemberSummary(
+      CachedMemberSummariesCompanion.insert(
+        groupId: groupId,
+        membershipId: meJson['membershipId'] as String? ?? '',
+        currency: Value(meJson['currency'] as String? ?? 'KES'),
+        savingsBalance: Value(meJson['savingsBalance'] as String? ?? '0.00'),
+        welfareBalance: Value(meJson['welfareBalance'] as String? ?? '0.00'),
+        totalEquity: Value(meJson['totalEquity'] as String? ?? '0.00'),
+        activeLoanPrincipal: Value(meJson['activeLoanPrincipal'] as String? ?? '0.00'),
+        unpaidFines: Value(meJson['unpaidFines'] as String? ?? '0.00'),
+        monthlyContributionTarget: Value(
+          meJson['monthlyContributionTarget'] as String? ?? '5000.00',
+        ),
+        currentMonthPaid: Value(meJson['currentMonthPaid'] as bool? ?? false),
+        contributionStreakMonths: Value(meJson['contributionStreakMonths'] as int? ?? 0),
+        nextDueDate: Value(meJson['nextDueDate'] as String? ?? ''),
+        sparklineJson: Value(jsonEncode(meJson['sparkline'] ?? const <dynamic>[])),
+        activeLoansJson: Value(jsonEncode(meJson['activeLoans'] ?? const <dynamic>[])),
+      ),
+    );
+
+    final membersJson = (responses[2].data as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    await db.replaceMembers(
+      groupId,
+      membersJson.map((m) {
+        final user = m['user'] as Map<String, dynamic>? ?? {};
+        final balances = m['balances'] as Map<String, dynamic>? ?? {};
+        return CachedMembersCompanion.insert(
+          id: m['id'] as String,
+          groupId: groupId,
+          fullName: user['fullName'] as String? ?? 'Member',
+          phone: user['phone'] as String? ?? '',
+          role: m['role'] as String? ?? 'MEMBER',
+          savings: Value(balances['savings'] as String? ?? '0.00'),
+          loanPrincipal: Value(balances['loanPrincipal'] as String? ?? '0.00'),
+        );
+      }).toList(),
+    );
+
+    final contribsBody = responses[3].data as Map<String, dynamic>? ?? {};
+    final contribsItems = (contribsBody['items'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    await db.replaceSyncedContributions(
+      groupId,
+      contribsItems.map((c) {
+        final mem = c['membership'] as Map<String, dynamic>? ?? {};
+        final user = mem['user'] as Map<String, dynamic>? ?? {};
+        return CachedContributionsCompanion.insert(
+          id: c['id'] as String,
+          groupId: groupId,
+          memberName: user['fullName'] as String? ?? 'Member',
+          category: c['category'] as String? ?? 'MONTHLY_DUES',
+          amount: c['amount']?.toString() ?? '0.00',
+          periodMonth: c['periodMonth'] as String? ?? currentPeriodMonth(),
+          paymentMethod: c['paymentMethod'] as String? ?? 'MPESA',
+          externalRef: Value(c['externalRef'] as String?),
+          paidAt: DateTime.tryParse(c['paidAt']?.toString() ?? '') ?? DateTime.now(),
+          syncStatus: const Value('synced'),
+          idempotencyKey: c['id'] as String,
+        );
+      }).toList(),
+    );
+
+    final meetingsJson = (responses[4].data as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    await db.replaceSyncedMeetings(
+      groupId,
+      meetingsJson.map((mt) {
+        final attList = (mt['attendances'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map((a) {
+              final mem = a['membership'] as Map<String, dynamic>? ?? {};
+              final user = mem['user'] as Map<String, dynamic>? ?? {};
+              return {
+                'membershipId': a['membershipId'] ?? mem['id'] ?? '',
+                'fullName': user['fullName'] ?? 'Member',
+                'status': a['status'] ?? 'PRESENT',
+                'notes': a['notes'],
+              };
+            })
+            .toList();
+        return CachedMeetingsCompanion.insert(
+          id: mt['id'] as String,
+          groupId: groupId,
+          title: mt['title'] as String? ?? 'Chama Meeting',
+          scheduledAt: DateTime.tryParse(mt['scheduledAt']?.toString() ?? '') ?? DateTime.now(),
+          location: Value(mt['location'] as String?),
+          minutes: Value(mt['minutes'] as String?),
+          attendancesJson: Value(jsonEncode(attList)),
+          syncStatus: const Value('synced'),
+          idempotencyKey: mt['idempotencyKey'] as String? ?? (mt['id'] as String),
+        );
+      }).toList(),
+    );
+  }
+
+  Future<void> queueManualContribution({
+    required String groupId,
+    required String membershipId,
+    required String memberName,
+    required String amount,
+    required String category,
+    required String paymentMethod,
+    String? externalRef,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    final idemKey = generateUuidV4();
+    final localId = 'local-$idemKey';
+    final now = DateTime.now().toUtc();
+    final period = currentPeriodMonth(now);
+
+    final payload = {
+      'idempotencyKey': idemKey,
+      'membershipId': membershipId,
+      'category': category,
+      'amount': amount,
+      'periodMonth': period,
+      'paymentMethod': paymentMethod,
+      if (externalRef != null && externalRef.trim().isNotEmpty) 'externalRef': externalRef.trim(),
+      'paidAt': now.toIso8601String(),
+    };
+
+    await db.upsertLocalContribution(
+      CachedContributionsCompanion.insert(
+        id: localId,
+        groupId: groupId,
+        memberName: memberName,
+        category: category,
+        amount: amount,
+        periodMonth: period,
+        paymentMethod: paymentMethod,
+        externalRef: Value(externalRef),
+        paidAt: now,
+        syncStatus: const Value('pending'),
+        idempotencyKey: idemKey,
+      ),
+    );
+
+    await db.enqueueSyncOp(
+      PendingSyncOpsCompanion.insert(
+        idempotencyKey: idemKey,
+        groupId: groupId,
+        entityType: 'CONTRIBUTION',
+        localEntityId: localId,
+        endpoint: '/groups/$groupId/contributions',
+        httpMethod: 'POST',
+        payloadJson: jsonEncode(payload),
+      ),
+    );
+
+    final online =
+        !ref.read(simulatedOfflineProvider) && (ref.read(isOnlineProvider).value ?? false);
+    if (online) {
+      await syncNow();
+    }
+  }
+
+  Future<void> saveOfflineMeetingAttendance({
+    required MeetingItem meeting,
+    required String minutes,
+    required List<Map<String, dynamic>> attendances,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    final idemKey = generateUuidV4();
+    final isLocalNewMeeting = meeting.id.startsWith('local-');
+
+    await db.upsertLocalMeeting(
+      CachedMeetingsCompanion(
+        id: Value(meeting.id),
+        groupId: Value(meeting.groupId),
+        title: Value(meeting.title),
+        scheduledAt: Value(meeting.scheduledAt),
+        location: Value(meeting.location),
+        minutes: Value(minutes),
+        attendancesJson: Value(jsonEncode(attendances)),
+        syncStatus: const Value('pending'),
+        idempotencyKey: Value(meeting.idempotencyKey),
+      ),
+    );
+
+    final apiAttendances = attendances
+        .map(
+          (a) => {
+            'membershipId': a['membershipId'],
+            'status': a['status'],
+            if (a['notes'] != null && a['notes'].toString().isNotEmpty) 'notes': a['notes'],
+          },
+        )
+        .toList();
+
+    if (isLocalNewMeeting) {
+      await db.enqueueSyncOp(
+        PendingSyncOpsCompanion.insert(
+          idempotencyKey: meeting.idempotencyKey,
+          groupId: meeting.groupId,
+          entityType: 'MEETING_CREATE',
+          localEntityId: meeting.id,
+          endpoint: '/groups/${meeting.groupId}/meetings',
+          httpMethod: 'POST',
+          payloadJson: jsonEncode({
+            'idempotencyKey': meeting.idempotencyKey,
+            'title': meeting.title,
+            'scheduledAt': meeting.scheduledAt.toUtc().toIso8601String(),
+            if (meeting.location != null) 'location': meeting.location,
+            'minutes': minutes,
+            'attendances': apiAttendances,
+          }),
+        ),
+      );
+    } else {
+      await db.enqueueSyncOp(
+        PendingSyncOpsCompanion.insert(
+          idempotencyKey: idemKey,
+          groupId: meeting.groupId,
+          entityType: 'MEETING_ATTENDANCE',
+          localEntityId: meeting.id,
+          endpoint: '/groups/${meeting.groupId}/meetings/${meeting.id}/attendance',
+          httpMethod: 'PUT',
+          payloadJson: jsonEncode({
+            'idempotencyKey': idemKey,
+            'minutes': minutes,
+            'attendances': apiAttendances,
+          }),
+        ),
+      );
+    }
+
+    final online =
+        !ref.read(simulatedOfflineProvider) && (ref.read(isOnlineProvider).value ?? false);
+    if (online) {
+      await syncNow();
+    }
+  }
+
+  Future<void> createOfflineMeeting({
+    required String groupId,
+    required String title,
+    required String location,
+    required String minutes,
+    required List<MemberItem> members,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    final idemKey = generateUuidV4();
+    final localId = 'local-$idemKey';
+    final now = DateTime.now().toUtc();
+
+    final attendances = members
+        .map(
+          (m) => <String, dynamic>{
+            'membershipId': m.id,
+            'fullName': m.fullName,
+            'status': 'PRESENT',
+            'notes': null,
+          },
+        )
+        .toList();
+
+    await db.upsertLocalMeeting(
+      CachedMeetingsCompanion.insert(
+        id: localId,
+        groupId: groupId,
+        title: title,
+        scheduledAt: now,
+        location: Value(location.isEmpty ? null : location),
+        minutes: Value(minutes),
+        attendancesJson: Value(jsonEncode(attendances)),
+        syncStatus: const Value('pending'),
+        idempotencyKey: idemKey,
+      ),
+    );
+
+    await db.enqueueSyncOp(
+      PendingSyncOpsCompanion.insert(
+        idempotencyKey: idemKey,
+        groupId: groupId,
+        entityType: 'MEETING_CREATE',
+        localEntityId: localId,
+        endpoint: '/groups/$groupId/meetings',
+        httpMethod: 'POST',
+        payloadJson: jsonEncode({
+          'idempotencyKey': idemKey,
+          'title': title,
+          'scheduledAt': now.toIso8601String(),
+          if (location.isNotEmpty) 'location': location,
+          'minutes': minutes,
+          'attendances': attendances
+              .map((a) => {'membershipId': a['membershipId'], 'status': a['status']})
+              .toList(),
+        }),
+      ),
+    );
+
+    final online =
+        !ref.read(simulatedOfflineProvider) && (ref.read(isOnlineProvider).value ?? false);
+    if (online) {
+      await syncNow();
+    }
+  }
+}

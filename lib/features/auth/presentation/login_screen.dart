@@ -1,0 +1,226 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
+import 'package:gap/gap.dart';
+import 'package:material_ui/material_ui.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
+  const new({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _identifierCtrl = TextEditingController(text: 'treasurer@hazina.demo');
+  final _passwordCtrl = TextEditingController(text: 'Hazina#2026');
+  final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _inviteCtrl = TextEditingController(text: 'HZN-TWENDE');
+  bool _registerMode = false;
+
+  static const _demos = [
+    ('Wanjiku · CHAIR', 'chair@hazina.demo'),
+    ('Otieno · TREASURER', 'treasurer@hazina.demo'),
+    ('Amina · SECRETARY', 'secretary@hazina.demo'),
+    ('Kamau · MEMBER', 'kamau@hazina.demo'),
+  ];
+
+  @override
+  void dispose() {
+    _identifierCtrl.dispose();
+    _passwordCtrl.dispose();
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _inviteCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final notifier = ref.read(authControllerProvider.notifier);
+    if (_registerMode) {
+      await notifier.register(
+        fullName: _nameCtrl.text,
+        email: _identifierCtrl.text,
+        phone: _phoneCtrl.text,
+        password: _passwordCtrl.text,
+        inviteCode: _inviteCtrl.text,
+      );
+    } else {
+      await notifier.login(identifier: _identifierCtrl.text, password: _passwordCtrl.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = ref.watch(authControllerProvider);
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              shrinkWrap: true,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: colorScheme.primary,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        'H',
+                        style: TextStyle(
+                          color: colorScheme.onPrimary,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const Gap(12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Hazina',
+                            style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          Text(
+                            'Offline-First Chama & SACCO OS',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const Gap(24),
+                Text(
+                  _registerMode ? 'Create your Hazina account' : 'Sign in to your Chama',
+                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const Gap(16),
+                if (auth.errorMessage != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      auth.errorMessage!,
+                      style: TextStyle(color: colorScheme.onErrorContainer, fontSize: 13),
+                    ),
+                  ),
+                  const Gap(16),
+                ],
+                if (_registerMode) ...[
+                  TextField(
+                    controller: _nameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const Gap(12),
+                  TextField(
+                    controller: _phoneCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Kenyan M-Pesa Phone (07XXXXXXXX)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const Gap(12),
+                ],
+                TextField(
+                  controller: _identifierCtrl,
+                  decoration: InputDecoration(
+                    labelText: _registerMode ? 'Email Address' : 'Email or Kenyan Phone',
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const Gap(12),
+                TextField(
+                  controller: _passwordCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                if (_registerMode) ...[
+                  const Gap(12),
+                  TextField(
+                    controller: _inviteCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Chama Invite Code (optional)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+                const Gap(18),
+                FilledButton(
+                  onPressed: auth.isBusy ? null : () => unawaited(_submit()),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      auth.isBusy
+                          ? 'Authenticating...'
+                          : (_registerMode ? 'Create Account' : 'Sign In'),
+                    ),
+                  ),
+                ),
+                const Gap(12),
+                TextButton(
+                  onPressed: () => setState(() => _registerMode = !_registerMode),
+                  child: Text(
+                    _registerMode
+                        ? 'Already have an account? Sign In'
+                        : 'New to Hazina? Create Account',
+                  ),
+                ),
+                if (!_registerMode) ...[
+                  const Divider(height: 28),
+                  Text(
+                    'Quick Demo Roles (Kilimani Twende Chama):',
+                    style: textTheme.labelMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                  const Gap(10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (label, email) in _demos)
+                        ActionChip(
+                          label: Text(label, style: const TextStyle(fontSize: 12)),
+                          onPressed: auth.isBusy
+                              ? null
+                              : () {
+                                  _identifierCtrl.text = email;
+                                  _passwordCtrl.text = 'Hazina#2026';
+                                  unawaited(_submit());
+                                },
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

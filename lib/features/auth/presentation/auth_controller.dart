@@ -1,0 +1,222 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_starter/core/database/app_database.dart';
+import 'package:flutter_starter/core/network/dio_client.dart';
+import 'package:flutter_starter/core/storage/prefs_provider.dart';
+import 'package:flutter_starter/core/storage/secure_storage.dart';
+import 'package:flutter_starter/features/auth/domain/auth_models.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'auth_controller.g.dart';
+
+@Riverpod(keepAlive: true)
+class AuthController extends _$AuthController {
+  static const _profileKey = 'hazina_cached_profile_v1';
+  static const _activeGroupKey = 'hazina_active_group_v1';
+
+  @override
+  AuthSessionState build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final raw = prefs.getString(_profileKey);
+    if (raw == null || raw.isEmpty) {
+      return AuthSessionState.unauthenticated;
+    }
+
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final userMap = decoded['user'] as Map<String, dynamic>?;
+      final list = (decoded['memberships'] as List<dynamic>? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .map(MobileMembership.fromJson)
+          .toList();
+      if (userMap == null) {
+        return AuthSessionState.unauthenticated;
+      }
+      final savedGroup = prefs.getString(_activeGroupKey);
+      final validGroup = list.any((m) => m.groupId == savedGroup)
+          ? savedGroup
+          : (list.isNotEmpty ? list.first.groupId : null);
+
+      return AuthSessionState(
+        user: MobileUserProfile.fromJson(userMap),
+        memberships: list,
+        activeGroupId: validGroup,
+      );
+    } on Object {
+      return AuthSessionState.unauthenticated;
+    }
+  }
+
+  Future<bool> login({required String identifier, required String password}) async {
+    state = state.copyWith(isBusy: true, clearError: true);
+    try {
+      final dio = ref.read(dioClientProvider);
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {'identifier': identifier.trim(), 'password': password},
+      );
+      if (!ref.mounted) return false;
+      final data = res.data;
+      if (data == null) {
+        state = state.copyWith(isBusy: false, errorMessage: 'Empty server response');
+        return false;
+      }
+      await _persistAuthResponse(data);
+      return true;
+    } on DioException catch (e) {
+      if (!ref.mounted) return false;
+      final msg = _extractErrorMessage(e, 'Invalid email/phone or password');
+      state = state.copyWith(isBusy: false, errorMessage: msg);
+      return false;
+    } on Object {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isBusy: false, errorMessage: 'Could not reach Hazina server');
+      return false;
+    }
+  }
+
+  Future<bool> register({
+    required String fullName,
+    required String email,
+    required String phone,
+    required String password,
+    String? inviteCode,
+  }) async {
+    state = state.copyWith(isBusy: true, clearError: true);
+    try {
+      final dio = ref.read(dioClientProvider);
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/register',
+        data: {
+          'fullName': fullName.trim(),
+          'email': email.trim(),
+          'phone': phone.trim(),
+          'password': password,
+          if (inviteCode != null && inviteCode.trim().isNotEmpty) 'inviteCode': inviteCode.trim(),
+        },
+      );
+      if (!ref.mounted) return false;
+      final data = res.data;
+      if (data == null) {
+        state = state.copyWith(isBusy: false, errorMessage: 'Empty server response');
+        return false;
+      }
+      await _persistAuthResponse(data);
+      return true;
+    } on DioException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isBusy: false,
+        errorMessage: _extractErrorMessage(e, 'Registration failed'),
+      );
+      return false;
+    } on Object {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isBusy: false, errorMessage: 'Registration failed');
+      return false;
+    }
+  }
+
+  Future<void> selectGroup(String groupId) async {
+    state = state.copyWith(activeGroupId: groupId);
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString(_activeGroupKey, groupId);
+  }
+
+  Future<bool> joinGroupByCode(String inviteCode) async {
+    try {
+      final dio = ref.read(dioClientProvider);
+      await dio.post<Map<String, dynamic>>('/groups/join', data: {'inviteCode': inviteCode.trim()});
+      await refreshMemberships();
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<void> refreshMemberships() async {
+    try {
+      final dio = ref.read(dioClientProvider);
+      final res = await dio.get<Map<String, dynamic>>('/auth/me');
+      if (!ref.mounted) return;
+      final data = res.data;
+      if (data == null) return;
+
+      final user = MobileUserProfile.fromJson(data['user'] as Map<String, dynamic>);
+      final list = (data['memberships'] as List<dynamic>? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .map(MobileMembership.fromJson)
+          .toList();
+
+      final currentGroup = state.activeGroupId;
+      final activeId = list.any((m) => m.groupId == currentGroup)
+          ? currentGroup
+          : (list.isNotEmpty ? list.first.groupId : null);
+
+      final prefs = ref.read(sharedPreferencesProvider);
+      await prefs.setString(
+        _profileKey,
+        jsonEncode({'user': user.toJson(), 'memberships': list.map((m) => m.toJson()).toList()}),
+      );
+      if (activeId != null) {
+        await prefs.setString(_activeGroupKey, activeId);
+      }
+      if (!ref.mounted) return;
+      state = AuthSessionState(user: user, memberships: list, activeGroupId: activeId);
+    } on Object {
+      // Keep offline cached memberships intact when offline
+    }
+  }
+
+  Future<void> logout() async {
+    final secure = ref.read(secureStorageProvider);
+    final prefs = ref.read(sharedPreferencesProvider);
+    final db = ref.read(appDatabaseProvider);
+
+    await secure.delete(key: TokenStorageKeys.accessToken);
+    await secure.delete(key: TokenStorageKeys.refreshToken);
+    await prefs.remove(_profileKey);
+    await prefs.remove(_activeGroupKey);
+    await db.clearAllCaches();
+    if (!ref.mounted) return;
+    state = AuthSessionState.unauthenticated;
+  }
+
+  Future<void> _persistAuthResponse(Map<String, dynamic> data) async {
+    final secure = ref.read(secureStorageProvider);
+    final prefs = ref.read(sharedPreferencesProvider);
+
+    final accessToken = data['accessToken'] as String? ?? '';
+    final refreshToken = data['refreshToken'] as String? ?? '';
+    final user = MobileUserProfile.fromJson(data['user'] as Map<String, dynamic>);
+    final list = (data['memberships'] as List<dynamic>? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map(MobileMembership.fromJson)
+        .toList();
+
+    await secure.write(key: TokenStorageKeys.accessToken, value: accessToken);
+    await secure.write(key: TokenStorageKeys.refreshToken, value: refreshToken);
+
+    final activeGroupId = list.isNotEmpty ? list.first.groupId : null;
+    await prefs.setString(
+      _profileKey,
+      jsonEncode({'user': user.toJson(), 'memberships': list.map((m) => m.toJson()).toList()}),
+    );
+    if (activeGroupId != null) {
+      await prefs.setString(_activeGroupKey, activeGroupId);
+    }
+
+    if (!ref.mounted) return;
+    state = AuthSessionState(user: user, memberships: list, activeGroupId: activeGroupId);
+  }
+
+  String _extractErrorMessage(DioException err, String fallback) {
+    final data = err.response?.data;
+    if (data is Map<String, dynamic>) {
+      final msg = data['message'];
+      if (msg is String && msg.isNotEmpty) return msg;
+    }
+    return fallback;
+  }
+}
