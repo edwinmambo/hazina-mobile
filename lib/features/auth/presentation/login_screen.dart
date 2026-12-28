@@ -19,11 +19,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordCtrl = TextEditingController(text: 'Hazina#2026');
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
-  final _inviteCtrl = TextEditingController(text: 'HZN-TWENDE');
+  final _inviteCtrl = TextEditingController(text: 'HZN-COUSINS');
   bool _registerMode = false;
 
   static const _demos = [
     ('Wanjiku · CHAIR', 'chair@hazina.demo'),
+    ('Brian · Asst CHAIR', 'brian@hazina.demo'),
     ('Otieno · TREASURER', 'treasurer@hazina.demo'),
     ('Amina · SECRETARY', 'secretary@hazina.demo'),
     ('Kamau · MEMBER', 'kamau@hazina.demo'),
@@ -53,8 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             controller: urlCtrl,
             decoration: const InputDecoration(
               labelText: 'Hazina API Base URL',
-              hintText: 'http://192.168.1.100:3000/api/v1',
-              border: OutlineInputBorder(),
+              hintText: 'http://192.168.100.2:3000/api/v1',
             ),
           ),
           actions: [
@@ -116,11 +116,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 46,
+                      height: 46,
                       decoration: BoxDecoration(
                         color: colorScheme.primary,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -142,7 +142,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           Text(
-                            'Offline-First Chama & SACCO OS',
+                            'Transparent Chama & Merry-Go-Round OS',
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -158,94 +158,93 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ],
                 ),
                 const Gap(24),
-                Text(
-                  _registerMode ? 'Create your Hazina account' : 'Sign in to your Chama',
-                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const Gap(16),
-                if (auth.errorMessage != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: colorScheme.errorContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      auth.errorMessage!,
-                      style: TextStyle(color: colorScheme.onErrorContainer, fontSize: 13),
-                    ),
-                  ),
-                  const Gap(16),
-                ],
-                if (_registerMode) ...[
-                  TextField(
-                    controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Full Name',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const Gap(12),
-                  TextField(
-                    controller: _phoneCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Kenyan M-Pesa Phone (07XXXXXXXX)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const Gap(12),
-                ],
-                TextField(
-                  controller: _identifierCtrl,
-                  decoration: InputDecoration(
-                    labelText: _registerMode ? 'Email Address' : 'Email or Kenyan Phone',
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const Gap(12),
-                TextField(
-                  controller: _passwordCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                if (_registerMode) ...[
-                  const Gap(12),
-                  TextField(
-                    controller: _inviteCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Chama Invite Code (optional)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ],
-                const Gap(18),
-                FilledButton(
-                  onPressed: auth.isBusy ? null : () => unawaited(_submit()),
+                Card(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      auth.isBusy
-                          ? 'Authenticating...'
-                          : (_registerMode ? 'Create Account' : 'Sign In'),
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          _registerMode ? 'Create your Hazina account' : 'Sign in to your Chama',
+                          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const Gap(16),
+                        if (auth.errorMessage != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: colorScheme.errorContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              auth.errorMessage!,
+                              style: TextStyle(color: colorScheme.onErrorContainer, fontSize: 13),
+                            ),
+                          ),
+                          const Gap(16),
+                        ],
+                        if (_registerMode) ...[
+                          TextField(
+                            controller: _nameCtrl,
+                            decoration: const InputDecoration(labelText: 'Full Name'),
+                          ),
+                          const Gap(12),
+                          TextField(
+                            controller: _phoneCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Kenyan M-Pesa Phone (07XXXXXXXX)',
+                              helperText: 'If your Chair pre-added your phone, your Chama links automatically!',
+                            ),
+                          ),
+                          const Gap(12),
+                        ],
+                        TextField(
+                          controller: _identifierCtrl,
+                          decoration: InputDecoration(
+                            labelText: _registerMode ? 'Email Address' : 'Email or Kenyan Phone',
+                          ),
+                        ),
+                        const Gap(12),
+                        TextField(
+                          controller: _passwordCtrl,
+                          obscureText: true,
+                          decoration: const InputDecoration(labelText: 'Password'),
+                        ),
+                        if (_registerMode) ...[
+                          const Gap(12),
+                          TextField(
+                            controller: _inviteCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Chama Invite Code (optional)',
+                            ),
+                          ),
+                        ],
+                        const Gap(18),
+                        FilledButton(
+                          onPressed: auth.isBusy ? null : () => unawaited(_submit()),
+                          child: Text(
+                            auth.isBusy
+                                ? 'Authenticating...'
+                                : (_registerMode ? 'Create Account' : 'Sign In'),
+                          ),
+                        ),
+                        const Gap(8),
+                        TextButton(
+                          onPressed: () => setState(() => _registerMode = !_registerMode),
+                          child: Text(
+                            _registerMode
+                                ? 'Already have an account? Sign In'
+                                : 'New to Hazina? Create Account',
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                const Gap(12),
-                TextButton(
-                  onPressed: () => setState(() => _registerMode = !_registerMode),
-                  child: Text(
-                    _registerMode
-                        ? 'Already have an account? Sign In'
-                        : 'New to Hazina? Create Account',
                   ),
                 ),
                 if (!_registerMode) ...[
-                  const Divider(height: 28),
+                  const Gap(18),
                   Text(
-                    'Quick Demo Roles (Kilimani Twende Chama):',
+                    'Quick Demo Roles (Kilimani Twende & Wamuyu Cousins Chama):',
                     style: textTheme.labelMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                   const Gap(10),

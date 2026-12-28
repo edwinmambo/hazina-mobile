@@ -8,6 +8,7 @@ class CachedGroups extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get currency => text().withDefault(const Constant('KES'))();
+  BoolColumn get enableLoans => boolean().withDefault(const Constant(true))();
   TextColumn get inviteCode => text()();
   TextColumn get myRole => text()();
   TextColumn get myMembershipId => text()();
@@ -15,8 +16,32 @@ class CachedGroups extends Table {
   TextColumn get poolBalance => text().withDefault(const Constant('0.00'))();
   TextColumn get totalSavings => text().withDefault(const Constant('0.00'))();
   TextColumn get activeLoansPrincipal => text().withDefault(const Constant('0.00'))();
-  TextColumn get contributionAmount => text().withDefault(const Constant('5000.00'))();
+  TextColumn get contributionAmount => text().withDefault(const Constant('1000.00'))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedRules extends Table {
+  TextColumn get id => text()();
+  TextColumn get groupId => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get amount => text()();
+  TextColumn get frequency => text().withDefault(const Constant('MONTHLY'))();
+  BoolColumn get isMandatory => boolean().withDefault(const Constant(true))();
+  BoolColumn get isMerryGoRound => boolean().withDefault(const Constant(false))();
+  BoolColumn get isOptInLocked => boolean().withDefault(const Constant(false))();
+  BoolColumn get isParticipating => boolean().withDefault(const Constant(true))();
+  TextColumn get myPeriodContributed => text().withDefault(const Constant('0.00'))();
+  TextColumn get myTotalContributed => text().withDefault(const Constant('0.00'))();
+  TextColumn get myStatus => text().withDefault(const Constant('PENDING'))();
+  IntColumn get participantCount => integer().withDefault(const Constant(0))();
+  TextColumn get expectedPerRound => text().withDefault(const Constant('0.00'))();
+  TextColumn get currentPeriodCollected => text().withDefault(const Constant('0.00'))();
+  TextColumn get memberContributionsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get slotsJson => text().withDefault(const Constant('[]'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -31,7 +56,7 @@ class CachedMemberSummaries extends Table {
   TextColumn get totalEquity => text().withDefault(const Constant('0.00'))();
   TextColumn get activeLoanPrincipal => text().withDefault(const Constant('0.00'))();
   TextColumn get unpaidFines => text().withDefault(const Constant('0.00'))();
-  TextColumn get monthlyContributionTarget => text().withDefault(const Constant('5000.00'))();
+  TextColumn get monthlyContributionTarget => text().withDefault(const Constant('1000.00'))();
   BoolColumn get currentMonthPaid => boolean().withDefault(const Constant(false))();
   IntColumn get contributionStreakMonths => integer().withDefault(const Constant(0))();
   TextColumn get nextDueDate => text().withDefault(const Constant(''))();
@@ -106,6 +131,7 @@ class PendingSyncOps extends Table {
 @DriftDatabase(
   tables: [
     CachedGroups,
+    CachedRules,
     CachedMemberSummaries,
     CachedMembers,
     CachedContributions,
@@ -117,7 +143,7 @@ class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -147,6 +173,19 @@ class AppDatabase extends _$AppDatabase {
   Future<void> upsertGroups(List<CachedGroupsCompanion> rows) async {
     await batch((b) {
       b.insertAllOnConflictUpdate(cachedGroups, rows);
+    });
+  }
+
+  Stream<List<CachedRule>> watchRules(String groupId) {
+    return (select(cachedRules)..where((t) => t.groupId.equals(groupId))).watch();
+  }
+
+  Future<void> replaceRules(String groupId, List<CachedRulesCompanion> rows) async {
+    await transaction(() async {
+      await (delete(cachedRules)..where((t) => t.groupId.equals(groupId))).go();
+      if (rows.isNotEmpty) {
+        await batch((b) => b.insertAllOnConflictUpdate(cachedRules, rows));
+      }
     });
   }
 
@@ -274,6 +313,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> clearAllCaches() async {
     await transaction(() async {
       await delete(pendingSyncOps).go();
+      await delete(cachedRules).go();
       await delete(cachedContributions).go();
       await delete(cachedMeetings).go();
       await delete(cachedMembers).go();

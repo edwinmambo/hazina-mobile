@@ -39,6 +39,21 @@ class $CachedGroupsTable extends CachedGroups
     requiredDuringInsert: false,
     defaultValue: const Constant('KES'),
   );
+  static const VerificationMeta _enableLoansMeta = const VerificationMeta(
+    'enableLoans',
+  );
+  @override
+  late final GeneratedColumn<bool> enableLoans = GeneratedColumn<bool>(
+    'enable_loans',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enable_loans" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _inviteCodeMeta = const VerificationMeta(
     'inviteCode',
   );
@@ -128,7 +143,7 @@ class $CachedGroupsTable extends CachedGroups
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: const Constant('5000.00'),
+        defaultValue: const Constant('1000.00'),
       );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -147,6 +162,7 @@ class $CachedGroupsTable extends CachedGroups
     id,
     name,
     currency,
+    enableLoans,
     inviteCode,
     myRole,
     myMembershipId,
@@ -186,6 +202,15 @@ class $CachedGroupsTable extends CachedGroups
       context.handle(
         _currencyMeta,
         currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('enable_loans')) {
+      context.handle(
+        _enableLoansMeta,
+        enableLoans.isAcceptableOrUnknown(
+          data['enable_loans']!,
+          _enableLoansMeta,
+        ),
       );
     }
     if (data.containsKey('invite_code')) {
@@ -287,6 +312,10 @@ class $CachedGroupsTable extends CachedGroups
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
       )!,
+      enableLoans: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enable_loans'],
+      )!,
       inviteCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}invite_code'],
@@ -336,6 +365,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
   final String id;
   final String name;
   final String currency;
+  final bool enableLoans;
   final String inviteCode;
   final String myRole;
   final String myMembershipId;
@@ -349,6 +379,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     required this.id,
     required this.name,
     required this.currency,
+    required this.enableLoans,
     required this.inviteCode,
     required this.myRole,
     required this.myMembershipId,
@@ -365,6 +396,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['currency'] = Variable<String>(currency);
+    map['enable_loans'] = Variable<bool>(enableLoans);
     map['invite_code'] = Variable<String>(inviteCode);
     map['my_role'] = Variable<String>(myRole);
     map['my_membership_id'] = Variable<String>(myMembershipId);
@@ -382,6 +414,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       id: Value(id),
       name: Value(name),
       currency: Value(currency),
+      enableLoans: Value(enableLoans),
       inviteCode: Value(inviteCode),
       myRole: Value(myRole),
       myMembershipId: Value(myMembershipId),
@@ -403,6 +436,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       currency: serializer.fromJson<String>(json['currency']),
+      enableLoans: serializer.fromJson<bool>(json['enableLoans']),
       inviteCode: serializer.fromJson<String>(json['inviteCode']),
       myRole: serializer.fromJson<String>(json['myRole']),
       myMembershipId: serializer.fromJson<String>(json['myMembershipId']),
@@ -425,6 +459,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'currency': serializer.toJson<String>(currency),
+      'enableLoans': serializer.toJson<bool>(enableLoans),
       'inviteCode': serializer.toJson<String>(inviteCode),
       'myRole': serializer.toJson<String>(myRole),
       'myMembershipId': serializer.toJson<String>(myMembershipId),
@@ -441,6 +476,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     String? id,
     String? name,
     String? currency,
+    bool? enableLoans,
     String? inviteCode,
     String? myRole,
     String? myMembershipId,
@@ -454,6 +490,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     id: id ?? this.id,
     name: name ?? this.name,
     currency: currency ?? this.currency,
+    enableLoans: enableLoans ?? this.enableLoans,
     inviteCode: inviteCode ?? this.inviteCode,
     myRole: myRole ?? this.myRole,
     myMembershipId: myMembershipId ?? this.myMembershipId,
@@ -469,6 +506,9 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       currency: data.currency.present ? data.currency.value : this.currency,
+      enableLoans: data.enableLoans.present
+          ? data.enableLoans.value
+          : this.enableLoans,
       inviteCode: data.inviteCode.present
           ? data.inviteCode.value
           : this.inviteCode,
@@ -501,6 +541,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('currency: $currency, ')
+          ..write('enableLoans: $enableLoans, ')
           ..write('inviteCode: $inviteCode, ')
           ..write('myRole: $myRole, ')
           ..write('myMembershipId: $myMembershipId, ')
@@ -519,6 +560,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     id,
     name,
     currency,
+    enableLoans,
     inviteCode,
     myRole,
     myMembershipId,
@@ -536,6 +578,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
           other.id == this.id &&
           other.name == this.name &&
           other.currency == this.currency &&
+          other.enableLoans == this.enableLoans &&
           other.inviteCode == this.inviteCode &&
           other.myRole == this.myRole &&
           other.myMembershipId == this.myMembershipId &&
@@ -551,6 +594,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
   final Value<String> id;
   final Value<String> name;
   final Value<String> currency;
+  final Value<bool> enableLoans;
   final Value<String> inviteCode;
   final Value<String> myRole;
   final Value<String> myMembershipId;
@@ -565,6 +609,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.currency = const Value.absent(),
+    this.enableLoans = const Value.absent(),
     this.inviteCode = const Value.absent(),
     this.myRole = const Value.absent(),
     this.myMembershipId = const Value.absent(),
@@ -580,6 +625,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     required String id,
     required String name,
     this.currency = const Value.absent(),
+    this.enableLoans = const Value.absent(),
     required String inviteCode,
     required String myRole,
     required String myMembershipId,
@@ -599,6 +645,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? currency,
+    Expression<bool>? enableLoans,
     Expression<String>? inviteCode,
     Expression<String>? myRole,
     Expression<String>? myMembershipId,
@@ -614,6 +661,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (currency != null) 'currency': currency,
+      if (enableLoans != null) 'enable_loans': enableLoans,
       if (inviteCode != null) 'invite_code': inviteCode,
       if (myRole != null) 'my_role': myRole,
       if (myMembershipId != null) 'my_membership_id': myMembershipId,
@@ -632,6 +680,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     Value<String>? id,
     Value<String>? name,
     Value<String>? currency,
+    Value<bool>? enableLoans,
     Value<String>? inviteCode,
     Value<String>? myRole,
     Value<String>? myMembershipId,
@@ -647,6 +696,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
       id: id ?? this.id,
       name: name ?? this.name,
       currency: currency ?? this.currency,
+      enableLoans: enableLoans ?? this.enableLoans,
       inviteCode: inviteCode ?? this.inviteCode,
       myRole: myRole ?? this.myRole,
       myMembershipId: myMembershipId ?? this.myMembershipId,
@@ -671,6 +721,9 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     }
     if (currency.present) {
       map['currency'] = Variable<String>(currency.value);
+    }
+    if (enableLoans.present) {
+      map['enable_loans'] = Variable<bool>(enableLoans.value);
     }
     if (inviteCode.present) {
       map['invite_code'] = Variable<String>(inviteCode.value);
@@ -713,6 +766,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('currency: $currency, ')
+          ..write('enableLoans: $enableLoans, ')
           ..write('inviteCode: $inviteCode, ')
           ..write('myRole: $myRole, ')
           ..write('myMembershipId: $myMembershipId, ')
@@ -722,6 +776,1064 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
           ..write('activeLoansPrincipal: $activeLoansPrincipal, ')
           ..write('contributionAmount: $contributionAmount, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedRulesTable extends CachedRules
+    with TableInfo<$CachedRulesTable, CachedRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<String> amount = GeneratedColumn<String>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _frequencyMeta = const VerificationMeta(
+    'frequency',
+  );
+  @override
+  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
+    'frequency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('MONTHLY'),
+  );
+  static const VerificationMeta _isMandatoryMeta = const VerificationMeta(
+    'isMandatory',
+  );
+  @override
+  late final GeneratedColumn<bool> isMandatory = GeneratedColumn<bool>(
+    'is_mandatory',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_mandatory" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isMerryGoRoundMeta = const VerificationMeta(
+    'isMerryGoRound',
+  );
+  @override
+  late final GeneratedColumn<bool> isMerryGoRound = GeneratedColumn<bool>(
+    'is_merry_go_round',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_merry_go_round" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isOptInLockedMeta = const VerificationMeta(
+    'isOptInLocked',
+  );
+  @override
+  late final GeneratedColumn<bool> isOptInLocked = GeneratedColumn<bool>(
+    'is_opt_in_locked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_opt_in_locked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isParticipatingMeta = const VerificationMeta(
+    'isParticipating',
+  );
+  @override
+  late final GeneratedColumn<bool> isParticipating = GeneratedColumn<bool>(
+    'is_participating',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_participating" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _myPeriodContributedMeta =
+      const VerificationMeta('myPeriodContributed');
+  @override
+  late final GeneratedColumn<String> myPeriodContributed =
+      GeneratedColumn<String>(
+        'my_period_contributed',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('0.00'),
+      );
+  static const VerificationMeta _myTotalContributedMeta =
+      const VerificationMeta('myTotalContributed');
+  @override
+  late final GeneratedColumn<String> myTotalContributed =
+      GeneratedColumn<String>(
+        'my_total_contributed',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('0.00'),
+      );
+  static const VerificationMeta _myStatusMeta = const VerificationMeta(
+    'myStatus',
+  );
+  @override
+  late final GeneratedColumn<String> myStatus = GeneratedColumn<String>(
+    'my_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('PENDING'),
+  );
+  static const VerificationMeta _participantCountMeta = const VerificationMeta(
+    'participantCount',
+  );
+  @override
+  late final GeneratedColumn<int> participantCount = GeneratedColumn<int>(
+    'participant_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _expectedPerRoundMeta = const VerificationMeta(
+    'expectedPerRound',
+  );
+  @override
+  late final GeneratedColumn<String> expectedPerRound = GeneratedColumn<String>(
+    'expected_per_round',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _currentPeriodCollectedMeta =
+      const VerificationMeta('currentPeriodCollected');
+  @override
+  late final GeneratedColumn<String> currentPeriodCollected =
+      GeneratedColumn<String>(
+        'current_period_collected',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('0.00'),
+      );
+  static const VerificationMeta _memberContributionsJsonMeta =
+      const VerificationMeta('memberContributionsJson');
+  @override
+  late final GeneratedColumn<String> memberContributionsJson =
+      GeneratedColumn<String>(
+        'member_contributions_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      );
+  static const VerificationMeta _slotsJsonMeta = const VerificationMeta(
+    'slotsJson',
+  );
+  @override
+  late final GeneratedColumn<String> slotsJson = GeneratedColumn<String>(
+    'slots_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    groupId,
+    name,
+    description,
+    amount,
+    frequency,
+    isMandatory,
+    isMerryGoRound,
+    isOptInLocked,
+    isParticipating,
+    myPeriodContributed,
+    myTotalContributed,
+    myStatus,
+    participantCount,
+    expectedPerRound,
+    currentPeriodCollected,
+    memberContributionsJson,
+    slotsJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('frequency')) {
+      context.handle(
+        _frequencyMeta,
+        frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta),
+      );
+    }
+    if (data.containsKey('is_mandatory')) {
+      context.handle(
+        _isMandatoryMeta,
+        isMandatory.isAcceptableOrUnknown(
+          data['is_mandatory']!,
+          _isMandatoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_merry_go_round')) {
+      context.handle(
+        _isMerryGoRoundMeta,
+        isMerryGoRound.isAcceptableOrUnknown(
+          data['is_merry_go_round']!,
+          _isMerryGoRoundMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_opt_in_locked')) {
+      context.handle(
+        _isOptInLockedMeta,
+        isOptInLocked.isAcceptableOrUnknown(
+          data['is_opt_in_locked']!,
+          _isOptInLockedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_participating')) {
+      context.handle(
+        _isParticipatingMeta,
+        isParticipating.isAcceptableOrUnknown(
+          data['is_participating']!,
+          _isParticipatingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('my_period_contributed')) {
+      context.handle(
+        _myPeriodContributedMeta,
+        myPeriodContributed.isAcceptableOrUnknown(
+          data['my_period_contributed']!,
+          _myPeriodContributedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('my_total_contributed')) {
+      context.handle(
+        _myTotalContributedMeta,
+        myTotalContributed.isAcceptableOrUnknown(
+          data['my_total_contributed']!,
+          _myTotalContributedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('my_status')) {
+      context.handle(
+        _myStatusMeta,
+        myStatus.isAcceptableOrUnknown(data['my_status']!, _myStatusMeta),
+      );
+    }
+    if (data.containsKey('participant_count')) {
+      context.handle(
+        _participantCountMeta,
+        participantCount.isAcceptableOrUnknown(
+          data['participant_count']!,
+          _participantCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expected_per_round')) {
+      context.handle(
+        _expectedPerRoundMeta,
+        expectedPerRound.isAcceptableOrUnknown(
+          data['expected_per_round']!,
+          _expectedPerRoundMeta,
+        ),
+      );
+    }
+    if (data.containsKey('current_period_collected')) {
+      context.handle(
+        _currentPeriodCollectedMeta,
+        currentPeriodCollected.isAcceptableOrUnknown(
+          data['current_period_collected']!,
+          _currentPeriodCollectedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('member_contributions_json')) {
+      context.handle(
+        _memberContributionsJsonMeta,
+        memberContributionsJson.isAcceptableOrUnknown(
+          data['member_contributions_json']!,
+          _memberContributionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('slots_json')) {
+      context.handle(
+        _slotsJsonMeta,
+        slotsJson.isAcceptableOrUnknown(data['slots_json']!, _slotsJsonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedRule(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amount'],
+      )!,
+      frequency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}frequency'],
+      )!,
+      isMandatory: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_mandatory'],
+      )!,
+      isMerryGoRound: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_merry_go_round'],
+      )!,
+      isOptInLocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_opt_in_locked'],
+      )!,
+      isParticipating: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_participating'],
+      )!,
+      myPeriodContributed: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_period_contributed'],
+      )!,
+      myTotalContributed: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_total_contributed'],
+      )!,
+      myStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_status'],
+      )!,
+      participantCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}participant_count'],
+      )!,
+      expectedPerRound: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}expected_per_round'],
+      )!,
+      currentPeriodCollected: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}current_period_collected'],
+      )!,
+      memberContributionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}member_contributions_json'],
+      )!,
+      slotsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slots_json'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedRulesTable createAlias(String alias) {
+    return $CachedRulesTable(attachedDatabase, alias);
+  }
+}
+
+class CachedRule extends DataClass implements Insertable<CachedRule> {
+  final String id;
+  final String groupId;
+  final String name;
+  final String? description;
+  final String amount;
+  final String frequency;
+  final bool isMandatory;
+  final bool isMerryGoRound;
+  final bool isOptInLocked;
+  final bool isParticipating;
+  final String myPeriodContributed;
+  final String myTotalContributed;
+  final String myStatus;
+  final int participantCount;
+  final String expectedPerRound;
+  final String currentPeriodCollected;
+  final String memberContributionsJson;
+  final String slotsJson;
+  const CachedRule({
+    required this.id,
+    required this.groupId,
+    required this.name,
+    this.description,
+    required this.amount,
+    required this.frequency,
+    required this.isMandatory,
+    required this.isMerryGoRound,
+    required this.isOptInLocked,
+    required this.isParticipating,
+    required this.myPeriodContributed,
+    required this.myTotalContributed,
+    required this.myStatus,
+    required this.participantCount,
+    required this.expectedPerRound,
+    required this.currentPeriodCollected,
+    required this.memberContributionsJson,
+    required this.slotsJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['group_id'] = Variable<String>(groupId);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['amount'] = Variable<String>(amount);
+    map['frequency'] = Variable<String>(frequency);
+    map['is_mandatory'] = Variable<bool>(isMandatory);
+    map['is_merry_go_round'] = Variable<bool>(isMerryGoRound);
+    map['is_opt_in_locked'] = Variable<bool>(isOptInLocked);
+    map['is_participating'] = Variable<bool>(isParticipating);
+    map['my_period_contributed'] = Variable<String>(myPeriodContributed);
+    map['my_total_contributed'] = Variable<String>(myTotalContributed);
+    map['my_status'] = Variable<String>(myStatus);
+    map['participant_count'] = Variable<int>(participantCount);
+    map['expected_per_round'] = Variable<String>(expectedPerRound);
+    map['current_period_collected'] = Variable<String>(currentPeriodCollected);
+    map['member_contributions_json'] = Variable<String>(
+      memberContributionsJson,
+    );
+    map['slots_json'] = Variable<String>(slotsJson);
+    return map;
+  }
+
+  CachedRulesCompanion toCompanion(bool nullToAbsent) {
+    return CachedRulesCompanion(
+      id: Value(id),
+      groupId: Value(groupId),
+      name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      amount: Value(amount),
+      frequency: Value(frequency),
+      isMandatory: Value(isMandatory),
+      isMerryGoRound: Value(isMerryGoRound),
+      isOptInLocked: Value(isOptInLocked),
+      isParticipating: Value(isParticipating),
+      myPeriodContributed: Value(myPeriodContributed),
+      myTotalContributed: Value(myTotalContributed),
+      myStatus: Value(myStatus),
+      participantCount: Value(participantCount),
+      expectedPerRound: Value(expectedPerRound),
+      currentPeriodCollected: Value(currentPeriodCollected),
+      memberContributionsJson: Value(memberContributionsJson),
+      slotsJson: Value(slotsJson),
+    );
+  }
+
+  factory CachedRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedRule(
+      id: serializer.fromJson<String>(json['id']),
+      groupId: serializer.fromJson<String>(json['groupId']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
+      amount: serializer.fromJson<String>(json['amount']),
+      frequency: serializer.fromJson<String>(json['frequency']),
+      isMandatory: serializer.fromJson<bool>(json['isMandatory']),
+      isMerryGoRound: serializer.fromJson<bool>(json['isMerryGoRound']),
+      isOptInLocked: serializer.fromJson<bool>(json['isOptInLocked']),
+      isParticipating: serializer.fromJson<bool>(json['isParticipating']),
+      myPeriodContributed: serializer.fromJson<String>(
+        json['myPeriodContributed'],
+      ),
+      myTotalContributed: serializer.fromJson<String>(
+        json['myTotalContributed'],
+      ),
+      myStatus: serializer.fromJson<String>(json['myStatus']),
+      participantCount: serializer.fromJson<int>(json['participantCount']),
+      expectedPerRound: serializer.fromJson<String>(json['expectedPerRound']),
+      currentPeriodCollected: serializer.fromJson<String>(
+        json['currentPeriodCollected'],
+      ),
+      memberContributionsJson: serializer.fromJson<String>(
+        json['memberContributionsJson'],
+      ),
+      slotsJson: serializer.fromJson<String>(json['slotsJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'groupId': serializer.toJson<String>(groupId),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
+      'amount': serializer.toJson<String>(amount),
+      'frequency': serializer.toJson<String>(frequency),
+      'isMandatory': serializer.toJson<bool>(isMandatory),
+      'isMerryGoRound': serializer.toJson<bool>(isMerryGoRound),
+      'isOptInLocked': serializer.toJson<bool>(isOptInLocked),
+      'isParticipating': serializer.toJson<bool>(isParticipating),
+      'myPeriodContributed': serializer.toJson<String>(myPeriodContributed),
+      'myTotalContributed': serializer.toJson<String>(myTotalContributed),
+      'myStatus': serializer.toJson<String>(myStatus),
+      'participantCount': serializer.toJson<int>(participantCount),
+      'expectedPerRound': serializer.toJson<String>(expectedPerRound),
+      'currentPeriodCollected': serializer.toJson<String>(
+        currentPeriodCollected,
+      ),
+      'memberContributionsJson': serializer.toJson<String>(
+        memberContributionsJson,
+      ),
+      'slotsJson': serializer.toJson<String>(slotsJson),
+    };
+  }
+
+  CachedRule copyWith({
+    String? id,
+    String? groupId,
+    String? name,
+    Value<String?> description = const Value.absent(),
+    String? amount,
+    String? frequency,
+    bool? isMandatory,
+    bool? isMerryGoRound,
+    bool? isOptInLocked,
+    bool? isParticipating,
+    String? myPeriodContributed,
+    String? myTotalContributed,
+    String? myStatus,
+    int? participantCount,
+    String? expectedPerRound,
+    String? currentPeriodCollected,
+    String? memberContributionsJson,
+    String? slotsJson,
+  }) => CachedRule(
+    id: id ?? this.id,
+    groupId: groupId ?? this.groupId,
+    name: name ?? this.name,
+    description: description.present ? description.value : this.description,
+    amount: amount ?? this.amount,
+    frequency: frequency ?? this.frequency,
+    isMandatory: isMandatory ?? this.isMandatory,
+    isMerryGoRound: isMerryGoRound ?? this.isMerryGoRound,
+    isOptInLocked: isOptInLocked ?? this.isOptInLocked,
+    isParticipating: isParticipating ?? this.isParticipating,
+    myPeriodContributed: myPeriodContributed ?? this.myPeriodContributed,
+    myTotalContributed: myTotalContributed ?? this.myTotalContributed,
+    myStatus: myStatus ?? this.myStatus,
+    participantCount: participantCount ?? this.participantCount,
+    expectedPerRound: expectedPerRound ?? this.expectedPerRound,
+    currentPeriodCollected:
+        currentPeriodCollected ?? this.currentPeriodCollected,
+    memberContributionsJson:
+        memberContributionsJson ?? this.memberContributionsJson,
+    slotsJson: slotsJson ?? this.slotsJson,
+  );
+  CachedRule copyWithCompanion(CachedRulesCompanion data) {
+    return CachedRule(
+      id: data.id.present ? data.id.value : this.id,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      isMandatory: data.isMandatory.present
+          ? data.isMandatory.value
+          : this.isMandatory,
+      isMerryGoRound: data.isMerryGoRound.present
+          ? data.isMerryGoRound.value
+          : this.isMerryGoRound,
+      isOptInLocked: data.isOptInLocked.present
+          ? data.isOptInLocked.value
+          : this.isOptInLocked,
+      isParticipating: data.isParticipating.present
+          ? data.isParticipating.value
+          : this.isParticipating,
+      myPeriodContributed: data.myPeriodContributed.present
+          ? data.myPeriodContributed.value
+          : this.myPeriodContributed,
+      myTotalContributed: data.myTotalContributed.present
+          ? data.myTotalContributed.value
+          : this.myTotalContributed,
+      myStatus: data.myStatus.present ? data.myStatus.value : this.myStatus,
+      participantCount: data.participantCount.present
+          ? data.participantCount.value
+          : this.participantCount,
+      expectedPerRound: data.expectedPerRound.present
+          ? data.expectedPerRound.value
+          : this.expectedPerRound,
+      currentPeriodCollected: data.currentPeriodCollected.present
+          ? data.currentPeriodCollected.value
+          : this.currentPeriodCollected,
+      memberContributionsJson: data.memberContributionsJson.present
+          ? data.memberContributionsJson.value
+          : this.memberContributionsJson,
+      slotsJson: data.slotsJson.present ? data.slotsJson.value : this.slotsJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedRule(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('amount: $amount, ')
+          ..write('frequency: $frequency, ')
+          ..write('isMandatory: $isMandatory, ')
+          ..write('isMerryGoRound: $isMerryGoRound, ')
+          ..write('isOptInLocked: $isOptInLocked, ')
+          ..write('isParticipating: $isParticipating, ')
+          ..write('myPeriodContributed: $myPeriodContributed, ')
+          ..write('myTotalContributed: $myTotalContributed, ')
+          ..write('myStatus: $myStatus, ')
+          ..write('participantCount: $participantCount, ')
+          ..write('expectedPerRound: $expectedPerRound, ')
+          ..write('currentPeriodCollected: $currentPeriodCollected, ')
+          ..write('memberContributionsJson: $memberContributionsJson, ')
+          ..write('slotsJson: $slotsJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    groupId,
+    name,
+    description,
+    amount,
+    frequency,
+    isMandatory,
+    isMerryGoRound,
+    isOptInLocked,
+    isParticipating,
+    myPeriodContributed,
+    myTotalContributed,
+    myStatus,
+    participantCount,
+    expectedPerRound,
+    currentPeriodCollected,
+    memberContributionsJson,
+    slotsJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedRule &&
+          other.id == this.id &&
+          other.groupId == this.groupId &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.amount == this.amount &&
+          other.frequency == this.frequency &&
+          other.isMandatory == this.isMandatory &&
+          other.isMerryGoRound == this.isMerryGoRound &&
+          other.isOptInLocked == this.isOptInLocked &&
+          other.isParticipating == this.isParticipating &&
+          other.myPeriodContributed == this.myPeriodContributed &&
+          other.myTotalContributed == this.myTotalContributed &&
+          other.myStatus == this.myStatus &&
+          other.participantCount == this.participantCount &&
+          other.expectedPerRound == this.expectedPerRound &&
+          other.currentPeriodCollected == this.currentPeriodCollected &&
+          other.memberContributionsJson == this.memberContributionsJson &&
+          other.slotsJson == this.slotsJson);
+}
+
+class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
+  final Value<String> id;
+  final Value<String> groupId;
+  final Value<String> name;
+  final Value<String?> description;
+  final Value<String> amount;
+  final Value<String> frequency;
+  final Value<bool> isMandatory;
+  final Value<bool> isMerryGoRound;
+  final Value<bool> isOptInLocked;
+  final Value<bool> isParticipating;
+  final Value<String> myPeriodContributed;
+  final Value<String> myTotalContributed;
+  final Value<String> myStatus;
+  final Value<int> participantCount;
+  final Value<String> expectedPerRound;
+  final Value<String> currentPeriodCollected;
+  final Value<String> memberContributionsJson;
+  final Value<String> slotsJson;
+  final Value<int> rowid;
+  const CachedRulesCompanion({
+    this.id = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.isMandatory = const Value.absent(),
+    this.isMerryGoRound = const Value.absent(),
+    this.isOptInLocked = const Value.absent(),
+    this.isParticipating = const Value.absent(),
+    this.myPeriodContributed = const Value.absent(),
+    this.myTotalContributed = const Value.absent(),
+    this.myStatus = const Value.absent(),
+    this.participantCount = const Value.absent(),
+    this.expectedPerRound = const Value.absent(),
+    this.currentPeriodCollected = const Value.absent(),
+    this.memberContributionsJson = const Value.absent(),
+    this.slotsJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedRulesCompanion.insert({
+    required String id,
+    required String groupId,
+    required String name,
+    this.description = const Value.absent(),
+    required String amount,
+    this.frequency = const Value.absent(),
+    this.isMandatory = const Value.absent(),
+    this.isMerryGoRound = const Value.absent(),
+    this.isOptInLocked = const Value.absent(),
+    this.isParticipating = const Value.absent(),
+    this.myPeriodContributed = const Value.absent(),
+    this.myTotalContributed = const Value.absent(),
+    this.myStatus = const Value.absent(),
+    this.participantCount = const Value.absent(),
+    this.expectedPerRound = const Value.absent(),
+    this.currentPeriodCollected = const Value.absent(),
+    this.memberContributionsJson = const Value.absent(),
+    this.slotsJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       groupId = Value(groupId),
+       name = Value(name),
+       amount = Value(amount);
+  static Insertable<CachedRule> custom({
+    Expression<String>? id,
+    Expression<String>? groupId,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? amount,
+    Expression<String>? frequency,
+    Expression<bool>? isMandatory,
+    Expression<bool>? isMerryGoRound,
+    Expression<bool>? isOptInLocked,
+    Expression<bool>? isParticipating,
+    Expression<String>? myPeriodContributed,
+    Expression<String>? myTotalContributed,
+    Expression<String>? myStatus,
+    Expression<int>? participantCount,
+    Expression<String>? expectedPerRound,
+    Expression<String>? currentPeriodCollected,
+    Expression<String>? memberContributionsJson,
+    Expression<String>? slotsJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (groupId != null) 'group_id': groupId,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (amount != null) 'amount': amount,
+      if (frequency != null) 'frequency': frequency,
+      if (isMandatory != null) 'is_mandatory': isMandatory,
+      if (isMerryGoRound != null) 'is_merry_go_round': isMerryGoRound,
+      if (isOptInLocked != null) 'is_opt_in_locked': isOptInLocked,
+      if (isParticipating != null) 'is_participating': isParticipating,
+      if (myPeriodContributed != null)
+        'my_period_contributed': myPeriodContributed,
+      if (myTotalContributed != null)
+        'my_total_contributed': myTotalContributed,
+      if (myStatus != null) 'my_status': myStatus,
+      if (participantCount != null) 'participant_count': participantCount,
+      if (expectedPerRound != null) 'expected_per_round': expectedPerRound,
+      if (currentPeriodCollected != null)
+        'current_period_collected': currentPeriodCollected,
+      if (memberContributionsJson != null)
+        'member_contributions_json': memberContributionsJson,
+      if (slotsJson != null) 'slots_json': slotsJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedRulesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? groupId,
+    Value<String>? name,
+    Value<String?>? description,
+    Value<String>? amount,
+    Value<String>? frequency,
+    Value<bool>? isMandatory,
+    Value<bool>? isMerryGoRound,
+    Value<bool>? isOptInLocked,
+    Value<bool>? isParticipating,
+    Value<String>? myPeriodContributed,
+    Value<String>? myTotalContributed,
+    Value<String>? myStatus,
+    Value<int>? participantCount,
+    Value<String>? expectedPerRound,
+    Value<String>? currentPeriodCollected,
+    Value<String>? memberContributionsJson,
+    Value<String>? slotsJson,
+    Value<int>? rowid,
+  }) {
+    return CachedRulesCompanion(
+      id: id ?? this.id,
+      groupId: groupId ?? this.groupId,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      amount: amount ?? this.amount,
+      frequency: frequency ?? this.frequency,
+      isMandatory: isMandatory ?? this.isMandatory,
+      isMerryGoRound: isMerryGoRound ?? this.isMerryGoRound,
+      isOptInLocked: isOptInLocked ?? this.isOptInLocked,
+      isParticipating: isParticipating ?? this.isParticipating,
+      myPeriodContributed: myPeriodContributed ?? this.myPeriodContributed,
+      myTotalContributed: myTotalContributed ?? this.myTotalContributed,
+      myStatus: myStatus ?? this.myStatus,
+      participantCount: participantCount ?? this.participantCount,
+      expectedPerRound: expectedPerRound ?? this.expectedPerRound,
+      currentPeriodCollected:
+          currentPeriodCollected ?? this.currentPeriodCollected,
+      memberContributionsJson:
+          memberContributionsJson ?? this.memberContributionsJson,
+      slotsJson: slotsJson ?? this.slotsJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(amount.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<String>(frequency.value);
+    }
+    if (isMandatory.present) {
+      map['is_mandatory'] = Variable<bool>(isMandatory.value);
+    }
+    if (isMerryGoRound.present) {
+      map['is_merry_go_round'] = Variable<bool>(isMerryGoRound.value);
+    }
+    if (isOptInLocked.present) {
+      map['is_opt_in_locked'] = Variable<bool>(isOptInLocked.value);
+    }
+    if (isParticipating.present) {
+      map['is_participating'] = Variable<bool>(isParticipating.value);
+    }
+    if (myPeriodContributed.present) {
+      map['my_period_contributed'] = Variable<String>(
+        myPeriodContributed.value,
+      );
+    }
+    if (myTotalContributed.present) {
+      map['my_total_contributed'] = Variable<String>(myTotalContributed.value);
+    }
+    if (myStatus.present) {
+      map['my_status'] = Variable<String>(myStatus.value);
+    }
+    if (participantCount.present) {
+      map['participant_count'] = Variable<int>(participantCount.value);
+    }
+    if (expectedPerRound.present) {
+      map['expected_per_round'] = Variable<String>(expectedPerRound.value);
+    }
+    if (currentPeriodCollected.present) {
+      map['current_period_collected'] = Variable<String>(
+        currentPeriodCollected.value,
+      );
+    }
+    if (memberContributionsJson.present) {
+      map['member_contributions_json'] = Variable<String>(
+        memberContributionsJson.value,
+      );
+    }
+    if (slotsJson.present) {
+      map['slots_json'] = Variable<String>(slotsJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('amount: $amount, ')
+          ..write('frequency: $frequency, ')
+          ..write('isMandatory: $isMandatory, ')
+          ..write('isMerryGoRound: $isMerryGoRound, ')
+          ..write('isOptInLocked: $isOptInLocked, ')
+          ..write('isParticipating: $isParticipating, ')
+          ..write('myPeriodContributed: $myPeriodContributed, ')
+          ..write('myTotalContributed: $myTotalContributed, ')
+          ..write('myStatus: $myStatus, ')
+          ..write('participantCount: $participantCount, ')
+          ..write('expectedPerRound: $expectedPerRound, ')
+          ..write('currentPeriodCollected: $currentPeriodCollected, ')
+          ..write('memberContributionsJson: $memberContributionsJson, ')
+          ..write('slotsJson: $slotsJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -838,7 +1950,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: const Constant('5000.00'),
+        defaultValue: const Constant('1000.00'),
       );
   static const VerificationMeta _currentMonthPaidMeta = const VerificationMeta(
     'currentMonthPaid',
@@ -4061,6 +5173,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $CachedGroupsTable cachedGroups = $CachedGroupsTable(this);
+  late final $CachedRulesTable cachedRules = $CachedRulesTable(this);
   late final $CachedMemberSummariesTable cachedMemberSummaries =
       $CachedMemberSummariesTable(this);
   late final $CachedMembersTable cachedMembers = $CachedMembersTable(this);
@@ -4074,6 +5187,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     cachedGroups,
+    cachedRules,
     cachedMemberSummaries,
     cachedMembers,
     cachedContributions,
@@ -4087,6 +5201,7 @@ typedef $$CachedGroupsTableCreateCompanionBuilder =
       required String id,
       required String name,
       Value<String> currency,
+      Value<bool> enableLoans,
       required String inviteCode,
       required String myRole,
       required String myMembershipId,
@@ -4103,6 +5218,7 @@ typedef $$CachedGroupsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> name,
       Value<String> currency,
+      Value<bool> enableLoans,
       Value<String> inviteCode,
       Value<String> myRole,
       Value<String> myMembershipId,
@@ -4136,6 +5252,11 @@ class $$CachedGroupsTableFilterComposer
 
   ColumnFilters<String> get currency => $composableBuilder(
     column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enableLoans => $composableBuilder(
+    column: $table.enableLoans,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4209,6 +5330,11 @@ class $$CachedGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get enableLoans => $composableBuilder(
+    column: $table.enableLoans,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get inviteCode => $composableBuilder(
     column: $table.inviteCode,
     builder: (column) => ColumnOrderings(column),
@@ -4272,6 +5398,11 @@ class $$CachedGroupsTableAnnotationComposer
 
   GeneratedColumn<String> get currency =>
       $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<bool> get enableLoans => $composableBuilder(
+    column: $table.enableLoans,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get inviteCode => $composableBuilder(
     column: $table.inviteCode,
@@ -4349,6 +5480,7 @@ class $$CachedGroupsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> currency = const Value.absent(),
+                Value<bool> enableLoans = const Value.absent(),
                 Value<String> inviteCode = const Value.absent(),
                 Value<String> myRole = const Value.absent(),
                 Value<String> myMembershipId = const Value.absent(),
@@ -4363,6 +5495,7 @@ class $$CachedGroupsTableTableManager
                 id: id,
                 name: name,
                 currency: currency,
+                enableLoans: enableLoans,
                 inviteCode: inviteCode,
                 myRole: myRole,
                 myMembershipId: myMembershipId,
@@ -4379,6 +5512,7 @@ class $$CachedGroupsTableTableManager
                 required String id,
                 required String name,
                 Value<String> currency = const Value.absent(),
+                Value<bool> enableLoans = const Value.absent(),
                 required String inviteCode,
                 required String myRole,
                 required String myMembershipId,
@@ -4393,6 +5527,7 @@ class $$CachedGroupsTableTableManager
                 id: id,
                 name: name,
                 currency: currency,
+                enableLoans: enableLoans,
                 inviteCode: inviteCode,
                 myRole: myRole,
                 myMembershipId: myMembershipId,
@@ -4436,6 +5571,484 @@ typedef $$CachedGroupsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $CachedGroupsTable, CachedGroup>,
       ),
       CachedGroup,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedRulesTableCreateCompanionBuilder =
+    CachedRulesCompanion Function({
+      required String id,
+      required String groupId,
+      required String name,
+      Value<String?> description,
+      required String amount,
+      Value<String> frequency,
+      Value<bool> isMandatory,
+      Value<bool> isMerryGoRound,
+      Value<bool> isOptInLocked,
+      Value<bool> isParticipating,
+      Value<String> myPeriodContributed,
+      Value<String> myTotalContributed,
+      Value<String> myStatus,
+      Value<int> participantCount,
+      Value<String> expectedPerRound,
+      Value<String> currentPeriodCollected,
+      Value<String> memberContributionsJson,
+      Value<String> slotsJson,
+      Value<int> rowid,
+    });
+typedef $$CachedRulesTableUpdateCompanionBuilder =
+    CachedRulesCompanion Function({
+      Value<String> id,
+      Value<String> groupId,
+      Value<String> name,
+      Value<String?> description,
+      Value<String> amount,
+      Value<String> frequency,
+      Value<bool> isMandatory,
+      Value<bool> isMerryGoRound,
+      Value<bool> isOptInLocked,
+      Value<bool> isParticipating,
+      Value<String> myPeriodContributed,
+      Value<String> myTotalContributed,
+      Value<String> myStatus,
+      Value<int> participantCount,
+      Value<String> expectedPerRound,
+      Value<String> currentPeriodCollected,
+      Value<String> memberContributionsJson,
+      Value<String> slotsJson,
+      Value<int> rowid,
+    });
+
+class $$CachedRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedRulesTable> {
+  $$CachedRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isMandatory => $composableBuilder(
+    column: $table.isMandatory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isMerryGoRound => $composableBuilder(
+    column: $table.isMerryGoRound,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isOptInLocked => $composableBuilder(
+    column: $table.isOptInLocked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isParticipating => $composableBuilder(
+    column: $table.isParticipating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myPeriodContributed => $composableBuilder(
+    column: $table.myPeriodContributed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myTotalContributed => $composableBuilder(
+    column: $table.myTotalContributed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myStatus => $composableBuilder(
+    column: $table.myStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get participantCount => $composableBuilder(
+    column: $table.participantCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get expectedPerRound => $composableBuilder(
+    column: $table.expectedPerRound,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currentPeriodCollected => $composableBuilder(
+    column: $table.currentPeriodCollected,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get memberContributionsJson => $composableBuilder(
+    column: $table.memberContributionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slotsJson => $composableBuilder(
+    column: $table.slotsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedRulesTable> {
+  $$CachedRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isMandatory => $composableBuilder(
+    column: $table.isMandatory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isMerryGoRound => $composableBuilder(
+    column: $table.isMerryGoRound,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isOptInLocked => $composableBuilder(
+    column: $table.isOptInLocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isParticipating => $composableBuilder(
+    column: $table.isParticipating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myPeriodContributed => $composableBuilder(
+    column: $table.myPeriodContributed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myTotalContributed => $composableBuilder(
+    column: $table.myTotalContributed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myStatus => $composableBuilder(
+    column: $table.myStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get participantCount => $composableBuilder(
+    column: $table.participantCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get expectedPerRound => $composableBuilder(
+    column: $table.expectedPerRound,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currentPeriodCollected => $composableBuilder(
+    column: $table.currentPeriodCollected,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get memberContributionsJson => $composableBuilder(
+    column: $table.memberContributionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get slotsJson => $composableBuilder(
+    column: $table.slotsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedRulesTable> {
+  $$CachedRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<bool> get isMandatory => $composableBuilder(
+    column: $table.isMandatory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isMerryGoRound => $composableBuilder(
+    column: $table.isMerryGoRound,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isOptInLocked => $composableBuilder(
+    column: $table.isOptInLocked,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isParticipating => $composableBuilder(
+    column: $table.isParticipating,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get myPeriodContributed => $composableBuilder(
+    column: $table.myPeriodContributed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get myTotalContributed => $composableBuilder(
+    column: $table.myTotalContributed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get myStatus =>
+      $composableBuilder(column: $table.myStatus, builder: (column) => column);
+
+  GeneratedColumn<int> get participantCount => $composableBuilder(
+    column: $table.participantCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get expectedPerRound => $composableBuilder(
+    column: $table.expectedPerRound,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currentPeriodCollected => $composableBuilder(
+    column: $table.currentPeriodCollected,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get memberContributionsJson => $composableBuilder(
+    column: $table.memberContributionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get slotsJson =>
+      $composableBuilder(column: $table.slotsJson, builder: (column) => column);
+}
+
+class $$CachedRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedRulesTable,
+          CachedRule,
+          $$CachedRulesTableFilterComposer,
+          $$CachedRulesTableOrderingComposer,
+          $$CachedRulesTableAnnotationComposer,
+          $$CachedRulesTableCreateCompanionBuilder,
+          $$CachedRulesTableUpdateCompanionBuilder,
+          (
+            CachedRule,
+            BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>,
+          ),
+          CachedRule,
+          PrefetchHooks Function()
+        > {
+  $$CachedRulesTableTableManager(_$AppDatabase db, $CachedRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> amount = const Value.absent(),
+                Value<String> frequency = const Value.absent(),
+                Value<bool> isMandatory = const Value.absent(),
+                Value<bool> isMerryGoRound = const Value.absent(),
+                Value<bool> isOptInLocked = const Value.absent(),
+                Value<bool> isParticipating = const Value.absent(),
+                Value<String> myPeriodContributed = const Value.absent(),
+                Value<String> myTotalContributed = const Value.absent(),
+                Value<String> myStatus = const Value.absent(),
+                Value<int> participantCount = const Value.absent(),
+                Value<String> expectedPerRound = const Value.absent(),
+                Value<String> currentPeriodCollected = const Value.absent(),
+                Value<String> memberContributionsJson = const Value.absent(),
+                Value<String> slotsJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedRulesCompanion(
+                id: id,
+                groupId: groupId,
+                name: name,
+                description: description,
+                amount: amount,
+                frequency: frequency,
+                isMandatory: isMandatory,
+                isMerryGoRound: isMerryGoRound,
+                isOptInLocked: isOptInLocked,
+                isParticipating: isParticipating,
+                myPeriodContributed: myPeriodContributed,
+                myTotalContributed: myTotalContributed,
+                myStatus: myStatus,
+                participantCount: participantCount,
+                expectedPerRound: expectedPerRound,
+                currentPeriodCollected: currentPeriodCollected,
+                memberContributionsJson: memberContributionsJson,
+                slotsJson: slotsJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String groupId,
+                required String name,
+                Value<String?> description = const Value.absent(),
+                required String amount,
+                Value<String> frequency = const Value.absent(),
+                Value<bool> isMandatory = const Value.absent(),
+                Value<bool> isMerryGoRound = const Value.absent(),
+                Value<bool> isOptInLocked = const Value.absent(),
+                Value<bool> isParticipating = const Value.absent(),
+                Value<String> myPeriodContributed = const Value.absent(),
+                Value<String> myTotalContributed = const Value.absent(),
+                Value<String> myStatus = const Value.absent(),
+                Value<int> participantCount = const Value.absent(),
+                Value<String> expectedPerRound = const Value.absent(),
+                Value<String> currentPeriodCollected = const Value.absent(),
+                Value<String> memberContributionsJson = const Value.absent(),
+                Value<String> slotsJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedRulesCompanion.insert(
+                id: id,
+                groupId: groupId,
+                name: name,
+                description: description,
+                amount: amount,
+                frequency: frequency,
+                isMandatory: isMandatory,
+                isMerryGoRound: isMerryGoRound,
+                isOptInLocked: isOptInLocked,
+                isParticipating: isParticipating,
+                myPeriodContributed: myPeriodContributed,
+                myTotalContributed: myTotalContributed,
+                myStatus: myStatus,
+                participantCount: participantCount,
+                expectedPerRound: expectedPerRound,
+                currentPeriodCollected: currentPeriodCollected,
+                memberContributionsJson: memberContributionsJson,
+                slotsJson: slotsJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedRulesTable, CachedRule>(table),
+                  BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedRulesTable,
+      CachedRule,
+      $$CachedRulesTableFilterComposer,
+      $$CachedRulesTableOrderingComposer,
+      $$CachedRulesTableAnnotationComposer,
+      $$CachedRulesTableCreateCompanionBuilder,
+      $$CachedRulesTableUpdateCompanionBuilder,
+      (
+        CachedRule,
+        BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>,
+      ),
+      CachedRule,
       PrefetchHooks Function()
     >;
 typedef $$CachedMemberSummariesTableCreateCompanionBuilder =
@@ -6135,6 +7748,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$CachedGroupsTableTableManager get cachedGroups =>
       $$CachedGroupsTableTableManager(_db, _db.cachedGroups);
+  $$CachedRulesTableTableManager get cachedRules =>
+      $$CachedRulesTableTableManager(_db, _db.cachedRules);
   $$CachedMemberSummariesTableTableManager get cachedMemberSummaries =>
       $$CachedMemberSummariesTableTableManager(_db, _db.cachedMemberSummaries);
   $$CachedMembersTableTableManager get cachedMembers =>

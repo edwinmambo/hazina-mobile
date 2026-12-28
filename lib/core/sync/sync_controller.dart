@@ -52,6 +52,39 @@ Stream<List<SyncOpItem>> pendingSyncOpsStream(Ref ref) {
 }
 
 @riverpod
+Stream<List<RulePotItem>> groupRulesStream(Ref ref, String groupId) {
+  return ref
+      .watch(appDatabaseProvider)
+      .watchRules(groupId)
+      .map(
+        (rows) => rows
+            .map(
+              (r) => RulePotItem(
+                id: r.id,
+                groupId: r.groupId,
+                name: r.name,
+                description: r.description,
+                amount: r.amount,
+                frequency: r.frequency,
+                isMandatory: r.isMandatory,
+                isMerryGoRound: r.isMerryGoRound,
+                isOptInLocked: r.isOptInLocked,
+                isParticipating: r.isParticipating,
+                myPeriodContributed: r.myPeriodContributed,
+                myTotalContributed: r.myTotalContributed,
+                myStatus: r.myStatus,
+                participantCount: r.participantCount,
+                expectedPerRound: r.expectedPerRound,
+                currentPeriodCollected: r.currentPeriodCollected,
+                memberContributionsJson: r.memberContributionsJson,
+                slotsJson: r.slotsJson,
+              ),
+            )
+            .toList(),
+      );
+}
+
+@riverpod
 Stream<MemberSummaryItem?> activeMemberSummary(Ref ref, String groupId) {
   return ref.watch(appDatabaseProvider).watchMemberSummary(groupId).map((row) {
     if (row == null) return null;
@@ -237,6 +270,14 @@ class SyncController extends _$SyncController {
       dio.get<List<dynamic>>('/groups/$groupId/meetings'),
     ]);
 
+    var rulesRaw = const <dynamic>[];
+    try {
+      final rulesRes = await dio.get<List<dynamic>>('/groups/$groupId/rules');
+      rulesRaw = rulesRes.data ?? const <dynamic>[];
+    } on Object {
+      rulesRaw = const <dynamic>[];
+    }
+
     final groupsJson = (responses[0].data as List<dynamic>? ?? [])
         .whereType<Map<String, dynamic>>()
         .toList();
@@ -247,6 +288,7 @@ class SyncController extends _$SyncController {
               id: g['id'] as String,
               name: g['name'] as String,
               currency: Value(g['currency'] as String? ?? 'KES'),
+              enableLoans: Value(g['enableLoans'] as bool? ?? true),
               inviteCode: g['inviteCode'] as String? ?? '',
               myRole: g['myRole'] as String? ?? 'MEMBER',
               myMembershipId: g['myMembershipId'] as String? ?? '',
@@ -254,10 +296,39 @@ class SyncController extends _$SyncController {
               poolBalance: Value(g['poolBalance'] as String? ?? '0.00'),
               totalSavings: Value(g['totalSavings'] as String? ?? '0.00'),
               activeLoansPrincipal: Value(g['activeLoansPrincipal'] as String? ?? '0.00'),
-              contributionAmount: Value(g['contributionAmount'] as String? ?? '5000.00'),
+              contributionAmount: Value(g['contributionAmount'] as String? ?? '1000.00'),
             ),
           )
           .toList(),
+    );
+
+    final rulesJson = rulesRaw.whereType<Map<String, dynamic>>().toList();
+    await db.replaceRules(
+      groupId,
+      rulesJson.map((r) {
+        final myStanding = r['myStanding'] as Map<String, dynamic>? ?? {};
+        final pot = r['potSummary'] as Map<String, dynamic>? ?? {};
+        return CachedRulesCompanion.insert(
+          id: r['id'] as String,
+          groupId: groupId,
+          name: r['name'] as String? ?? 'Contribution',
+          description: Value(r['description'] as String?),
+          amount: r['amount']?.toString() ?? '0.00',
+          frequency: Value(r['frequency'] as String? ?? 'MONTHLY'),
+          isMandatory: Value(r['isMandatory'] as bool? ?? true),
+          isMerryGoRound: Value(r['isMerryGoRound'] as bool? ?? false),
+          isOptInLocked: Value(r['isOptInLocked'] as bool? ?? false),
+          isParticipating: Value(myStanding['isParticipating'] as bool? ?? true),
+          myPeriodContributed: Value(myStanding['periodContributed']?.toString() ?? '0.00'),
+          myTotalContributed: Value(myStanding['totalContributed']?.toString() ?? '0.00'),
+          myStatus: Value(myStanding['status'] as String? ?? 'PENDING'),
+          participantCount: Value(pot['participantCount'] as int? ?? 0),
+          expectedPerRound: Value(pot['expectedPerRound']?.toString() ?? '0.00'),
+          currentPeriodCollected: Value(pot['currentPeriodCollected']?.toString() ?? '0.00'),
+          memberContributionsJson: Value(jsonEncode(r['memberContributions'] ?? const <dynamic>[])),
+          slotsJson: Value(jsonEncode(r['slots'] ?? const <dynamic>[])),
+        );
+      }).toList(),
     );
 
     final meJson = responses[1].data as Map<String, dynamic>? ?? {};
@@ -272,7 +343,7 @@ class SyncController extends _$SyncController {
         activeLoanPrincipal: Value(meJson['activeLoanPrincipal'] as String? ?? '0.00'),
         unpaidFines: Value(meJson['unpaidFines'] as String? ?? '0.00'),
         monthlyContributionTarget: Value(
-          meJson['monthlyContributionTarget'] as String? ?? '5000.00',
+          meJson['monthlyContributionTarget'] as String? ?? '1000.00',
         ),
         currentMonthPaid: Value(meJson['currentMonthPaid'] as bool? ?? false),
         contributionStreakMonths: Value(meJson['contributionStreakMonths'] as int? ?? 0),
@@ -295,7 +366,7 @@ class SyncController extends _$SyncController {
           groupId: groupId,
           fullName: user['fullName'] as String? ?? 'Member',
           phone: user['phone'] as String? ?? '',
-          role: m['role'] as String? ?? 'MEMBER',
+          role: m['roleLabel'] as String? ?? (m['role'] as String? ?? 'MEMBER'),
           savings: Value(balances['savings'] as String? ?? '0.00'),
           loanPrincipal: Value(balances['loanPrincipal'] as String? ?? '0.00'),
         );
@@ -311,11 +382,12 @@ class SyncController extends _$SyncController {
       contribsItems.map((c) {
         final mem = c['membership'] as Map<String, dynamic>? ?? {};
         final user = mem['user'] as Map<String, dynamic>? ?? {};
+        final ruleMap = c['rule'] as Map<String, dynamic>?;
         return CachedContributionsCompanion.insert(
           id: c['id'] as String,
           groupId: groupId,
           memberName: user['fullName'] as String? ?? 'Member',
-          category: c['category'] as String? ?? 'MONTHLY_DUES',
+          category: ruleMap?['name'] as String? ?? (c['category'] as String? ?? 'MONTHLY_DUES'),
           amount: c['amount']?.toString() ?? '0.00',
           periodMonth: c['periodMonth'] as String? ?? currentPeriodMonth(),
           paymentMethod: c['paymentMethod'] as String? ?? 'MPESA',
@@ -368,6 +440,7 @@ class SyncController extends _$SyncController {
     required String amount,
     required String category,
     required String paymentMethod,
+    String? ruleId,
     String? externalRef,
   }) async {
     final db = ref.read(appDatabaseProvider);
@@ -379,6 +452,7 @@ class SyncController extends _$SyncController {
     final payload = {
       'idempotencyKey': idemKey,
       'membershipId': membershipId,
+      if (ruleId != null && ruleId.isNotEmpty) 'ruleId': ruleId,
       'category': category,
       'amount': amount,
       'periodMonth': period,

@@ -6,12 +6,19 @@ import 'package:flutter_starter/core/utils/connectivity_provider.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/settings/presentation/privacy_controller.dart';
 import 'package:flutter_starter/features/settings/presentation/theme_controller.dart';
+import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
 import 'package:flutter_starter/shared/widgets/sync_status_badge.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
+
+  Future<void> _openSetup(BuildContext context, {String? groupId}) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => ChamaOnboardingSettingsScreen(groupId: groupId)),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +28,9 @@ class SettingsScreen extends ConsumerWidget {
     final syncState = ref.watch(syncControllerProvider);
     final outbox = ref.watch(pendingSyncOpsStreamProvider).value ?? const [];
     final auth = ref.watch(authControllerProvider);
+    final active = auth.activeMembership;
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -33,8 +42,59 @@ class SettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
+                  'Chama Administration',
+                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const Gap(10),
+                if (active != null && active.isChair) ...[
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: colorScheme.primaryContainer,
+                      child: Icon(Icons.tune_rounded, color: colorScheme.onPrimaryContainer),
+                    ),
+                    title: Text(
+                      'Edit "${active.groupName}" Settings',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text(
+                      'Change rules, contribution schedules, loans toggle, roles & invite link',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => unawaited(_openSetup(context, groupId: active.groupId)),
+                  ),
+                  const Divider(),
+                ],
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: colorScheme.secondaryContainer,
+                    child: Icon(Icons.group_add_rounded, color: colorScheme.onSecondaryContainer),
+                  ),
+                  title: const Text(
+                    'Set Up a New Chama',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Start a family merry-go-round, welfare pot, or investment SACCO',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => unawaited(_openSetup(context)),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const Gap(14),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   'Appearance & Privacy',
-                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const Gap(12),
                 SegmentedButton<ThemeMode>(
@@ -75,7 +135,7 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'Offline Sync Engine (Drift Outbox)',
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     SyncStatusBadge(
                       status: outbox.any((o) => o.status == 'failed')

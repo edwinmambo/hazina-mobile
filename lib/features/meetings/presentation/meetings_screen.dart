@@ -43,7 +43,7 @@ class MeetingsScreen extends ConsumerWidget {
                   controller: locCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Location',
-                    hintText: 'Kilimani Hub / Google Meet',
+                    hintText: 'Family Residence / Google Meet',
                   ),
                 ),
                 const Gap(10),
@@ -134,9 +134,10 @@ class MeetingsScreen extends ConsumerWidget {
                       controller: minutesCtrl,
                       enabled: canEdit,
                       maxLines: 4,
-                      decoration: const InputDecoration(
-                        labelText: 'Secretary Meeting Minutes (Offline-Synced)',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: canEdit
+                            ? 'Secretary Meeting Minutes (Offline-Synced)'
+                            : 'Secretary Meeting Minutes (Read-Only)',
                       ),
                     ),
                     const Gap(16),
@@ -219,6 +220,9 @@ class MeetingsScreen extends ConsumerWidget {
     final meetings = ref.watch(groupMeetingsStreamProvider(active.groupId)).value ?? const [];
     final members = ref.watch(groupMembersStreamProvider(active.groupId)).value ?? const [];
 
+    // Strict Secretary segregation (with solo-founder Chair fallback when no Secretary appointed yet)
+    final canRecordMeetings = active.isSecretary || (active.isChair && members.length <= 1);
+
     return Scaffold(
       body: meetings.isEmpty
           ? const Center(child: Text('No meetings recorded yet.'))
@@ -228,26 +232,28 @@ class MeetingsScreen extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final mt = meetings[index];
                 final dateStr = mt.scheduledAt.toIso8601String().substring(0, 10);
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    onTap: () => unawaited(
-                      _openAttendanceSheet(context, ref, mt, members, active.canRecordMeetings),
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Card(
+                    child: ListTile(
+                      onTap: () => unawaited(
+                        _openAttendanceSheet(context, ref, mt, members, canRecordMeetings),
+                      ),
+                      title: Text(mt.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                        '$dateStr${mt.location != null ? ' · ${mt.location}' : ''}\n'
+                        '${mt.minutes ?? 'Tap to view attendance & minutes'}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      isThreeLine: true,
+                      trailing: SyncStatusBadge(status: mt.syncStatus),
                     ),
-                    title: Text(mt.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(
-                      '$dateStr${mt.location != null ? ' · ${mt.location}' : ''}\n'
-                      '${mt.minutes ?? 'Tap to view/record attendance checklist'}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    isThreeLine: true,
-                    trailing: SyncStatusBadge(status: mt.syncStatus),
                   ),
                 );
               },
             ),
-      floatingActionButton: active.canRecordMeetings
+      floatingActionButton: canRecordMeetings
           ? FloatingActionButton.extended(
               onPressed: () =>
                   unawaited(_openCreateMeetingDialog(context, ref, active.groupId, members)),

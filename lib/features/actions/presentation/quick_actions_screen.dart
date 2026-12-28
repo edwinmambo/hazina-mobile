@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_starter/core/network/dio_client.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
+import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
+import 'package:flutter_starter/features/setup/data/chama_setup_repository.dart';
+import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,16 +18,17 @@ class QuickActionsScreen extends ConsumerStatefulWidget {
 }
 
 class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
-  final _mpesaAmtCtrl = TextEditingController(text: '5000');
+  final _mpesaAmtCtrl = TextEditingController(text: '1000');
   final _loanAmtCtrl = TextEditingController(text: '15000');
   final _loanTermCtrl = TextEditingController(text: '3');
   final _loanPurposeCtrl = TextEditingController();
 
-  final _cashAmtCtrl = TextEditingController(text: '5000');
+  final _cashAmtCtrl = TextEditingController(text: '1000');
   final _cashRefCtrl = TextEditingController();
+  String? _selectedRuleId;
+  String? _selectedCashRuleId;
   String? _selectedMemberId;
   String _selectedMethod = 'CASH';
-  String _selectedCategory = 'MONTHLY_DUES';
   bool _busy = false;
 
   @override
@@ -45,25 +47,48 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _payViaMpesa(String groupId) async {
+  void _selectSelfPot(RulePotItem? rule) {
+    setState(() {
+      _selectedRuleId = rule?.id;
+      if (rule != null) {
+        final parsed = double.tryParse(rule.amount) ?? 1000;
+        _mpesaAmtCtrl.text = parsed.toStringAsFixed(0);
+      }
+    });
+  }
+
+  Future<void> _payViaMpesa(String groupId, RulePotItem? activeRule) async {
+    final amountText = _mpesaAmtCtrl.text.trim();
+    if ((double.tryParse(amountText) ?? 0) <= 0) {
+      _notify('Enter a valid KES amount');
+      return;
+    }
+
     setState(() => _busy = true);
     try {
-      final dio = ref.read(dioClientProvider);
-      await dio.post<Map<String, dynamic>>(
-        '/groups/$groupId/payments/stk-push',
-        data: {
-          'idempotencyKey': generateUuidV4(),
-          'amount': _mpesaAmtCtrl.text.trim(),
-          'purpose': 'CONTRIBUTION',
-          'contributionCategory': 'MONTHLY_DUES',
-          'periodMonth': currentPeriodMonth(),
-          'autoCompleteMock': true,
-        },
+      final category = activeRule == null
+          ? 'MONTHLY_DUES'
+          : (activeRule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES');
+      await ref
+          .read(chamaSetupRepositoryProvider)
+          .promptSelfContribution(
+            groupId: groupId,
+            amount: amountText,
+            ruleId: activeRule?.id,
+            category: category,
+          );
+      _notify(
+        activeRule != null
+            ? 'M-Pesa prompt reconciled into "${activeRule.name}"!'
+            : 'M-Pesa STK prompt reconciled & posted to Chama ledger!',
       );
-      await ref.read(syncControllerProvider.notifier).syncNow();
-      _notify('M-Pesa STK Push reconciled & posted to Chama ledger!');
-    } on DioException {
-      _notify('M-Pesa STK Push requires active network connectivity');
+    } on Object catch (e) {
+      _notify(
+        ChamaSetupRepository.extractError(
+          e,
+          'M-Pesa STK Push requires active network connectivity',
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -76,33 +101,34 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     }
     setState(() => _busy = true);
     try {
-      final dio = ref.read(dioClientProvider);
-      await dio.post<Map<String, dynamic>>(
-        '/groups/$groupId/loans',
-        data: {
-          'idempotencyKey': generateUuidV4(),
-          'principalAmount': _loanAmtCtrl.text.trim(),
-          'termMonths': int.tryParse(_loanTermCtrl.text.trim()) ?? 3,
-          'purpose': _loanPurposeCtrl.text.trim(),
-        },
-      );
+      await ref
+          .read(chamaSetupRepositoryProvider)
+          .requestLoan(
+            groupId: groupId,
+            principalAmount: _loanAmtCtrl.text.trim(),
+            termMonths: int.tryParse(_loanTermCtrl.text.trim()) ?? 3,
+            purpose: _loanPurposeCtrl.text.trim(),
+          );
       _loanPurposeCtrl.clear();
-      await ref.read(syncControllerProvider.notifier).syncNow();
-      _notify('Loan request submitted for Chair/Treasurer approval');
-    } on DioException catch (e) {
-      final msg = e.response?.data is Map<String, dynamic>
-          ? ((e.response!.data as Map<String, dynamic>)['message']?.toString() ??
-                'Loan request declined')
-          : 'Loan request failed';
-      _notify(msg);
+      _notify('Loan request submitted for Chair approval');
+    } on Object catch (e) {
+      _notify(ChamaSetupRepository.extractError(e, 'Loan request failed'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _logOfflineContribution(String groupId, String memberId, String memberName) async {
+  Future<void> _logOfflineContribution({
+    required String groupId,
+    required String memberId,
+    required String memberName,
+    RulePotItem? cashRule,
+  }) async {
     setState(() => _busy = true);
     try {
+      final category = cashRule == null
+          ? 'MONTHLY_DUES'
+          : (cashRule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES');
       await ref
           .read(syncControllerProvider.notifier)
           .queueManualContribution(
@@ -110,12 +136,13 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
             membershipId: memberId,
             memberName: memberName,
             amount: _cashAmtCtrl.text.trim(),
-            category: _selectedCategory,
+            category: category,
+            ruleId: cashRule?.id,
             paymentMethod: _selectedMethod,
             externalRef: _cashRefCtrl.text.trim().isEmpty ? null : _cashRefCtrl.text.trim(),
           );
       _cashRefCtrl.clear();
-      _notify('Contribution saved to offline outbox & synced when online!');
+      _notify('Contribution queued in offline outbox & synced when online!');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -126,8 +153,18 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     final auth = ref.watch(authControllerProvider);
     final active = auth.activeMembership;
     if (active == null) {
-      return const Center(child: Text('Select a Chama first.'));
+      return const Center(child: Text('Select or set up a Chama first.'));
     }
+
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    final rules = ref.watch(groupRulesStreamProvider(active.groupId)).value ?? const [];
+    final participatingRules = rules.where((r) => r.isParticipating).toList();
+    final effectiveSelfRule = _selectedRuleId == 'CUSTOM'
+        ? null
+        : (participatingRules.where((r) => r.id == _selectedRuleId).firstOrNull ??
+              participatingRules.firstOrNull);
 
     final members = ref.watch(groupMembersStreamProvider(active.groupId)).value ?? const [];
     final effectiveMemberId =
@@ -139,6 +176,11 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
         .map((m) => m.fullName)
         .fold<String>(auth.user?.fullName ?? 'Member', (_, el) => el);
 
+    final effectiveCashRule =
+        rules.where((r) => r.id == _selectedCashRuleId).firstOrNull ?? rules.firstOrNull;
+
+    final canRecordTreasurerCash = active.isTreasurer || (active.isChair && members.length <= 1);
+
     final principalPreview = double.tryParse(_loanAmtCtrl.text) ?? 0;
     final termPreview = (int.tryParse(_loanTermCtrl.text) ?? 3).clamp(1, 36);
     final estMonthly = principalPreview > 0 ? ((principalPreview * 1.10) / termPreview) : 0;
@@ -146,167 +188,266 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // 1. Self-Prompt Contribution Card (for every user)
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.phone_android_rounded, color: Color(0xFF059669)),
-                    const Gap(8),
-                    Text(
-                      'Pay via M-Pesa (Daraja STK Push)',
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                const Gap(12),
-                TextField(
-                  controller: _mpesaAmtCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Contribution Amount (KES)',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                const Gap(12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _busy ? null : () => unawaited(_payViaMpesa(active.groupId)),
-                    icon: const Icon(Icons.send_to_mobile_rounded),
-                    label: const Text('Send M-Pesa STK Prompt'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const Gap(16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.request_quote_rounded, color: Color(0xFF0284C7)),
-                    const Gap(8),
-                    Text(
-                      'Request Chama Loan',
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                const Gap(12),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: TextField(
-                        controller: _loanAmtCtrl,
-                        keyboardType: TextInputType.number,
-                        onChanged: (_) => setState(() {}),
-                        decoration: const InputDecoration(
-                          labelText: 'Principal (KES)',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.send_to_mobile_rounded,
+                        color: colorScheme.onPrimaryContainer,
                       ),
                     ),
                     const Gap(10),
                     Expanded(
-                      child: TextField(
-                        controller: _loanTermCtrl,
-                        keyboardType: TextInputType.number,
-                        onChanged: (_) => setState(() {}),
-                        decoration: const InputDecoration(
-                          labelText: 'Months',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Prompt Yourself & Contribute',
+                            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          Text(
+                            'Choose what you are giving towards and trigger M-Pesa STK',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const Gap(10),
+                if (participatingRules.isNotEmpty) ...[
+                  const Gap(14),
+                  Text(
+                    'Select Contribution Pot',
+                    style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const Gap(8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final r in participatingRules)
+                        ChoiceChip(
+                          label: Text('${r.name} (${formatKes(r.amount)})'),
+                          selected: effectiveSelfRule?.id == r.id,
+                          onSelected: (_) => _selectSelfPot(r),
+                        ),
+                      ChoiceChip(
+                        label: const Text('Custom Savings'),
+                        selected: _selectedRuleId == 'CUSTOM',
+                        onSelected: (_) => setState(() => _selectedRuleId = 'CUSTOM'),
+                      ),
+                    ],
+                  ),
+                ],
+                const Gap(14),
                 TextField(
-                  controller: _loanPurposeCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Purpose (e.g. Retail Stock / School Fees)',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+                  controller: _mpesaAmtCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Amount You Are Giving (KES)',
+                    helperText: effectiveSelfRule != null
+                        ? 'Target: ${formatKes(effectiveSelfRule.amount)} (${effectiveSelfRule.frequency}) — you can pay full or partial'
+                        : 'Posted directly to your personal Chama savings ledger',
                   ),
                 ),
-                const Gap(8),
-                Text(
-                  'Est. installment (10% flat): KES ${estMonthly.toStringAsFixed(2)} / month',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const Gap(12),
+                const Gap(14),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : () => unawaited(_requestLoan(active.groupId)),
-                    icon: const Icon(Icons.check_rounded),
-                    label: const Text('Submit Loan Application'),
+                  child: FilledButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => unawaited(_payViaMpesa(active.groupId, effectiveSelfRule)),
+                    icon: const Icon(Icons.phone_android_rounded),
+                    label: Text(
+                      effectiveSelfRule != null
+                          ? 'Prompt M-Pesa for ${effectiveSelfRule.name}'
+                          : 'Send M-Pesa STK Prompt',
+                    ),
                   ),
                 ),
               ],
             ),
           ),
         ),
-        const Gap(16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.offline_pin_rounded, color: Color(0xFFD97706)),
-                    const Gap(8),
-                    Expanded(
-                      child: Text(
-                        'Log Cash / Manual Contribution (Works Offline)',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+
+        // 2. Request Chama Loan (ONLY shown when Chama offers loans!)
+        if (active.enableLoans) ...[
+          const Gap(16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: colorScheme.secondaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.request_quote_rounded,
+                          color: colorScheme.onSecondaryContainer,
+                        ),
                       ),
+                      const Gap(10),
+                      Text(
+                        'Request Chama Loan',
+                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                  const Gap(14),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: TextField(
+                          controller: _loanAmtCtrl,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(labelText: 'Principal (KES)'),
+                        ),
+                      ),
+                      const Gap(10),
+                      Expanded(
+                        child: TextField(
+                          controller: _loanTermCtrl,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(labelText: 'Months'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Gap(10),
+                  TextField(
+                    controller: _loanPurposeCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Purpose (e.g. Retail Stock / School Fees)',
                     ),
-                  ],
-                ),
-                const Gap(6),
-                if (!active.canManageFinances)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      'Restricted to CHAIR and TREASURER roles. Switch to Wanjiku or Otieno to record cash collections offline.',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  )
-                else ...[
+                  ),
                   const Gap(8),
+                  Text(
+                    'Est. installment: KES ${estMonthly.toStringAsFixed(2)} / month',
+                    style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                  const Gap(12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _busy ? null : () => unawaited(_requestLoan(active.groupId)),
+                      icon: const Icon(Icons.check_rounded),
+                      label: const Text('Submit Loan Application'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+
+        // 3. Segregated Chair Desk (Chama Setup & Rules)
+        if (active.isChair) ...[
+          const Gap(16),
+          Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              leading: CircleAvatar(
+                backgroundColor: colorScheme.primaryContainer,
+                child: Icon(Icons.tune_rounded, color: colorScheme.onPrimaryContainer),
+              ),
+              title: const Text(
+                'Chairman Setup & Chama Rules',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              subtitle: const Text(
+                'Edit Chama name, contributions, loans toggle, roles & invite link anytime',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => ChamaOnboardingSettingsScreen(groupId: active.groupId),
+                ),
+              ),
+            ),
+          ),
+        ],
+
+        // 4. Segregated Treasurer Desk (Offline Cash Collection)
+        if (canRecordTreasurerCash) ...[
+          const Gap(16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.offline_pin_rounded, color: colorScheme.secondary),
+                      const Gap(8),
+                      Expanded(
+                        child: Text(
+                          'Treasurer: Log Cash Collection (Works Offline)',
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Gap(12),
                   if (members.isNotEmpty)
                     DropdownButtonFormField<String>(
                       initialValue: effectiveMemberId,
-                      decoration: const InputDecoration(
-                        labelText: 'Member',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
+                      decoration: const InputDecoration(labelText: 'Member'),
                       items: [
                         for (final m in members)
                           DropdownMenuItem(value: m.id, child: Text('${m.fullName} (${m.role})')),
                       ],
                       onChanged: (val) => setState(() => _selectedMemberId = val),
                     ),
+                  if (rules.isNotEmpty) ...[
+                    const Gap(10),
+                    DropdownButtonFormField<String>(
+                      initialValue: effectiveCashRule?.id,
+                      decoration: const InputDecoration(labelText: 'Contribution Pot'),
+                      items: [
+                        for (final r in rules)
+                          DropdownMenuItem(
+                            value: r.id,
+                            child: Text('${r.name} (${formatKes(r.amount)})'),
+                          ),
+                      ],
+                      onChanged: (val) {
+                        final chosen = rules.where((r) => r.id == val).firstOrNull;
+                        setState(() {
+                          _selectedCashRuleId = val;
+                          if (chosen != null) {
+                            _cashAmtCtrl.text = (double.tryParse(chosen.amount) ?? 1000)
+                                .toStringAsFixed(0);
+                          }
+                        });
+                      },
+                    ),
+                  ],
                   const Gap(10),
                   Row(
                     children: [
@@ -314,22 +455,14 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                         child: TextField(
                           controller: _cashAmtCtrl,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Amount (KES)',
-                            border: OutlineInputBorder(),
-                            isDense: true,
-                          ),
+                          decoration: const InputDecoration(labelText: 'Amount (KES)'),
                         ),
                       ),
                       const Gap(10),
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedMethod,
-                          decoration: const InputDecoration(
-                            labelText: 'Method',
-                            border: OutlineInputBorder(),
-                            isDense: true,
-                          ),
+                          decoration: const InputDecoration(labelText: 'Method'),
                           items: const [
                             DropdownMenuItem(value: 'CASH', child: Text('CASH')),
                             DropdownMenuItem(value: 'MPESA', child: Text('MPESA')),
@@ -343,30 +476,9 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                     ],
                   ),
                   const Gap(10),
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedCategory,
-                    decoration: const InputDecoration(
-                      labelText: 'Fund Category',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'MONTHLY_DUES', child: Text('MONTHLY_DUES')),
-                      DropdownMenuItem(value: 'MERRY_GO_ROUND', child: Text('MERRY_GO_ROUND')),
-                      DropdownMenuItem(value: 'SPECIAL_FUND', child: Text('SPECIAL_FUND')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedCategory = val);
-                    },
-                  ),
-                  const Gap(10),
                   TextField(
                     controller: _cashRefCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Receipt / Reference (optional)',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
+                    decoration: const InputDecoration(labelText: 'Receipt / Reference (optional)'),
                   ),
                   const Gap(12),
                   SizedBox(
@@ -376,9 +488,10 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                           ? null
                           : () => unawaited(
                               _logOfflineContribution(
-                                active.groupId,
-                                effectiveMemberId,
-                                effectiveMemberName,
+                                groupId: active.groupId,
+                                memberId: effectiveMemberId,
+                                memberName: effectiveMemberName,
+                                cashRule: effectiveCashRule,
                               ),
                             ),
                       icon: const Icon(Icons.save_alt_rounded),
@@ -386,10 +499,10 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

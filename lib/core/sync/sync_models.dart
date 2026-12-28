@@ -121,3 +121,45 @@ class MeetingItem {
   final String syncStatus;
   final String idempotencyKey;
 }
+
+class RulePotItem {
+  const new({
+    required this.id,
+    required this.groupId,
+    required this.name,
+    required this.amount,
+    required this.frequency,
+    required this.isMandatory,
+    required this.isMerryGoRound,
+    required this.isOptInLocked,
+    required this.isParticipating,
+    required this.myPeriodContributed,
+    required this.myTotalContributed,
+    required this.myStatus,
+    required this.participantCount,
+    required this.expectedPerRound,
+    required this.currentPeriodCollected,
+    required this.memberContributionsJson,
+    required this.slotsJson,
+    this.description,
+  });
+
+  final String id;
+  final String groupId;
+  final String name;
+  final String? description;
+  final String amount;
+  final String frequency;
+  final bool isMandatory;
+  final bool isMerryGoRound;
+  final bool isOptInLocked;
+  final bool isParticipating;
+  final String myPeriodContributed;
+  final String myTotalContributed;
+  final String myStatus;
+  final int participantCount;
+  final String expectedPerRound;
+  final String currentPeriodCollected;
+  final String memberContributionsJson;
+  final String slotsJson;
+}

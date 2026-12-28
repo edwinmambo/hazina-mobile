@@ -49,6 +49,83 @@ final class PendingSyncOpsStreamProvider
 String _$pendingSyncOpsStreamHash() =>
     r'40836486c3d38e027b90641e4a1f14ac3cbc04b3';
 
+@ProviderFor(groupRulesStream)
+final groupRulesStreamProvider = GroupRulesStreamFamily._();
+
+final class GroupRulesStreamProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<RulePotItem>>,
+          List<RulePotItem>,
+          Stream<List<RulePotItem>>
+        >
+    with
+        $FutureModifier<List<RulePotItem>>,
+        $StreamProvider<List<RulePotItem>> {
+  GroupRulesStreamProvider._({
+    required GroupRulesStreamFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'groupRulesStreamProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$groupRulesStreamHash();
+
+  @override
+  String toString() {
+    return r'groupRulesStreamProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<RulePotItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<RulePotItem>> create(Ref ref) {
+    final argument = this.argument as String;
+    return groupRulesStream(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GroupRulesStreamProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$groupRulesStreamHash() => r'6107626e9fc3767b0cec4dc870a4194dee1ba080';
+
+final class GroupRulesStreamFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<RulePotItem>>, String> {
+  GroupRulesStreamFamily._()
+    : super(
+        retry: null,
+        name: r'groupRulesStreamProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  GroupRulesStreamProvider call(String groupId) =>
+      GroupRulesStreamProvider._(argument: groupId, from: this);
+
+  @override
+  String toString() => r'groupRulesStreamProvider';
+}
+
 @ProviderFor(activeMemberSummary)
 final activeMemberSummaryProvider = ActiveMemberSummaryFamily._();
 
@@ -392,7 +469,7 @@ final class SyncControllerProvider
   }
 }
 
-String _$syncControllerHash() => r'f60206a060fb7ce46cd03cca61f75bf0d12a78ff';
+String _$syncControllerHash() => r'0ab4d0ff7d98dbec0cb307a0064a5a104df49060';
 
 abstract class _$SyncController extends $Notifier<SyncState> {
   SyncState build();

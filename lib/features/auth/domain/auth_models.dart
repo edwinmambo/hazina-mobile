@@ -26,6 +26,8 @@ class MobileMembership {
     required this.currency,
     required this.role,
     required this.inviteCode,
+    this.isAssistant = false,
+    this.enableLoans = true,
   });
 
   factory fromJson(Map<String, dynamic> json) {
@@ -36,6 +38,8 @@ class MobileMembership {
       currency: json['currency'] as String? ?? 'KES',
       role: json['role'] as String? ?? 'MEMBER',
       inviteCode: json['inviteCode'] as String? ?? '',
+      isAssistant: json['isAssistant'] as bool? ?? false,
+      enableLoans: json['enableLoans'] as bool? ?? true,
     );
   }
 
@@ -45,9 +49,16 @@ class MobileMembership {
   final String currency;
   final String role;
   final String inviteCode;
+  final bool isAssistant;
+  final bool enableLoans;
 
-  bool get canManageFinances => role == 'CHAIR' || role == 'TREASURER';
-  bool get canRecordMeetings => role == 'CHAIR' || role == 'SECRETARY' || role == 'TREASURER';
+  String get displayRole => isAssistant ? 'Assistant $role' : role;
+
+  // Strict segregated role helpers
+  bool get isChair => role == 'CHAIR';
+  bool get isTreasurer => role == 'TREASURER';
+  bool get isSecretary => role == 'SECRETARY';
+  bool get canInviteMembers => role == 'CHAIR' || role == 'SECRETARY';
 
   Map<String, dynamic> toJson() => {
     'membershipId': membershipId,
@@ -56,6 +67,8 @@ class MobileMembership {
     'currency': currency,
     'role': role,
     'inviteCode': inviteCode,
+    'isAssistant': isAssistant,
+    'enableLoans': enableLoans,
   };
 }
 
