@@ -2,6 +2,11 @@
 
 Offline-first **Flutter 3.50 + Dart 3.14 + `material_ui` + Riverpod 3 (`@riverpod`) + GoRouter + Dio + Drift SQLite** mobile application for **Hazina** Chamas & SACCOs.
 
+## Android APK Download
+
+- **Direct APK Download (`v1.0.0`):** [hazina-release.apk](https://github.com/edwinmambo/hazina-mobile/releases/latest/download/hazina-release.apk)
+- **GitHub Releases:** https://github.com/edwinmambo/hazina-mobile/releases/tag/v1.0.0
+
 ## Key Capabilities
 
 - **Instant Offline SQLite Cache (`AppDatabase`):**
