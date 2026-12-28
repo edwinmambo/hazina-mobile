@@ -1,0 +1,9 @@
+---
+description: Flutter 3.50 starter conventions (single source of truth in AGENTS.md)
+globs:
+  - "**/*.dart"
+alwaysApply: true
+---
+
+Follow all rules, architecture conventions, versions, and commands defined in `AGENTS.md`.
+Use the Dart MCP server (`.cursor/mcp.json`) for live analyzer diagnostics and `pub.dev` lookups.
