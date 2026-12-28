@@ -1,14 +1,19 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_starter/core/storage/prefs_provider.dart';
 import 'package:flutter_starter/core/storage/secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 part 'dio_client.g.dart';
 
 const String _envApiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
-String resolveApiBaseUrl() {
+String resolveApiBaseUrl([String? customOverride]) {
+  if (customOverride != null && customOverride.trim().isNotEmpty) {
+    return customOverride.trim();
+  }
   if (_envApiBaseUrl.isNotEmpty) {
     return _envApiBaseUrl;
   }
@@ -24,12 +29,14 @@ String resolveApiBaseUrl() {
 abstract final class TokenStorageKeys {
   static const accessToken = 'hazina_access_token';
   static const refreshToken = 'hazina_refresh_token';
+  static const customApiUrl = 'hazina_custom_api_url';
 }
 
 @Riverpod(keepAlive: true)
 Dio dioClient(Ref ref) {
   final secure = ref.watch(secureStorageProvider);
-  final baseUrl = resolveApiBaseUrl();
+  final prefs = ref.watch(sharedPreferencesProvider);
+  final baseUrl = resolveApiBaseUrl(prefs.getString(TokenStorageKeys.customApiUrl));
 
   final dio = Dio(
     BaseOptions(
@@ -40,19 +47,22 @@ Dio dioClient(Ref ref) {
     ),
   );
 
-  dio.interceptors.add(_AuthRefreshInterceptor(dio: dio, storage: secure, baseUrl: baseUrl));
+  dio.interceptors.add(_AuthRefreshInterceptor(dio: dio, storage: secure, prefs: prefs));
   return dio;
 }
 
 class _AuthRefreshInterceptor extends QueuedInterceptorsWrapper {
-  new({required this.dio, required this.storage, required this.baseUrl});
+  new({required this.dio, required this.storage, required this.prefs});
 
   final Dio dio;
   final FlutterSecureStorage storage;
-  final String baseUrl;
+  final SharedPreferencesWithCache prefs;
+
+  String get _effectiveBaseUrl => resolveApiBaseUrl(prefs.getString(TokenStorageKeys.customApiUrl));
 
   @override
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    options.baseUrl = _effectiveBaseUrl;
     final hasHeader = options.headers.containsKey('Authorization');
     if (!hasHeader) {
       final token = await storage.read(key: TokenStorageKeys.accessToken);
@@ -74,7 +84,10 @@ class _AuthRefreshInterceptor extends QueuedInterceptorsWrapper {
       if (refreshToken != null && refreshToken.isNotEmpty) {
         try {
           final refreshDio = Dio(
-            BaseOptions(baseUrl: baseUrl, headers: const {'Content-Type': 'application/json'}),
+            BaseOptions(
+              baseUrl: _effectiveBaseUrl,
+              headers: const {'Content-Type': 'application/json'},
+            ),
           );
           final res = await refreshDio.post<Map<String, dynamic>>(
             '/auth/refresh',

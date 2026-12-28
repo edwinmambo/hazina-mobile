@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_starter/core/network/dio_client.dart';
+import 'package:flutter_starter/core/storage/prefs_provider.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +37,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _phoneCtrl.dispose();
     _inviteCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _openServerUrlDialog() async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final current = resolveApiBaseUrl(prefs.getString(TokenStorageKeys.customApiUrl));
+    final urlCtrl = TextEditingController(text: current);
+
+    await showDialog<void>(
+      context: context,
+      builder: (dlgCtx) {
+        return AlertDialog(
+          title: const Text('API Server URL'),
+          content: TextField(
+            controller: urlCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Hazina API Base URL',
+              hintText: 'http://192.168.1.100:3000/api/v1',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await prefs.remove(TokenStorageKeys.customApiUrl);
+                if (!dlgCtx.mounted) return;
+                Navigator.of(dlgCtx).pop();
+              },
+              child: const Text('Reset Default'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final val = urlCtrl.text.trim();
+                if (val.isNotEmpty) {
+                  await prefs.setString(TokenStorageKeys.customApiUrl, val);
+                }
+                if (!dlgCtx.mounted) return;
+                Navigator.of(dlgCtx).pop();
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _submit() async {
@@ -103,6 +149,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Configure API Server URL',
+                      onPressed: () => unawaited(_openServerUrlDialog()),
+                      icon: const Icon(Icons.dns_outlined),
                     ),
                   ],
                 ),

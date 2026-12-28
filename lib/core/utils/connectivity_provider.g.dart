@@ -41,7 +41,7 @@ final class SimulatedOfflineProvider
   }
 }
 
-String _$simulatedOfflineHash() => r'91c094d607bb3108911be79f27751555721d843f';
+String _$simulatedOfflineHash() => r'e14dd0b68486b9e1d292dd6e0aa9dcc75be7b0c2';
 
 abstract class _$SimulatedOffline extends $Notifier<bool> {
   bool build();
