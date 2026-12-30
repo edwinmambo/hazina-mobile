@@ -981,6 +981,65 @@ class $CachedRulesTable extends CachedRules
         requiredDuringInsert: false,
         defaultValue: const Constant('0.00'),
       );
+  static const VerificationMeta _totalHandsMeta = const VerificationMeta(
+    'totalHands',
+  );
+  @override
+  late final GeneratedColumn<int> totalHands = GeneratedColumn<int>(
+    'total_hands',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _dueDayOfMonthMeta = const VerificationMeta(
+    'dueDayOfMonth',
+  );
+  @override
+  late final GeneratedColumn<int> dueDayOfMonth = GeneratedColumn<int>(
+    'due_day_of_month',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gracePeriodDaysMeta = const VerificationMeta(
+    'gracePeriodDays',
+  );
+  @override
+  late final GeneratedColumn<int> gracePeriodDays = GeneratedColumn<int>(
+    'grace_period_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lateFineAmountMeta = const VerificationMeta(
+    'lateFineAmount',
+  );
+  @override
+  late final GeneratedColumn<String> lateFineAmount = GeneratedColumn<String>(
+    'late_fine_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _whatsappSummaryMeta = const VerificationMeta(
+    'whatsappSummary',
+  );
+  @override
+  late final GeneratedColumn<String> whatsappSummary = GeneratedColumn<String>(
+    'whatsapp_summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _memberContributionsJsonMeta =
       const VerificationMeta('memberContributionsJson');
   @override
@@ -1023,6 +1082,11 @@ class $CachedRulesTable extends CachedRules
     participantCount,
     expectedPerRound,
     currentPeriodCollected,
+    totalHands,
+    dueDayOfMonth,
+    gracePeriodDays,
+    lateFineAmount,
+    whatsappSummary,
     memberContributionsJson,
     slotsJson,
   ];
@@ -1169,6 +1233,48 @@ class $CachedRulesTable extends CachedRules
         ),
       );
     }
+    if (data.containsKey('total_hands')) {
+      context.handle(
+        _totalHandsMeta,
+        totalHands.isAcceptableOrUnknown(data['total_hands']!, _totalHandsMeta),
+      );
+    }
+    if (data.containsKey('due_day_of_month')) {
+      context.handle(
+        _dueDayOfMonthMeta,
+        dueDayOfMonth.isAcceptableOrUnknown(
+          data['due_day_of_month']!,
+          _dueDayOfMonthMeta,
+        ),
+      );
+    }
+    if (data.containsKey('grace_period_days')) {
+      context.handle(
+        _gracePeriodDaysMeta,
+        gracePeriodDays.isAcceptableOrUnknown(
+          data['grace_period_days']!,
+          _gracePeriodDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('late_fine_amount')) {
+      context.handle(
+        _lateFineAmountMeta,
+        lateFineAmount.isAcceptableOrUnknown(
+          data['late_fine_amount']!,
+          _lateFineAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('whatsapp_summary')) {
+      context.handle(
+        _whatsappSummaryMeta,
+        whatsappSummary.isAcceptableOrUnknown(
+          data['whatsapp_summary']!,
+          _whatsappSummaryMeta,
+        ),
+      );
+    }
     if (data.containsKey('member_contributions_json')) {
       context.handle(
         _memberContributionsJsonMeta,
@@ -1257,6 +1363,26 @@ class $CachedRulesTable extends CachedRules
         DriftSqlType.string,
         data['${effectivePrefix}current_period_collected'],
       )!,
+      totalHands: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_hands'],
+      )!,
+      dueDayOfMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_day_of_month'],
+      ),
+      gracePeriodDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}grace_period_days'],
+      )!,
+      lateFineAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}late_fine_amount'],
+      )!,
+      whatsappSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}whatsapp_summary'],
+      )!,
       memberContributionsJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}member_contributions_json'],
@@ -1291,6 +1417,11 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
   final int participantCount;
   final String expectedPerRound;
   final String currentPeriodCollected;
+  final int totalHands;
+  final int? dueDayOfMonth;
+  final int gracePeriodDays;
+  final String lateFineAmount;
+  final String whatsappSummary;
   final String memberContributionsJson;
   final String slotsJson;
   const CachedRule({
@@ -1310,6 +1441,11 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     required this.participantCount,
     required this.expectedPerRound,
     required this.currentPeriodCollected,
+    required this.totalHands,
+    this.dueDayOfMonth,
+    required this.gracePeriodDays,
+    required this.lateFineAmount,
+    required this.whatsappSummary,
     required this.memberContributionsJson,
     required this.slotsJson,
   });
@@ -1334,6 +1470,13 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     map['participant_count'] = Variable<int>(participantCount);
     map['expected_per_round'] = Variable<String>(expectedPerRound);
     map['current_period_collected'] = Variable<String>(currentPeriodCollected);
+    map['total_hands'] = Variable<int>(totalHands);
+    if (!nullToAbsent || dueDayOfMonth != null) {
+      map['due_day_of_month'] = Variable<int>(dueDayOfMonth);
+    }
+    map['grace_period_days'] = Variable<int>(gracePeriodDays);
+    map['late_fine_amount'] = Variable<String>(lateFineAmount);
+    map['whatsapp_summary'] = Variable<String>(whatsappSummary);
     map['member_contributions_json'] = Variable<String>(
       memberContributionsJson,
     );
@@ -1361,6 +1504,13 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       participantCount: Value(participantCount),
       expectedPerRound: Value(expectedPerRound),
       currentPeriodCollected: Value(currentPeriodCollected),
+      totalHands: Value(totalHands),
+      dueDayOfMonth: dueDayOfMonth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDayOfMonth),
+      gracePeriodDays: Value(gracePeriodDays),
+      lateFineAmount: Value(lateFineAmount),
+      whatsappSummary: Value(whatsappSummary),
       memberContributionsJson: Value(memberContributionsJson),
       slotsJson: Value(slotsJson),
     );
@@ -1394,6 +1544,11 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       currentPeriodCollected: serializer.fromJson<String>(
         json['currentPeriodCollected'],
       ),
+      totalHands: serializer.fromJson<int>(json['totalHands']),
+      dueDayOfMonth: serializer.fromJson<int?>(json['dueDayOfMonth']),
+      gracePeriodDays: serializer.fromJson<int>(json['gracePeriodDays']),
+      lateFineAmount: serializer.fromJson<String>(json['lateFineAmount']),
+      whatsappSummary: serializer.fromJson<String>(json['whatsappSummary']),
       memberContributionsJson: serializer.fromJson<String>(
         json['memberContributionsJson'],
       ),
@@ -1422,6 +1577,11 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       'currentPeriodCollected': serializer.toJson<String>(
         currentPeriodCollected,
       ),
+      'totalHands': serializer.toJson<int>(totalHands),
+      'dueDayOfMonth': serializer.toJson<int?>(dueDayOfMonth),
+      'gracePeriodDays': serializer.toJson<int>(gracePeriodDays),
+      'lateFineAmount': serializer.toJson<String>(lateFineAmount),
+      'whatsappSummary': serializer.toJson<String>(whatsappSummary),
       'memberContributionsJson': serializer.toJson<String>(
         memberContributionsJson,
       ),
@@ -1446,6 +1606,11 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     int? participantCount,
     String? expectedPerRound,
     String? currentPeriodCollected,
+    int? totalHands,
+    Value<int?> dueDayOfMonth = const Value.absent(),
+    int? gracePeriodDays,
+    String? lateFineAmount,
+    String? whatsappSummary,
     String? memberContributionsJson,
     String? slotsJson,
   }) => CachedRule(
@@ -1466,6 +1631,13 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     expectedPerRound: expectedPerRound ?? this.expectedPerRound,
     currentPeriodCollected:
         currentPeriodCollected ?? this.currentPeriodCollected,
+    totalHands: totalHands ?? this.totalHands,
+    dueDayOfMonth: dueDayOfMonth.present
+        ? dueDayOfMonth.value
+        : this.dueDayOfMonth,
+    gracePeriodDays: gracePeriodDays ?? this.gracePeriodDays,
+    lateFineAmount: lateFineAmount ?? this.lateFineAmount,
+    whatsappSummary: whatsappSummary ?? this.whatsappSummary,
     memberContributionsJson:
         memberContributionsJson ?? this.memberContributionsJson,
     slotsJson: slotsJson ?? this.slotsJson,
@@ -1508,6 +1680,21 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       currentPeriodCollected: data.currentPeriodCollected.present
           ? data.currentPeriodCollected.value
           : this.currentPeriodCollected,
+      totalHands: data.totalHands.present
+          ? data.totalHands.value
+          : this.totalHands,
+      dueDayOfMonth: data.dueDayOfMonth.present
+          ? data.dueDayOfMonth.value
+          : this.dueDayOfMonth,
+      gracePeriodDays: data.gracePeriodDays.present
+          ? data.gracePeriodDays.value
+          : this.gracePeriodDays,
+      lateFineAmount: data.lateFineAmount.present
+          ? data.lateFineAmount.value
+          : this.lateFineAmount,
+      whatsappSummary: data.whatsappSummary.present
+          ? data.whatsappSummary.value
+          : this.whatsappSummary,
       memberContributionsJson: data.memberContributionsJson.present
           ? data.memberContributionsJson.value
           : this.memberContributionsJson,
@@ -1534,6 +1721,11 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
           ..write('participantCount: $participantCount, ')
           ..write('expectedPerRound: $expectedPerRound, ')
           ..write('currentPeriodCollected: $currentPeriodCollected, ')
+          ..write('totalHands: $totalHands, ')
+          ..write('dueDayOfMonth: $dueDayOfMonth, ')
+          ..write('gracePeriodDays: $gracePeriodDays, ')
+          ..write('lateFineAmount: $lateFineAmount, ')
+          ..write('whatsappSummary: $whatsappSummary, ')
           ..write('memberContributionsJson: $memberContributionsJson, ')
           ..write('slotsJson: $slotsJson')
           ..write(')'))
@@ -1541,7 +1733,7 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     groupId,
     name,
@@ -1558,9 +1750,14 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     participantCount,
     expectedPerRound,
     currentPeriodCollected,
+    totalHands,
+    dueDayOfMonth,
+    gracePeriodDays,
+    lateFineAmount,
+    whatsappSummary,
     memberContributionsJson,
     slotsJson,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1581,6 +1778,11 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
           other.participantCount == this.participantCount &&
           other.expectedPerRound == this.expectedPerRound &&
           other.currentPeriodCollected == this.currentPeriodCollected &&
+          other.totalHands == this.totalHands &&
+          other.dueDayOfMonth == this.dueDayOfMonth &&
+          other.gracePeriodDays == this.gracePeriodDays &&
+          other.lateFineAmount == this.lateFineAmount &&
+          other.whatsappSummary == this.whatsappSummary &&
           other.memberContributionsJson == this.memberContributionsJson &&
           other.slotsJson == this.slotsJson);
 }
@@ -1602,6 +1804,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
   final Value<int> participantCount;
   final Value<String> expectedPerRound;
   final Value<String> currentPeriodCollected;
+  final Value<int> totalHands;
+  final Value<int?> dueDayOfMonth;
+  final Value<int> gracePeriodDays;
+  final Value<String> lateFineAmount;
+  final Value<String> whatsappSummary;
   final Value<String> memberContributionsJson;
   final Value<String> slotsJson;
   final Value<int> rowid;
@@ -1622,6 +1829,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
     this.participantCount = const Value.absent(),
     this.expectedPerRound = const Value.absent(),
     this.currentPeriodCollected = const Value.absent(),
+    this.totalHands = const Value.absent(),
+    this.dueDayOfMonth = const Value.absent(),
+    this.gracePeriodDays = const Value.absent(),
+    this.lateFineAmount = const Value.absent(),
+    this.whatsappSummary = const Value.absent(),
     this.memberContributionsJson = const Value.absent(),
     this.slotsJson = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1643,6 +1855,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
     this.participantCount = const Value.absent(),
     this.expectedPerRound = const Value.absent(),
     this.currentPeriodCollected = const Value.absent(),
+    this.totalHands = const Value.absent(),
+    this.dueDayOfMonth = const Value.absent(),
+    this.gracePeriodDays = const Value.absent(),
+    this.lateFineAmount = const Value.absent(),
+    this.whatsappSummary = const Value.absent(),
     this.memberContributionsJson = const Value.absent(),
     this.slotsJson = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1667,6 +1884,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
     Expression<int>? participantCount,
     Expression<String>? expectedPerRound,
     Expression<String>? currentPeriodCollected,
+    Expression<int>? totalHands,
+    Expression<int>? dueDayOfMonth,
+    Expression<int>? gracePeriodDays,
+    Expression<String>? lateFineAmount,
+    Expression<String>? whatsappSummary,
     Expression<String>? memberContributionsJson,
     Expression<String>? slotsJson,
     Expression<int>? rowid,
@@ -1691,6 +1913,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
       if (expectedPerRound != null) 'expected_per_round': expectedPerRound,
       if (currentPeriodCollected != null)
         'current_period_collected': currentPeriodCollected,
+      if (totalHands != null) 'total_hands': totalHands,
+      if (dueDayOfMonth != null) 'due_day_of_month': dueDayOfMonth,
+      if (gracePeriodDays != null) 'grace_period_days': gracePeriodDays,
+      if (lateFineAmount != null) 'late_fine_amount': lateFineAmount,
+      if (whatsappSummary != null) 'whatsapp_summary': whatsappSummary,
       if (memberContributionsJson != null)
         'member_contributions_json': memberContributionsJson,
       if (slotsJson != null) 'slots_json': slotsJson,
@@ -1715,6 +1942,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
     Value<int>? participantCount,
     Value<String>? expectedPerRound,
     Value<String>? currentPeriodCollected,
+    Value<int>? totalHands,
+    Value<int?>? dueDayOfMonth,
+    Value<int>? gracePeriodDays,
+    Value<String>? lateFineAmount,
+    Value<String>? whatsappSummary,
     Value<String>? memberContributionsJson,
     Value<String>? slotsJson,
     Value<int>? rowid,
@@ -1737,6 +1969,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
       expectedPerRound: expectedPerRound ?? this.expectedPerRound,
       currentPeriodCollected:
           currentPeriodCollected ?? this.currentPeriodCollected,
+      totalHands: totalHands ?? this.totalHands,
+      dueDayOfMonth: dueDayOfMonth ?? this.dueDayOfMonth,
+      gracePeriodDays: gracePeriodDays ?? this.gracePeriodDays,
+      lateFineAmount: lateFineAmount ?? this.lateFineAmount,
+      whatsappSummary: whatsappSummary ?? this.whatsappSummary,
       memberContributionsJson:
           memberContributionsJson ?? this.memberContributionsJson,
       slotsJson: slotsJson ?? this.slotsJson,
@@ -1799,6 +2036,21 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
         currentPeriodCollected.value,
       );
     }
+    if (totalHands.present) {
+      map['total_hands'] = Variable<int>(totalHands.value);
+    }
+    if (dueDayOfMonth.present) {
+      map['due_day_of_month'] = Variable<int>(dueDayOfMonth.value);
+    }
+    if (gracePeriodDays.present) {
+      map['grace_period_days'] = Variable<int>(gracePeriodDays.value);
+    }
+    if (lateFineAmount.present) {
+      map['late_fine_amount'] = Variable<String>(lateFineAmount.value);
+    }
+    if (whatsappSummary.present) {
+      map['whatsapp_summary'] = Variable<String>(whatsappSummary.value);
+    }
     if (memberContributionsJson.present) {
       map['member_contributions_json'] = Variable<String>(
         memberContributionsJson.value,
@@ -1832,6 +2084,11 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
           ..write('participantCount: $participantCount, ')
           ..write('expectedPerRound: $expectedPerRound, ')
           ..write('currentPeriodCollected: $currentPeriodCollected, ')
+          ..write('totalHands: $totalHands, ')
+          ..write('dueDayOfMonth: $dueDayOfMonth, ')
+          ..write('gracePeriodDays: $gracePeriodDays, ')
+          ..write('lateFineAmount: $lateFineAmount, ')
+          ..write('whatsappSummary: $whatsappSummary, ')
           ..write('memberContributionsJson: $memberContributionsJson, ')
           ..write('slotsJson: $slotsJson, ')
           ..write('rowid: $rowid')
@@ -5591,6 +5848,11 @@ typedef $$CachedRulesTableCreateCompanionBuilder =
       Value<int> participantCount,
       Value<String> expectedPerRound,
       Value<String> currentPeriodCollected,
+      Value<int> totalHands,
+      Value<int?> dueDayOfMonth,
+      Value<int> gracePeriodDays,
+      Value<String> lateFineAmount,
+      Value<String> whatsappSummary,
       Value<String> memberContributionsJson,
       Value<String> slotsJson,
       Value<int> rowid,
@@ -5613,6 +5875,11 @@ typedef $$CachedRulesTableUpdateCompanionBuilder =
       Value<int> participantCount,
       Value<String> expectedPerRound,
       Value<String> currentPeriodCollected,
+      Value<int> totalHands,
+      Value<int?> dueDayOfMonth,
+      Value<int> gracePeriodDays,
+      Value<String> lateFineAmount,
+      Value<String> whatsappSummary,
       Value<String> memberContributionsJson,
       Value<String> slotsJson,
       Value<int> rowid,
@@ -5704,6 +5971,31 @@ class $$CachedRulesTableFilterComposer
 
   ColumnFilters<String> get currentPeriodCollected => $composableBuilder(
     column: $table.currentPeriodCollected,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalHands => $composableBuilder(
+    column: $table.totalHands,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueDayOfMonth => $composableBuilder(
+    column: $table.dueDayOfMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get gracePeriodDays => $composableBuilder(
+    column: $table.gracePeriodDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lateFineAmount => $composableBuilder(
+    column: $table.lateFineAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get whatsappSummary => $composableBuilder(
+    column: $table.whatsappSummary,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5807,6 +6099,31 @@ class $$CachedRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get totalHands => $composableBuilder(
+    column: $table.totalHands,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueDayOfMonth => $composableBuilder(
+    column: $table.dueDayOfMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get gracePeriodDays => $composableBuilder(
+    column: $table.gracePeriodDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lateFineAmount => $composableBuilder(
+    column: $table.lateFineAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get whatsappSummary => $composableBuilder(
+    column: $table.whatsappSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get memberContributionsJson => $composableBuilder(
     column: $table.memberContributionsJson,
     builder: (column) => ColumnOrderings(column),
@@ -5895,6 +6212,31 @@ class $$CachedRulesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get totalHands => $composableBuilder(
+    column: $table.totalHands,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dueDayOfMonth => $composableBuilder(
+    column: $table.dueDayOfMonth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get gracePeriodDays => $composableBuilder(
+    column: $table.gracePeriodDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lateFineAmount => $composableBuilder(
+    column: $table.lateFineAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get whatsappSummary => $composableBuilder(
+    column: $table.whatsappSummary,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get memberContributionsJson => $composableBuilder(
     column: $table.memberContributionsJson,
     builder: (column) => column,
@@ -5951,6 +6293,11 @@ class $$CachedRulesTableTableManager
                 Value<int> participantCount = const Value.absent(),
                 Value<String> expectedPerRound = const Value.absent(),
                 Value<String> currentPeriodCollected = const Value.absent(),
+                Value<int> totalHands = const Value.absent(),
+                Value<int?> dueDayOfMonth = const Value.absent(),
+                Value<int> gracePeriodDays = const Value.absent(),
+                Value<String> lateFineAmount = const Value.absent(),
+                Value<String> whatsappSummary = const Value.absent(),
                 Value<String> memberContributionsJson = const Value.absent(),
                 Value<String> slotsJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5971,6 +6318,11 @@ class $$CachedRulesTableTableManager
                 participantCount: participantCount,
                 expectedPerRound: expectedPerRound,
                 currentPeriodCollected: currentPeriodCollected,
+                totalHands: totalHands,
+                dueDayOfMonth: dueDayOfMonth,
+                gracePeriodDays: gracePeriodDays,
+                lateFineAmount: lateFineAmount,
+                whatsappSummary: whatsappSummary,
                 memberContributionsJson: memberContributionsJson,
                 slotsJson: slotsJson,
                 rowid: rowid,
@@ -5993,6 +6345,11 @@ class $$CachedRulesTableTableManager
                 Value<int> participantCount = const Value.absent(),
                 Value<String> expectedPerRound = const Value.absent(),
                 Value<String> currentPeriodCollected = const Value.absent(),
+                Value<int> totalHands = const Value.absent(),
+                Value<int?> dueDayOfMonth = const Value.absent(),
+                Value<int> gracePeriodDays = const Value.absent(),
+                Value<String> lateFineAmount = const Value.absent(),
+                Value<String> whatsappSummary = const Value.absent(),
                 Value<String> memberContributionsJson = const Value.absent(),
                 Value<String> slotsJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6013,6 +6370,11 @@ class $$CachedRulesTableTableManager
                 participantCount: participantCount,
                 expectedPerRound: expectedPerRound,
                 currentPeriodCollected: currentPeriodCollected,
+                totalHands: totalHands,
+                dueDayOfMonth: dueDayOfMonth,
+                gracePeriodDays: gracePeriodDays,
+                lateFineAmount: lateFineAmount,
+                whatsappSummary: whatsappSummary,
                 memberContributionsJson: memberContributionsJson,
                 slotsJson: slotsJson,
                 rowid: rowid,

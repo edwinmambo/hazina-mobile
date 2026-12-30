@@ -224,12 +224,17 @@ void main() {
                   'fullName': 'Wanjiku Muthoni',
                   'role': 'CHAIR',
                   'isMe': false,
-                  'periodPaid': '1000.00',
-                  'totalPaid': '2000.00',
+                  'handsCount': 2,
+                  'periodExpected': '2000.00',
+                  'periodPaid': '2000.00',
+                  'totalPaid': '4000.00',
                   'status': 'PAID',
                 },
               ]),
             ),
+            dueDayOfMonth: const Value(5),
+            gracePeriodDays: const Value(3),
+            lateFineAmount: const Value('200.00'),
           ),
         ]);
       });
@@ -260,6 +265,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Member Contributions'), findsOneWidget);
+      expect(find.text('Copy WhatsApp'), findsOneWidget);
+      expect(find.textContaining('2x Hands'), findsOneWidget);
+      expect(find.textContaining('Due day 5 · 3d grace'), findsOneWidget);
       expect(find.textContaining('Wanjiku Muthoni'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());

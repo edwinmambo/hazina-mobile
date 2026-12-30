@@ -34,6 +34,9 @@ class DraftRuleInput {
     this.frequencyLabel,
     this.customIntervalCount,
     this.customIntervalUnit,
+    this.dueDayOfMonth,
+    this.gracePeriodDays = 0,
+    this.lateFineAmount = '0.00',
     this.description,
     this.specialOccasions = const [],
   });
@@ -45,6 +48,9 @@ class DraftRuleInput {
   final String? frequencyLabel;
   final int? customIntervalCount;
   final String? customIntervalUnit;
+  final int? dueDayOfMonth;
+  final int gracePeriodDays;
+  final String lateFineAmount;
   final bool isMandatory;
   final bool isMerryGoRound;
   final List<DraftOccasionItem> specialOccasions;
@@ -91,6 +97,9 @@ class DraftRuleInput {
     'customIntervalUnit': ?customIntervalUnit,
     'isMandatory': isMandatory,
     'isMerryGoRound': isMerryGoRound,
+    'dueDayOfMonth': ?dueDayOfMonth,
+    'gracePeriodDays': gracePeriodDays,
+    'lateFineAmount': sanitizeMoneyInput(lateFineAmount),
     if (isMerryGoRound && specialOccasions.isNotEmpty)
       'specialOccasions': specialOccasions.map((o) => o.toJson()).toList(),
   };
@@ -294,6 +303,10 @@ class ChamaSetupRepository {
             isMandatory: Value(r.isMandatory),
             isMerryGoRound: Value(r.isMerryGoRound),
             participantCount: Value(totalMembers),
+            totalHands: Value(totalMembers),
+            dueDayOfMonth: Value(r.dueDayOfMonth),
+            gracePeriodDays: Value(r.gracePeriodDays),
+            lateFineAmount: Value(sanitizeMoneyInput(r.lateFineAmount)),
             expectedPerRound: Value(expected),
             memberContributionsJson: Value(jsonEncode(peers)),
           );
@@ -392,12 +405,60 @@ class ChamaSetupRepository {
     required String groupId,
     required String ruleId,
     required bool optIn,
+    int handsCount = 1,
   }) async {
     await _dio.post<Map<String, dynamic>>(
       '/groups/$groupId/rules/$ruleId/opt-in',
-      data: {'optIn': optIn},
+      data: {'optIn': optIn, 'handsCount': handsCount},
     );
     await _ref.read(syncControllerProvider.notifier).syncNow();
+  }
+
+  Future<void> setMemberHands({
+    required String groupId,
+    required String ruleId,
+    required String membershipId,
+    required int handsCount,
+  }) async {
+    await _dio.post<Map<String, dynamic>>(
+      '/groups/$groupId/rules/$ruleId/hands',
+      data: {'membershipId': membershipId, 'handsCount': handsCount},
+    );
+    await _ref.read(syncControllerProvider.notifier).syncNow();
+  }
+
+  Future<void> midCycleJoin({
+    required String groupId,
+    required String ruleId,
+    required String membershipId,
+    int handsCount = 1,
+    String? catchUpAmount,
+  }) async {
+    final cleanCatchUp = (catchUpAmount == null || catchUpAmount.trim().isEmpty)
+        ? null
+        : sanitizeMoneyInput(catchUpAmount);
+    await _dio.post<Map<String, dynamic>>(
+      '/groups/$groupId/rules/$ruleId/mid-cycle-join',
+      data: {
+        'membershipId': membershipId,
+        'handsCount': handsCount,
+        'catchUpAmount': ?cleanCatchUp,
+      },
+    );
+    await _ref.read(syncControllerProvider.notifier).syncNow();
+  }
+
+  Future<Map<String, dynamic>> applyLateFines({
+    required String groupId,
+    required String ruleId,
+    bool forceBeforeGrace = true,
+  }) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/groups/$groupId/rules/$ruleId/apply-late-fines',
+      data: {'forceBeforeGrace': forceBeforeGrace},
+    );
+    await _ref.read(syncControllerProvider.notifier).syncNow();
+    return res.data ?? const <String, dynamic>{};
   }
 
   Future<void> ballotShuffle({required String groupId, required String ruleId}) async {

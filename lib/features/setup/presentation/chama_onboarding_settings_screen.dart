@@ -6,6 +6,7 @@ import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
+import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/setup/data/chama_setup_repository.dart';
 import 'package:flutter_starter/shared/widgets/hazina_motion.dart';
 import 'package:flutter_starter/shared/widgets/sync_status_badge.dart';
@@ -36,11 +37,15 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
   final _customCountCtrl = TextEditingController(text: '2');
   final _customLabelCtrl = TextEditingController();
   final _occasionCtrl = TextEditingController();
+  final _dueDayCtrl = TextEditingController(text: '5');
+  final _graceDaysCtrl = TextEditingController(text: '3');
+  final _lateFineCtrl = TextEditingController();
 
   String _selectedFrequency = 'MONTHLY';
   String _customUnit = 'WEEKS';
   bool _ruleIsMandatory = true;
   bool _ruleIsMerryGoRound = false;
+  bool _ruleHasGraceFine = false;
   final List<DraftOccasionItem> _inlineOccasions = [];
   final List<DraftRuleInput> _addedRules = [];
 
@@ -110,6 +115,9 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
     _customCountCtrl.dispose();
     _customLabelCtrl.dispose();
     _occasionCtrl.dispose();
+    _dueDayCtrl.dispose();
+    _graceDaysCtrl.dispose();
+    _lateFineCtrl.dispose();
     _interestCtrl.dispose();
     _maxLoanCapCtrl.dispose();
     _multiplierCtrl.dispose();
@@ -175,6 +183,9 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
 
     final customCount = int.tryParse(_customCountCtrl.text.trim()) ?? 1;
     final customLabel = _customLabelCtrl.text.trim();
+    final parsedDueDay = _ruleHasGraceFine ? int.tryParse(_dueDayCtrl.text.trim()) : null;
+    final parsedGrace = _ruleHasGraceFine ? (int.tryParse(_graceDaysCtrl.text.trim()) ?? 0) : 0;
+    final parsedFine = _ruleHasGraceFine ? sanitizeMoneyInput(_lateFineCtrl.text) : '0.00';
 
     return DraftRuleInput(
       name: effectiveName,
@@ -183,6 +194,9 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
       frequencyLabel: _selectedFrequency == 'CUSTOM' && customLabel.isNotEmpty ? customLabel : null,
       customIntervalCount: _selectedFrequency == 'CUSTOM' ? customCount.clamp(1, 365) : null,
       customIntervalUnit: _selectedFrequency == 'CUSTOM' ? _customUnit : null,
+      dueDayOfMonth: parsedDueDay?.clamp(1, 31),
+      gracePeriodDays: parsedGrace.clamp(0, 60),
+      lateFineAmount: parsedFine,
       isMandatory: _ruleIsMandatory,
       isMerryGoRound: _ruleIsMerryGoRound,
       specialOccasions: List<DraftOccasionItem>.from(_inlineOccasions),
@@ -222,6 +236,8 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
     _ruleAmtCtrl.clear();
     _customLabelCtrl.clear();
     _occasionCtrl.clear();
+    _lateFineCtrl.clear();
+    _ruleHasGraceFine = false;
     _inlineOccasions.clear();
   }
 
@@ -416,6 +432,25 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final auth = ref.watch(authControllerProvider);
+    final blockedNonChair =
+        auth.memberships.isNotEmpty && !(auth.activeMembership?.isChair ?? false);
+
+    if (blockedNonChair) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Chairman Access Only')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'Only Chairman accounts can create or edit a Chama.',
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium,
+            ),
+          ),
+        ),
+      );
+    }
 
     final liveRules = _isEditMode
         ? (ref.watch(groupRulesStreamProvider(widget.groupId!)).value ?? const <RulePotItem>[])
@@ -823,6 +858,65 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                                             ],
                                           ),
                                         ],
+                                      ],
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                          SwitchListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Grace period & automatic late fine (optional)',
+                              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                            ),
+                            subtitle: const Text(
+                              'Set a due day, grace window, and KES penalty per unpaid hand',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            value: _ruleHasGraceFine,
+                            onChanged: (v) => setState(() => _ruleHasGraceFine = v),
+                          ),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
+                            child: _ruleHasGraceFine
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _dueDayCtrl,
+                                            keyboardType: TextInputType.number,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Due Day (1-31)',
+                                              hintText: '5',
+                                            ),
+                                          ),
+                                        ),
+                                        const Gap(8),
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _graceDaysCtrl,
+                                            keyboardType: TextInputType.number,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Grace Days',
+                                              hintText: '3',
+                                            ),
+                                          ),
+                                        ),
+                                        const Gap(8),
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _lateFineCtrl,
+                                            keyboardType: TextInputType.number,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Late Fine (KES)',
+                                              hintText: '200',
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   )

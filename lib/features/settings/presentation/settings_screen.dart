@@ -32,60 +32,64 @@ class SettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
+    final canManageOrCreateChama = auth.memberships.isEmpty || (active?.isChair ?? false);
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Chama Administration',
-                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const Gap(10),
-                if (active != null && active.isChair) ...[
+        if (canManageOrCreateChama) ...[
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Chama Administration',
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const Gap(10),
+                  if (active != null && active.isChair) ...[
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        backgroundColor: colorScheme.primaryContainer,
+                        child: Icon(Icons.tune_rounded, color: colorScheme.onPrimaryContainer),
+                      ),
+                      title: Text(
+                        'Edit "${active.groupName}" Settings',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: const Text(
+                        'Change rules, contribution schedules, loans toggle, roles & invite link',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => unawaited(_openSetup(context, groupId: active.groupId)),
+                    ),
+                    const Divider(),
+                  ],
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
-                      backgroundColor: colorScheme.primaryContainer,
-                      child: Icon(Icons.tune_rounded, color: colorScheme.onPrimaryContainer),
+                      backgroundColor: colorScheme.secondaryContainer,
+                      child: Icon(Icons.group_add_rounded, color: colorScheme.onSecondaryContainer),
                     ),
-                    title: Text(
-                      'Edit "${active.groupName}" Settings',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    title: const Text(
+                      'Set Up a New Chama',
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: const Text(
-                      'Change rules, contribution schedules, loans toggle, roles & invite link',
+                      'Start a new rotational pot, welfare group, or investment Chama',
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => unawaited(_openSetup(context, groupId: active.groupId)),
+                    onTap: () => unawaited(_openSetup(context)),
                   ),
-                  const Divider(),
                 ],
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: colorScheme.secondaryContainer,
-                    child: Icon(Icons.group_add_rounded, color: colorScheme.onSecondaryContainer),
-                  ),
-                  title: const Text(
-                    'Set Up a New Chama',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Start a family merry-go-round, welfare pot, or investment SACCO',
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => unawaited(_openSetup(context)),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-        const Gap(14),
+          const Gap(14),
+        ],
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),

@@ -142,6 +142,11 @@ class RulePotItem {
     required this.memberContributionsJson,
     required this.slotsJson,
     this.description,
+    this.totalHands = 0,
+    this.dueDayOfMonth,
+    this.gracePeriodDays = 0,
+    this.lateFineAmount = '0.00',
+    this.whatsappSummary = '',
   });
 
   final String id;
@@ -162,6 +167,15 @@ class RulePotItem {
   final String currentPeriodCollected;
   final String memberContributionsJson;
   final String slotsJson;
+  final int totalHands;
+  final int? dueDayOfMonth;
+  final int gracePeriodDays;
+  final String lateFineAmount;
+  final String whatsappSummary;
+
+  int get effectiveHands => totalHands > 0 ? totalHands : participantCount;
+
+  bool get hasFineOrDueRule => dueDayOfMonth != null || (double.tryParse(lateFineAmount) ?? 0) > 0;
 
   String get displayFrequency {
     return switch (frequency.toUpperCase()) {

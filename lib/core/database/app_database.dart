@@ -40,6 +40,11 @@ class CachedRules extends Table {
   IntColumn get participantCount => integer().withDefault(const Constant(0))();
   TextColumn get expectedPerRound => text().withDefault(const Constant('0.00'))();
   TextColumn get currentPeriodCollected => text().withDefault(const Constant('0.00'))();
+  IntColumn get totalHands => integer().withDefault(const Constant(0))();
+  IntColumn get dueDayOfMonth => integer().nullable()();
+  IntColumn get gracePeriodDays => integer().withDefault(const Constant(0))();
+  TextColumn get lateFineAmount => text().withDefault(const Constant('0.00'))();
+  TextColumn get whatsappSummary => text().withDefault(const Constant(''))();
   TextColumn get memberContributionsJson => text().withDefault(const Constant('[]'))();
   TextColumn get slotsJson => text().withDefault(const Constant('[]'))();
 
@@ -143,16 +148,20 @@ class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       for (final table in allTables) {
+        if (table.actualTableName == pendingSyncOps.actualTableName) continue;
         await m.deleteTable(table.actualTableName);
       }
-      await m.createAll();
+      for (final table in allTables) {
+        if (table.actualTableName == pendingSyncOps.actualTableName) continue;
+        await m.createTable(table);
+      }
     },
   );
 

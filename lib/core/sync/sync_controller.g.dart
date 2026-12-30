@@ -106,7 +106,7 @@ final class GroupRulesStreamProvider
   }
 }
 
-String _$groupRulesStreamHash() => r'6107626e9fc3767b0cec4dc870a4194dee1ba080';
+String _$groupRulesStreamHash() => r'608b61ea9592858e99d4a3fb6e0c4e60405862e1';
 
 final class GroupRulesStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<RulePotItem>>, String> {
@@ -469,7 +469,7 @@ final class SyncControllerProvider
   }
 }
 
-String _$syncControllerHash() => r'6ed966c2394ae510594b388c613bf654489159b5';
+String _$syncControllerHash() => r'c2df5eadfc458f32df248d44945e2107d71c6ff8';
 
 abstract class _$SyncController extends $Notifier<SyncState> {
   SyncState build();
