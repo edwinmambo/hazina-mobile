@@ -82,6 +82,7 @@ class AuthController extends _$AuthController {
     required String phone,
     required String password,
     String? inviteCode,
+    String preferredChannel = 'WHATSAPP',
   }) async {
     state = state.copyWith(isBusy: true, clearError: true);
     try {
@@ -93,6 +94,7 @@ class AuthController extends _$AuthController {
           'email': email.trim(),
           'phone': phone.trim(),
           'password': password,
+          'preferredChannel': preferredChannel,
           if (inviteCode != null && inviteCode.trim().isNotEmpty) 'inviteCode': inviteCode.trim(),
         },
       );
@@ -149,8 +151,44 @@ class AuthController extends _$AuthController {
   Future<bool> joinGroupByCode(String inviteCode) async {
     try {
       final dio = ref.read(dioClientProvider);
-      await dio.post<Map<String, dynamic>>('/groups/join', data: {'inviteCode': inviteCode.trim()});
+      final res = await dio.post<Map<String, dynamic>>(
+        '/groups/join',
+        data: {'inviteCode': inviteCode.trim()},
+      );
       await refreshMemberships();
+      final joinedGroupId = res.data?['group'] is Map<String, dynamic>
+          ? (res.data!['group'] as Map<String, dynamic>)['id'] as String?
+          : null;
+      if (joinedGroupId != null && joinedGroupId.isNotEmpty) {
+        await selectGroup(joinedGroupId);
+      }
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> updatePreferredChannel(String channel) async {
+    final user = state.user;
+    if (user == null) return false;
+    try {
+      final dio = ref.read(dioClientProvider);
+      await dio.patch<Map<String, dynamic>>(
+        '/auth/me/preferences',
+        data: {'preferredChannel': channel},
+      );
+      if (!ref.mounted) return false;
+      final updatedUser = user.copyWith(preferredChannel: channel);
+      final prefs = ref.read(sharedPreferencesProvider);
+      await prefs.setString(
+        _profileKey,
+        jsonEncode({
+          'user': updatedUser.toJson(),
+          'memberships': state.memberships.map((m) => m.toJson()).toList(),
+        }),
+      );
+      if (!ref.mounted) return false;
+      state = state.copyWith(user: updatedUser);
       return true;
     } on Object {
       return false;

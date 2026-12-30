@@ -1,15 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
+import 'package:flutter_starter/core/utils/whatsapp_launcher.dart';
 import 'package:flutter_starter/features/auth/domain/auth_models.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/home/presentation/pot_transparency_turns_screen.dart';
+import 'package:flutter_starter/features/reports/hazina_pdf_service.dart';
 import 'package:flutter_starter/features/settings/presentation/privacy_controller.dart';
 import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
 import 'package:flutter_starter/shared/widgets/hazina_branding.dart';
@@ -97,12 +98,20 @@ class HomeScreen extends ConsumerWidget {
     final summary = ref.watch(activeMemberSummaryProvider(active.groupId)).value;
     final overview = ref.watch(activeGroupOverviewProvider(active.groupId)).value;
     final rules = ref.watch(groupRulesStreamProvider(active.groupId)).value ?? const [];
+    final members = ref.watch(groupMembersStreamProvider(active.groupId)).value ?? const [];
     final contributions =
         ref.watch(groupContributionsStreamProvider(active.groupId)).value ?? const [];
 
     final featuredRule = rules.firstOrNull;
     final secondaryRules = rules.length > 1 ? rules.sublist(1) : const <RulePotItem>[];
     final myFullName = (auth.user?.fullName ?? '').trim().toLowerCase();
+    final myContributions = contributions
+        .where(
+          (c) =>
+              c.id.startsWith('local-') ||
+              (myFullName.isNotEmpty && c.memberName.trim().toLowerCase() == myFullName),
+        )
+        .toList();
 
     return RefreshIndicator(
       onRefresh: () => ref.read(syncControllerProvider.notifier).syncNow(),
@@ -288,6 +297,7 @@ class HomeScreen extends ConsumerWidget {
                 active: active,
                 overview: overview,
                 rules: rules,
+                members: members,
                 blurred: blurred,
               ),
             ),
@@ -440,49 +450,16 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
 
-          // 5. Recent Activity (Clean — zero "Synced" clutter!)
+          // 5. My Contributions (This Round | This Year) + 1-Tap Passbook PDF
           const Gap(24),
           HazinaFadeSlide(
             index: 5,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Recent Activity',
-                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const Gap(10),
-                if (contributions.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        'No contributions recorded yet — tap Contribute to make your first payment.',
-                        style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                      ),
-                    ),
-                  )
-                else
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < contributions.take(10).length; i++) ...[
-                          if (i > 0) Divider(height: 1, color: colorScheme.outlineVariant),
-                          _RecentContributionRow(
-                            item: contributions[i],
-                            currency: active.currency,
-                            blurred: blurred,
-                            isMine:
-                                contributions[i].id.startsWith('local-') ||
-                                (myFullName.isNotEmpty &&
-                                    contributions[i].memberName.trim().toLowerCase() == myFullName),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-              ],
+            child: _MyContributionsSection(
+              user: auth.user,
+              active: active,
+              summary: summary,
+              myContributions: myContributions,
+              blurred: blurred,
             ),
           ),
         ],
@@ -491,19 +468,137 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+class _MyContributionsSection extends StatefulWidget {
+  const new({
+    required this.user,
+    required this.active,
+    required this.summary,
+    required this.myContributions,
+    required this.blurred,
+  });
+
+  final MobileUserProfile? user;
+  final MobileMembership active;
+  final MemberSummaryItem? summary;
+  final List<ContributionItem> myContributions;
+  final bool blurred;
+
+  @override
+  State<_MyContributionsSection> createState() => _MyContributionsSectionState();
+}
+
+class _MyContributionsSectionState extends State<_MyContributionsSection> {
+  String _scope = 'ROUND';
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final currentMonth = currentPeriodMonth();
+    final currentYear = currentMonth.substring(0, 4);
+
+    final filtered = widget.myContributions.where((c) {
+      if (_scope == 'ROUND') {
+        return c.periodMonth == currentMonth;
+      }
+      return c.periodMonth.startsWith(currentYear);
+    }).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Text(
+                'My Contributions',
+                style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              if (widget.user != null)
+                TextButton.icon(
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  onPressed: () => unawaited(
+                    HazinaPdfService.shareMemberPassbookPdf(
+                      user: widget.user!,
+                      membership: widget.active,
+                      summary: widget.summary,
+                      myContributions: widget.myContributions,
+                    ),
+                  ),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                  label: const Text('Passbook PDF'),
+                ),
+            ],
+          ),
+        ),
+        const Gap(8),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'ROUND', label: Text('This Round')),
+              ButtonSegment(value: 'YEAR', label: Text('This Year')),
+            ],
+            selected: {_scope},
+            onSelectionChanged: (sel) => setState(() => _scope = sel.first),
+          ),
+        ),
+        const Gap(12),
+        if (filtered.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                _scope == 'ROUND'
+                    ? 'No personal contributions logged for this round ($currentMonth) yet. Switch to "This Year" to view your earlier payments.'
+                    : 'No personal contributions recorded in $currentYear yet — tap Contribute above to make your first payment.',
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+          )
+        else
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < filtered.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: colorScheme.outlineVariant),
+                  _RecentContributionRow(
+                    item: filtered[i],
+                    currency: widget.active.currency,
+                    blurred: widget.blurred,
+                    isMine: true,
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Dedicated Treasurer Telemetry Card with Collection Velocity, 1-Tap WhatsApp
-/// Broadcast, and a Hidden/Collapsible Transfer Transaction Cost drawer.
+/// Broadcast (opens Treasurer's own WhatsApp), General Meeting PDF Report, and
+/// a Hidden/Collapsible Transfer Transaction Cost drawer.
 class _TreasurerTelemetryCard extends StatefulWidget {
   const new({
     required this.active,
     required this.overview,
     required this.rules,
+    required this.members,
     required this.blurred,
   });
 
   final MobileMembership active;
   final GroupOverviewItem? overview;
   final List<RulePotItem> rules;
+  final List<MemberItem> members;
   final bool blurred;
 
   @override
@@ -513,7 +608,7 @@ class _TreasurerTelemetryCard extends StatefulWidget {
 class _TreasurerTelemetryCardState extends State<_TreasurerTelemetryCard> {
   bool _showHiddenCosts = false;
 
-  Future<void> _copyTreasurerBroadcast() async {
+  Future<void> _shareTreasurerBroadcast() async {
     if (widget.rules.isEmpty) return;
     final sections = <String>['*${widget.active.groupName} · Treasurer Collection Update*'];
     for (final r in widget.rules) {
@@ -526,13 +621,22 @@ class _TreasurerTelemetryCardState extends State<_TreasurerTelemetryCard> {
         );
       }
     }
-    await Clipboard.setData(ClipboardData(text: sections.join('\n\n')));
+    final opened = await HazinaExternalLauncher.openWhatsApp(message: sections.join('\n\n'));
     if (!mounted) return;
     HazinaIslandNotification.show(
       context,
-      title: 'Treasurer WhatsApp update copied!',
-      subtitle: 'Ready to paste into your Chama WhatsApp group',
+      title: opened ? 'Opening WhatsApp...' : 'Treasurer WhatsApp update copied!',
+      subtitle: 'Pick your Chama WhatsApp group to send',
       icon: Icons.share_rounded,
+    );
+  }
+
+  Future<void> _exportTreasurerPdf() async {
+    await HazinaPdfService.shareTreasurerCycleReportPdf(
+      membership: widget.active,
+      overview: widget.overview,
+      rules: widget.rules,
+      members: widget.members,
     );
   }
 
@@ -585,13 +689,25 @@ class _TreasurerTelemetryCardState extends State<_TreasurerTelemetryCard> {
                       ),
                     ],
                   ),
-                  if (widget.rules.isNotEmpty)
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
-                      onPressed: () => unawaited(_copyTreasurerBroadcast()),
-                      icon: const Icon(Icons.share_rounded, size: 15),
-                      label: const Text('WhatsApp Report'),
-                    ),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      if (widget.rules.isNotEmpty)
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                          onPressed: () => unawaited(_shareTreasurerBroadcast()),
+                          icon: const Icon(Icons.chat_rounded, size: 15),
+                          label: const Text('WhatsApp'),
+                        ),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                        onPressed: () => unawaited(_exportTreasurerPdf()),
+                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 15),
+                        label: const Text('AGM PDF'),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

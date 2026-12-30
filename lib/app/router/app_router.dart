@@ -1,3 +1,4 @@
+import 'package:flutter_starter/features/auth/presentation/accept_invite_screen.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/auth/presentation/login_screen.dart';
 import 'package:flutter_starter/shared/widgets/hazina_shell_screen.dart';
@@ -21,8 +22,10 @@ GoRouter appRouter(Ref ref) {
     refreshListenable: authNotifier,
     redirect: (context, state) {
       final isAuthed = ref.read(authControllerProvider).isAuthenticated;
-      final onLogin = state.matchedLocation == '/login';
-      if (!isAuthed && !onLogin) {
+      final loc = state.matchedLocation;
+      final onLogin = loc == '/login';
+      final onInvite = loc.startsWith('/join/');
+      if (!isAuthed && !onLogin && !onInvite) {
         return '/login';
       }
       if (isAuthed && onLogin) {
@@ -32,6 +35,14 @@ GoRouter appRouter(Ref ref) {
     },
     routes: [
       GoRoute(path: '/login', name: 'login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/join/:code',
+        name: 'join',
+        builder: (context, state) {
+          final code = state.pathParameters['code'] ?? '';
+          return AcceptInviteScreen(inviteCode: code);
+        },
+      ),
       GoRoute(path: '/', name: 'home', builder: (context, state) => const HazinaShellScreen()),
       GoRoute(
         path: '/settings',

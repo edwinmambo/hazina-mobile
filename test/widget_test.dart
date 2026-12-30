@@ -337,7 +337,7 @@ void main() {
       await tester.ensureVisible(find.text('Custom...'));
       await tester.tap(find.text('Custom...'));
       await tester.pumpAndSettle();
-      expect(find.text('Custom Pattern'), findsOneWidget);
+      expect(find.text('Custom Schedule Pattern'), findsOneWidget);
 
       // Scroll to Save Chama Setup and save offline
       await tester.scrollUntilVisible(

@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
+import 'package:flutter_starter/core/utils/whatsapp_launcher.dart';
 import 'package:flutter_starter/features/auth/domain/auth_models.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/shared/widgets/hazina_branding.dart';
@@ -65,13 +65,13 @@ class MeetingsScreen extends ConsumerWidget {
     MeetingItem mt,
   ) async {
     final text = _formatMeetingWhatsapp(groupName, mt);
-    await Clipboard.setData(ClipboardData(text: text));
+    final opened = await HazinaExternalLauncher.openWhatsApp(message: text);
     if (!context.mounted) return;
     HazinaIslandNotification.show(
       context,
-      title: 'WhatsApp meeting minutes copied!',
-      subtitle: 'Ready for Secretary to paste into WhatsApp',
-      icon: Icons.share_rounded,
+      title: opened ? 'Opening WhatsApp...' : 'WhatsApp meeting minutes copied!',
+      subtitle: 'Pick your Chama group in WhatsApp to share',
+      icon: Icons.chat_rounded,
     );
   }
 

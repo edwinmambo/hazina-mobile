@@ -158,6 +158,39 @@ class ChamaSetupRepository {
     return items.whereType<Map<String, dynamic>>().toList();
   }
 
+  Future<Map<String, dynamic>> previewInvite(String inviteCode) async {
+    final res = await _dio.get<Map<String, dynamic>>('/groups/invite-preview/${inviteCode.trim()}');
+    return res.data ?? const <String, dynamic>{};
+  }
+
+  Future<List<Map<String, dynamic>>> listCustomRoles(String groupId) async {
+    final res = await _dio.get<List<dynamic>>('/groups/$groupId/custom-roles');
+    return (res.data ?? const <dynamic>[]).whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<Map<String, dynamic>> createCustomRole({
+    required String groupId,
+    required String name,
+    required List<String> permissions,
+    String? description,
+  }) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/groups/$groupId/custom-roles',
+      data: {
+        'name': name.trim(),
+        if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+        'permissions': permissions,
+      },
+    );
+    await _ref.read(syncControllerProvider.notifier).syncNow();
+    return res.data ?? const <String, dynamic>{};
+  }
+
+  Future<void> deleteCustomRole({required String groupId, required String customRoleId}) async {
+    await _dio.delete<Map<String, dynamic>>('/groups/$groupId/custom-roles/$customRoleId');
+    await _ref.read(syncControllerProvider.notifier).syncNow();
+  }
+
   Future<Map<String, dynamic>> createChama({
     required String name,
     required bool enableLoans,
@@ -168,6 +201,9 @@ class ChamaSetupRepository {
     required List<DraftMemberInput> initialMembers,
     String? description,
     String? maxLoanAmount,
+    String collectionChannelType = 'SEND_MONEY',
+    String? collectionChannelNumber,
+    String? collectionAccountRef,
   }) async {
     final primaryAmount = rules.isNotEmpty ? sanitizeMoneyInput(rules.first.amount) : '1000.00';
     final cleanCap = (maxLoanAmount == null || maxLoanAmount.trim().isEmpty)
@@ -181,6 +217,11 @@ class ChamaSetupRepository {
       'loanInterestRatePercent': loanInterestRatePercent,
       'loanInterestType': loanInterestType,
       'maxLoanMultiplier': maxLoanMultiplier,
+      'collectionChannelType': collectionChannelType,
+      if (collectionChannelNumber != null && collectionChannelNumber.trim().isNotEmpty)
+        'collectionChannelNumber': collectionChannelNumber.trim(),
+      if (collectionAccountRef != null && collectionAccountRef.trim().isNotEmpty)
+        'collectionAccountRef': collectionAccountRef.trim(),
       if (enableLoans && cleanCap != null && cleanCap != '0.00') 'maxLoanAmount': cleanCap,
       if (rules.isNotEmpty) 'rules': rules.map((r) => r.toJson()).toList(),
       if (initialMembers.isNotEmpty)
@@ -352,6 +393,9 @@ class ChamaSetupRepository {
     required double maxLoanMultiplier,
     String? description,
     String? maxLoanAmount,
+    String? collectionChannelType,
+    String? collectionChannelNumber,
+    String? collectionAccountRef,
   }) async {
     final cleanCap = (maxLoanAmount == null || maxLoanAmount.trim().isEmpty)
         ? null
@@ -368,6 +412,15 @@ class ChamaSetupRepository {
         'loanInterestType': loanInterestType,
         'maxLoanMultiplier': maxLoanMultiplier,
         'maxLoanAmount': (!enableLoans || cleanCap == null || cleanCap == '0.00') ? null : cleanCap,
+        'collectionChannelType': ?collectionChannelType,
+        'collectionChannelNumber':
+            (collectionChannelNumber == null || collectionChannelNumber.trim().isEmpty)
+            ? null
+            : collectionChannelNumber.trim(),
+        'collectionAccountRef':
+            (collectionAccountRef == null || collectionAccountRef.trim().isEmpty)
+            ? null
+            : collectionAccountRef.trim(),
       },
     );
     await _ref.read(authControllerProvider.notifier).refreshMemberships();
@@ -510,12 +563,47 @@ class ChamaSetupRepository {
     required String membershipId,
     required String role,
     required bool isAssistant,
+    List<String>? extraRoles,
+    String? customRoleId,
+    bool updateCustomRole = false,
   }) async {
     await _dio.patch<Map<String, dynamic>>(
       '/groups/$groupId/members/$membershipId/role',
-      data: {'role': role, 'isAssistant': isAssistant},
+      data: {
+        'role': role,
+        'isAssistant': isAssistant,
+        'extraRoles': ?extraRoles,
+        if (updateCustomRole) 'customRoleId': customRoleId,
+      },
+    );
+    await _ref.read(authControllerProvider.notifier).refreshMemberships();
+    await _ref.read(syncControllerProvider.notifier).syncNow();
+  }
+
+  Future<Map<String, dynamic>> submitSplitContribution({
+    required String groupId,
+    required List<Map<String, String>> allocations,
+    String? ruleId,
+    String category = 'MONTHLY_DUES',
+    String paymentMethod = 'MPESA',
+    String? externalRef,
+    String? notes,
+  }) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/groups/$groupId/contributions/split',
+      data: {
+        'idempotencyKey': generateUuidV4(),
+        if (ruleId != null && ruleId.isNotEmpty) 'ruleId': ruleId,
+        'category': category,
+        'periodMonth': currentPeriodMonth(),
+        'paymentMethod': paymentMethod,
+        if (externalRef != null && externalRef.trim().isNotEmpty) 'externalRef': externalRef.trim(),
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+        'allocations': allocations,
+      },
     );
     await _ref.read(syncControllerProvider.notifier).syncNow();
+    return res.data ?? const <String, dynamic>{};
   }
 
   Future<void> removeMember({required String groupId, required String membershipId}) async {

@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
+import 'package:flutter_starter/core/utils/whatsapp_launcher.dart';
 import 'package:flutter_starter/features/auth/domain/auth_models.dart';
 import 'package:flutter_starter/features/settings/presentation/privacy_controller.dart';
 import 'package:flutter_starter/features/setup/data/chama_setup_repository.dart';
@@ -105,9 +105,9 @@ class _PotTransparencyTurnsScreenState extends ConsumerState<PotTransparencyTurn
     required List<Map<String, dynamic>> slots,
   }) async {
     final text = _buildLiveWhatsappSummary(rule: rule, peers: peers, slots: slots);
-    await Clipboard.setData(ClipboardData(text: text));
+    final opened = await HazinaExternalLauncher.openWhatsApp(message: text);
     _notify(
-      'WhatsApp contribution summary copied!',
+      opened ? 'Opening WhatsApp...' : 'WhatsApp contribution summary copied!',
       subtitle: 'Ready for Treasurer to share in WhatsApp',
     );
   }

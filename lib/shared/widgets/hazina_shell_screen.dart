@@ -43,7 +43,6 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
 
   Future<void> _openGroupSwitcher() async {
     final auth = ref.read(authControllerProvider);
-    final canCreateChama = auth.memberships.isEmpty || (auth.activeMembership?.isChair ?? false);
     final codeCtrl = TextEditingController();
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -65,19 +64,18 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    canCreateChama ? 'Your Chamas' : 'Switch or Join Chama',
+                    'Your Chamas',
                     style: Theme.of(sheetCtx).textTheme.titleLarge
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  if (canCreateChama)
-                    FilledButton.icon(
-                      onPressed: () {
-                        Navigator.of(sheetCtx).pop();
-                        unawaited(_openSetup());
-                      },
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('New Chama'),
-                    ),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetCtx).pop();
+                      unawaited(_openSetup());
+                    },
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('New Chama'),
+                  ),
                 ],
               ),
               const Gap(14),

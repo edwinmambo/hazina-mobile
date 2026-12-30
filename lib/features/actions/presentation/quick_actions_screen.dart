@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
+import 'package:flutter_starter/core/utils/mpesa_sms_parser.dart';
+import 'package:flutter_starter/core/utils/whatsapp_launcher.dart';
+import 'package:flutter_starter/features/auth/domain/auth_models.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/setup/data/chama_setup_repository.dart';
 import 'package:flutter_starter/shared/widgets/hazina_branding.dart';
@@ -15,8 +19,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Polished Contribute & Actions screen:
 /// - Multi-select published contribution pots (select 1, 2, or all active pots -> auto-sums KES!)
-/// - Chair-published optional pots require explicit "Accept & Join Pot" before contributing
-/// - Giant 56px primary M-Pesa payment button + Island-style notifications
+/// - Chama M-Pesa Collection Channel card (Send Money / Pochi / Till / Paybill + Copy + Dial *334#)
+/// - Privacy-Safe M-Pesa SMS Auto-Parser (strips personal balances before parsing!)
+/// - Split Payment Across Members in the Same Round (usable by BOTH normal Member and Treasurer!)
+/// - Chair-published optional pots require explicit "Accept Pot" before contributing
 class QuickActionsScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -26,6 +32,7 @@ class QuickActionsScreen extends ConsumerStatefulWidget {
 
 class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
   final _mpesaAmtCtrl = TextEditingController(text: '1000');
+  final _mpesaRefCtrl = TextEditingController();
   final _loanAmtCtrl = TextEditingController(text: '15000');
   final _loanTermCtrl = TextEditingController(text: '3');
   final _loanPurposeCtrl = TextEditingController();
@@ -37,6 +44,11 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
   bool _initializedDefaultSelection = false;
   bool _isCustomMode = false;
 
+  // Split contribution across multiple members in the same round
+  bool _splitMode = false;
+  final Map<String, TextEditingController> _splitControllers = {};
+  final List<String> _splitMemberIds = [];
+
   String? _selectedCashRuleId;
   String? _selectedMemberId;
   String _selectedMethod = 'CASH';
@@ -47,11 +59,15 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
   @override
   void dispose() {
     _mpesaAmtCtrl.dispose();
+    _mpesaRefCtrl.dispose();
     _loanAmtCtrl.dispose();
     _loanTermCtrl.dispose();
     _loanPurposeCtrl.dispose();
     _cashAmtCtrl.dispose();
     _cashRefCtrl.dispose();
+    for (final ctrl in _splitControllers.values) {
+      ctrl.dispose();
+    }
     super.dispose();
   }
 
@@ -102,6 +118,202 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     });
   }
 
+  void _toggleSplitMode(bool enabled, MobileMembership active, List<MemberItem> members) {
+    setState(() {
+      _splitMode = enabled;
+      if (enabled && _splitMemberIds.isEmpty) {
+        final selfId = members.any((m) => m.id == active.membershipId)
+            ? active.membershipId
+            : (members.isNotEmpty ? members.first.id : active.membershipId);
+        _addSplitRow(selfId, initialAmount: _mpesaAmtCtrl.text.trim());
+        final peer = members.where((m) => m.id != selfId).firstOrNull;
+        if (peer != null) {
+          _addSplitRow(peer.id, initialAmount: '0');
+        }
+      }
+    });
+  }
+
+  void _addSplitRow(String membershipId, {String initialAmount = ''}) {
+    if (_splitMemberIds.contains(membershipId)) return;
+    _splitMemberIds.add(membershipId);
+    _splitControllers[membershipId] = TextEditingController(text: initialAmount);
+  }
+
+  void _distributeTotalEqually() {
+    if (_splitMemberIds.isEmpty) return;
+    final total = double.tryParse(sanitizeMoneyInput(_mpesaAmtCtrl.text)) ?? 0;
+    if (total <= 0) return;
+    final each = (total / _splitMemberIds.length).toStringAsFixed(0);
+    setState(() {
+      for (final id in _splitMemberIds) {
+        _splitControllers[id]?.text = each;
+      }
+    });
+  }
+
+  Future<void> _openPasteMpesaSmsSheet({required bool fillTreasurerForm}) async {
+    final smsCtrl = TextEditingController();
+    ParsedMpesaSms? parsed;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: colorScheme.surface,
+      builder: (sheetCtx) {
+        final bottomPad =
+            MediaQuery.viewInsetsOf(sheetCtx).bottom + MediaQuery.paddingOf(sheetCtx).bottom + 24;
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(22, 6, 22, bottomPad),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Paste M-Pesa Confirmation SMS',
+                    style: Theme.of(ctx).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const Gap(6),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.shield_outlined, size: 18, color: colorScheme.primary),
+                        const Gap(8),
+                        Expanded(
+                          child: Text(
+                            'Privacy Guarantee: Your personal M-Pesa balance is automatically stripped and never read or stored.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Gap(14),
+                  TextField(
+                    controller: smsCtrl,
+                    maxLines: 4,
+                    onChanged: (v) => setModalState(() => parsed = MpesaSmsParser.parse(v)),
+                    decoration: const InputDecoration(
+                      labelText: 'M-Pesa SMS Text',
+                      hintText: 'e.g. SKM492ABCD Confirmed. Ksh2,000.00 sent to GRACE WANJIKU 0712345678...',
+                    ),
+                  ),
+                  const Gap(10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () async {
+                        final clip = await Clipboard.getData(Clipboard.kTextPlain);
+                        final text = clip?.text ?? '';
+                        if (text.trim().isEmpty) return;
+                        smsCtrl.text = MpesaSmsParser.stripPersonalBalance(text);
+                        setModalState(() => parsed = MpesaSmsParser.parse(text));
+                      },
+                      icon: const Icon(Icons.content_paste_rounded, size: 16),
+                      label: const Text('Paste from Clipboard'),
+                    ),
+                  ),
+                  if (parsed != null) ...[
+                    const Gap(6),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: colorScheme.outlineVariant),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Detected Transaction Only:',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const Gap(4),
+                          Text(
+                            'Receipt: ${parsed!.receiptCode.isEmpty ? 'Not found' : parsed!.receiptCode}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            'Amount: ${formatKes(parsed!.amount)}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          if (parsed!.counterpartyName != null)
+                            Text('Party: ${parsed!.counterpartyName}'),
+                          if (parsed!.hadPersonalBalanceStripped)
+                            Text(
+                              'Personal M-Pesa balance was stripped.',
+                              style: TextStyle(fontSize: 11.5, color: colorScheme.onSurfaceVariant),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const Gap(18),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: FilledButton.icon(
+                      onPressed: parsed == null
+                          ? null
+                          : () {
+                              final p = parsed!;
+                              setState(() {
+                                final cleanAmt = (double.tryParse(p.amount) ?? 0).toStringAsFixed(
+                                  0,
+                                );
+                                if (fillTreasurerForm) {
+                                  if (cleanAmt != '0') _cashAmtCtrl.text = cleanAmt;
+                                  if (p.receiptCode.isNotEmpty) {
+                                    _cashRefCtrl.text = p.receiptCode;
+                                  }
+                                  _selectedMethod = 'MPESA';
+                                } else {
+                                  if (cleanAmt != '0') _mpesaAmtCtrl.text = cleanAmt;
+                                  if (p.receiptCode.isNotEmpty) {
+                                    _mpesaRefCtrl.text = p.receiptCode;
+                                  }
+                                }
+                              });
+                              Navigator.of(sheetCtx).pop();
+                              _notify(
+                                'M-Pesa receipt auto-filled!',
+                                subtitle:
+                                    '${p.receiptCode.isNotEmpty ? '${p.receiptCode} · ' : ''}${formatKes(p.amount)}',
+                              );
+                            },
+                      icon: const Icon(Icons.auto_fix_high_rounded),
+                      label: const Text('Apply Transaction Details'),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _acceptPublishedOptionalPot(String groupId, RulePotItem rule) async {
     setState(() => _busy = true);
     try {
@@ -123,22 +335,108 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     }
   }
 
+  Future<void> _submitSplitContribution({
+    required String groupId,
+    required List<RulePotItem> selectedRules,
+  }) async {
+    final allocations = <Map<String, String>>[];
+    for (final memId in _splitMemberIds) {
+      final raw = _splitControllers[memId]?.text ?? '';
+      final amt = sanitizeMoneyInput(raw);
+      if (amt != '0.00') {
+        allocations.add({'membershipId': memId, 'amount': amt});
+      }
+    }
+    if (allocations.isEmpty) {
+      _notify('Enter at least one KES split amount above 0', isError: true);
+      return;
+    }
+
+    final singleRule = _isCustomMode ? null : selectedRules.firstOrNull;
+    final category = singleRule == null
+        ? 'MONTHLY_DUES'
+        : (singleRule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES');
+
+    setState(() => _busy = true);
+    try {
+      final res = await ref
+          .read(chamaSetupRepositoryProvider)
+          .submitSplitContribution(
+            groupId: groupId,
+            ruleId: singleRule?.id,
+            category: category,
+            externalRef: _mpesaRefCtrl.text.trim().isEmpty ? null : _mpesaRefCtrl.text.trim(),
+            notes: 'Split across ${allocations.length} member(s) in current round',
+            allocations: allocations,
+          );
+      _mpesaRefCtrl.clear();
+      setState(() => _splitMode = false);
+      _notify(
+        'Split contribution posted!',
+        subtitle:
+            '${formatKes(res['totalAmount']?.toString() ?? '0.00')} across ${allocations.length} member(s)',
+      );
+    } on Object catch (e) {
+      _notify(
+        ChamaSetupRepository.extractError(e, 'Could not record split contribution'),
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _payViaMpesa({
     required String groupId,
     required String membershipId,
     required String memberName,
     required List<RulePotItem> selectedRules,
   }) async {
+    if (_splitMode) {
+      await _submitSplitContribution(groupId: groupId, selectedRules: selectedRules);
+      return;
+    }
+
     final cleanedTotal = sanitizeMoneyInput(_mpesaAmtCtrl.text);
     if (cleanedTotal == '0.00') {
       _notify('Enter a valid KES amount to contribute', isError: true);
       return;
     }
 
+    // If user pasted an M-Pesa Send Money receipt reference, record it directly via split endpoint (1 member)
+    if (_mpesaRefCtrl.text.trim().isNotEmpty) {
+      final singleRule = _isCustomMode ? null : selectedRules.firstOrNull;
+      final category = singleRule == null
+          ? 'MONTHLY_DUES'
+          : (singleRule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES');
+      setState(() => _busy = true);
+      try {
+        await ref
+            .read(chamaSetupRepositoryProvider)
+            .submitSplitContribution(
+              groupId: groupId,
+              ruleId: singleRule?.id,
+              category: category,
+              externalRef: _mpesaRefCtrl.text.trim(),
+              allocations: [
+                {'membershipId': membershipId, 'amount': cleanedTotal},
+              ],
+            );
+        _mpesaRefCtrl.clear();
+        _notify('M-Pesa receipt recorded!', subtitle: 'KES $cleanedTotal verified in ledger');
+      } on Object catch (e) {
+        _notify(
+          ChamaSetupRepository.extractError(e, 'Could not save M-Pesa receipt'),
+          isError: true,
+        );
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
+      return;
+    }
+
     setState(() => _busy = true);
     try {
-      // Multi-pot checkout: if 2+ pots are selected and user kept the summed total (or custom split),
-      // post each selected pot accurately to its dedicated pot ledger!
       if (!_isCustomMode && selectedRules.length > 1) {
         for (final rule in selectedRules) {
           final category = rule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES';
@@ -305,7 +603,6 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
         .where((r) => !r.isMandatory && !r.isParticipating && !r.isOptInLocked)
         .toList();
 
-    // Remove stale IDs if group changed and initialize first pot once
     _selectedRuleIds.removeWhere((id) => !participatingRules.any((r) => r.id == id));
     if (!_isCustomMode && _selectedRuleIds.isEmpty && participatingRules.isNotEmpty) {
       _selectedRuleIds.add(participatingRules.first.id);
@@ -332,12 +629,101 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     final effectiveCashRule =
         rules.where((r) => r.id == _selectedCashRuleId).firstOrNull ?? rules.firstOrNull;
     final canRecordTreasurerCash = active.isTreasurer || (active.isChair && members.length <= 1);
+    final hasCollectionNumber = (active.collectionChannelNumber ?? '').trim().isNotEmpty;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(18, 18, 18, bottomSafe + 36),
       children: [
+        // Chama M-Pesa Collection Channel Card (Send Money / Pochi / Till / Paybill)
+        if (hasCollectionNumber) ...[
+          HazinaFadeSlide(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.account_balance_wallet_rounded,
+                            size: 20,
+                            color: colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                        const Gap(12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                active.collectionChannelLabel,
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                active.collectionChannelNumber!,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontFeatures: AppTheme.tabularFigures,
+                                ),
+                              ),
+                              if ((active.collectionAccountRef ?? '').isNotEmpty)
+                                Text(
+                                  'Account: ${active.collectionAccountRef}',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Gap(12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: active.collectionChannelNumber!),
+                            );
+                            _notify('Number copied!', subtitle: active.collectionChannelNumber);
+                          },
+                          icon: const Icon(Icons.copy_rounded, size: 15),
+                          label: const Text('Copy Number'),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                          onPressed: () => unawaited(HazinaExternalLauncher.dialMpesaMenu()),
+                          icon: const Icon(Icons.dialpad_rounded, size: 15),
+                          label: const Text('Open M-Pesa (*334#)'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const Gap(18),
+        ],
+
         // Step 1: Multi-Select Published Contribution Pots
         HazinaFadeSlide(
+          index: 1,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -394,7 +780,7 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
         if (unacceptedOptionalRules.isNotEmpty) ...[
           const Gap(18),
           HazinaFadeSlide(
-            index: 1,
+            index: 2,
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.all(18),
@@ -456,38 +842,31 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
 
         const Gap(24),
 
-        // Step 2: Confirm KES Amount + Giant M-Pesa Action Button
+        // Step 2: Confirm KES Amount + Paste M-Pesa SMS + Split Between Members
         HazinaFadeSlide(
-          index: 2,
+          index: 3,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   Text(
                     '2. Confirm KES amount',
                     style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  if (!isCustomSelected && selectedRules.length > 1)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '${selectedRules.length} pots combined',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                    ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                    onPressed: () => unawaited(_openPasteMpesaSmsSheet(fillTreasurerForm: false)),
+                    icon: const Icon(Icons.sms_outlined, size: 16),
+                    label: const Text('Paste M-Pesa SMS'),
+                  ),
                 ],
               ),
-              const Gap(12),
+              const Gap(10),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
@@ -523,7 +902,8 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                             Expanded(
                               child: TextField(
                                 controller: _mpesaAmtCtrl,
-                                readOnly: !isCustomSelected && selectedRules.length > 1,
+                                readOnly:
+                                    !_splitMode && !isCustomSelected && selectedRules.length > 1,
                                 keyboardType: TextInputType.number,
                                 style: const TextStyle(
                                   fontSize: 32,
@@ -543,6 +923,126 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                           ],
                         ),
                       ),
+                      const Gap(12),
+                      TextField(
+                        controller: _mpesaRefCtrl,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: const InputDecoration(
+                          labelText: 'M-Pesa Receipt Code (optional for Send Money)',
+                          hintText: 'Auto-filled when you paste M-Pesa SMS',
+                        ),
+                      ),
+                      if (members.length > 1) ...[
+                        const Gap(12),
+                        Divider(height: 1, color: colorScheme.outlineVariant),
+                        SwitchListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Split this payment across members (same round)',
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: const Text(
+                            'e.g. Sent KES 2,000 -> KES 1,000 for you + KES 1,000 for another member',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          value: _splitMode,
+                          onChanged: (v) => _toggleSplitMode(v, active, members),
+                        ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOutCubic,
+                          child: _splitMode
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Gap(6),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Member Allocations',
+                                          style: textTheme.labelMedium?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        TextButton(
+                                          style: TextButton.styleFrom(
+                                            visualDensity: VisualDensity.compact,
+                                          ),
+                                          onPressed: _distributeTotalEqually,
+                                          child: const Text('Split Equally'),
+                                        ),
+                                      ],
+                                    ),
+                                    for (final memId in _splitMemberIds) ...[
+                                      Padding(
+                                        padding: const EdgeInsets.only(bottom: 8),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              flex: 3,
+                                              child: Text(
+                                                members
+                                                        .where((m) => m.id == memId)
+                                                        .map((m) => m.fullName)
+                                                        .firstOrNull ??
+                                                    'Member',
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 13.5,
+                                                ),
+                                              ),
+                                            ),
+                                            const Gap(8),
+                                            Expanded(
+                                              flex: 2,
+                                              child: TextField(
+                                                controller: _splitControllers[memId],
+                                                keyboardType: TextInputType.number,
+                                                decoration: InputDecoration(
+                                                  isDense: true,
+                                                  labelText: active.currency,
+                                                ),
+                                              ),
+                                            ),
+                                            if (_splitMemberIds.length > 1)
+                                              IconButton(
+                                                icon: const Icon(Icons.close_rounded, size: 18),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    _splitMemberIds.remove(memId);
+                                                    _splitControllers.remove(memId)?.dispose();
+                                                  });
+                                                },
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                    if (members.any((m) => !_splitMemberIds.contains(m.id)))
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: [
+                                          for (final m in members.where(
+                                            (m) => !_splitMemberIds.contains(m.id),
+                                          ))
+                                            ActionChip(
+                                              avatar: const Icon(Icons.add_rounded, size: 15),
+                                              label: Text(m.fullName.split(' ').first),
+                                              onPressed: () => setState(
+                                                () => _addSplitRow(m.id, initialAmount: '0'),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
                       const Gap(14),
                       Divider(height: 1, color: colorScheme.outlineVariant),
                       const Gap(12),
@@ -550,14 +1050,18 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'M-Pesa STK Push to',
+                            _mpesaRefCtrl.text.trim().isNotEmpty
+                                ? 'Reconciling M-Pesa Ref'
+                                : 'M-Pesa Prompt to',
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
-                            auth.user?.phone ?? '+254 7XX XXX XXX',
+                            _mpesaRefCtrl.text.trim().isNotEmpty
+                                ? _mpesaRefCtrl.text.trim()
+                                : (auth.user?.phone ?? '+254 7XX XXX XXX'),
                             style: const TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,
@@ -585,10 +1089,17 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                             selectedRules: selectedRules,
                           ),
                         ),
-                  icon: const Icon(Icons.send_to_mobile_rounded, size: 21),
+                  icon: Icon(
+                    _splitMode ? Icons.call_split_rounded : Icons.send_to_mobile_rounded,
+                    size: 21,
+                  ),
                   label: Text(
                     _busy
-                        ? 'Sending M-Pesa Prompt...'
+                        ? 'Processing...'
+                        : _splitMode
+                        ? 'Record Split Payment (${_splitMemberIds.length} Members)'
+                        : _mpesaRefCtrl.text.trim().isNotEmpty
+                        ? 'Confirm M-Pesa Receipt'
                         : (!isCustomSelected && selectedRules.length > 1
                               ? 'Prompt M-Pesa (${selectedRules.length} Pots)'
                               : 'Prompt M-Pesa Payment'),
@@ -700,7 +1211,7 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                           const Gap(10),
                           const Expanded(
                             child: Text(
-                              'Treasurer: Record Cash / Manual Receipt',
+                              'Treasurer: Record Cash / M-Pesa SMS',
                               style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
                             ),
                           ),
@@ -713,7 +1224,18 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                       ),
                     ),
                     if (_showTreasurerForm) ...[
-                      const Gap(14),
+                      const Gap(10),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                          onPressed: () =>
+                              unawaited(_openPasteMpesaSmsSheet(fillTreasurerForm: true)),
+                          icon: const Icon(Icons.sms_outlined, size: 16),
+                          label: const Text('Paste Received M-Pesa SMS'),
+                        ),
+                      ),
+                      const Gap(4),
                       if (members.isNotEmpty)
                         DropdownButtonFormField<String>(
                           isExpanded: true,

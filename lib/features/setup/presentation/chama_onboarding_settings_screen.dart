@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
+import 'package:flutter_starter/core/utils/whatsapp_launcher.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/setup/data/chama_setup_repository.dart';
 import 'package:flutter_starter/shared/widgets/hazina_motion.dart';
@@ -27,9 +27,12 @@ class ChamaOnboardingSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingSettingsScreen> {
-  // 1. Chama Identity (blank by default — never hardcoded!)
+  // 1. Chama Identity & Collection Point (blank by default — never hardcoded!)
   final _nameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
+  String _collectionChannelType = 'SEND_MONEY';
+  final _collectionNumberCtrl = TextEditingController();
+  final _collectionAccountRefCtrl = TextEditingController();
 
   // 2. Inline Contribution Rule Builder (generic, user defines their own terms)
   final _ruleNameCtrl = TextEditingController();
@@ -110,6 +113,8 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
   void dispose() {
     _nameCtrl.dispose();
     _descCtrl.dispose();
+    _collectionNumberCtrl.dispose();
+    _collectionAccountRefCtrl.dispose();
     _ruleNameCtrl.dispose();
     _ruleAmtCtrl.dispose();
     _customCountCtrl.dispose();
@@ -134,6 +139,9 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
       setState(() {
         _nameCtrl.text = data['name']?.toString() ?? '';
         _descCtrl.text = data['description']?.toString() ?? '';
+        _collectionChannelType = data['collectionChannelType']?.toString() ?? 'SEND_MONEY';
+        _collectionNumberCtrl.text = data['collectionChannelNumber']?.toString() ?? '';
+        _collectionAccountRefCtrl.text = data['collectionAccountRef']?.toString() ?? '';
         _enableLoans = data['enableLoans'] as bool? ?? false;
         _interestCtrl.text =
             (double.tryParse(data['loanInterestRatePercent']?.toString() ?? '10') ?? 10)
@@ -347,6 +355,9 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
           loanInterestType: _interestType,
           maxLoanMultiplier: multiplier,
           maxLoanAmount: maxCap,
+          collectionChannelType: _collectionChannelType,
+          collectionChannelNumber: _collectionNumberCtrl.text,
+          collectionAccountRef: _collectionAccountRefCtrl.text,
         );
         if (!mounted) return;
         _notify('Chama setup saved!');
@@ -360,6 +371,9 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
           loanInterestType: _interestType,
           maxLoanMultiplier: multiplier,
           maxLoanAmount: maxCap,
+          collectionChannelType: _collectionChannelType,
+          collectionChannelNumber: _collectionNumberCtrl.text,
+          collectionAccountRef: _collectionAccountRefCtrl.text,
           rules: rulesToSave,
           initialMembers: membersToSave,
         );
@@ -382,7 +396,10 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
     String inviteCode, {
     required bool offlineQueued,
   }) async {
-    final shareText = 'Join "$chamaName" on Hazina! Invite Code: $inviteCode';
+    final shareText = HazinaExternalLauncher.buildInviteMessage(
+      chamaName: chamaName,
+      inviteCode: inviteCode,
+    );
     await showDialog<void>(
       context: context,
       builder: (dlgCtx) {
@@ -395,7 +412,7 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
               Text(
                 offlineQueued
                     ? 'Saved locally offline and queued to sync automatically when connected. Share your invite code:'
-                    : 'Share this invite code or link with your members:',
+                    : 'Share this invite link on WhatsApp so members can join & confirm their contact channel:',
               ),
               const Gap(12),
               SelectableText(
@@ -404,19 +421,22 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                     ?.copyWith(fontWeight: FontWeight.w800, fontFeatures: AppTheme.tabularFigures),
               ),
               const Gap(4),
-              Text('hazina.app/join/$inviteCode', style: Theme.of(dlgCtx).textTheme.bodySmall),
+              Text(
+                'https://hazina.app/join/$inviteCode',
+                style: Theme.of(dlgCtx).textTheme.bodySmall,
+              ),
             ],
           ),
           actions: [
             TextButton.icon(
               onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: shareText));
+                await HazinaExternalLauncher.openWhatsApp(message: shareText);
                 if (!dlgCtx.mounted) return;
                 Navigator.of(dlgCtx).pop();
-                _notify('Invite link copied!');
+                _notify('Invite ready in WhatsApp!');
               },
-              icon: const Icon(Icons.copy_rounded, size: 18),
-              label: const Text('Copy Invite'),
+              icon: const Icon(Icons.chat_rounded, size: 18),
+              label: const Text('Send WhatsApp'),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dlgCtx).pop(),
@@ -433,8 +453,8 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final auth = ref.watch(authControllerProvider);
-    final blockedNonChair =
-        auth.memberships.isNotEmpty && !(auth.activeMembership?.isChair ?? false);
+    // Any member can START a new Chama (becoming its Chair), while EDITING an existing Chama is Chair-only!
+    final blockedNonChair = _isEditMode && !(auth.activeMembership?.isChair ?? false);
 
     if (blockedNonChair) {
       return Scaffold(
@@ -443,7 +463,7 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              'Only Chairman accounts can create or edit a Chama.',
+              'Only Chairman accounts can edit an existing Chama.',
               textAlign: TextAlign.center,
               style: textTheme.titleMedium,
             ),
@@ -526,6 +546,66 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                               hintText: 'Short explanation, motto, or what brings you together',
                             ),
                           ),
+                          const Gap(14),
+                          Divider(height: 1, color: colorScheme.outlineVariant),
+                          const Gap(14),
+                          Text(
+                            'M-Pesa Collection Point',
+                            style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const Gap(4),
+                          Text(
+                            'Single number where members send contributions (e.g. Treasurer Send Money, Pochi, Till, or Paybill).',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const Gap(10),
+                          DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            initialValue: _collectionChannelType,
+                            decoration: const InputDecoration(labelText: 'Collection Method'),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'SEND_MONEY',
+                                child: Text('Send Money (Treasurer Phone — Quickest)'),
+                              ),
+                              DropdownMenuItem(value: 'POCHI', child: Text('Pochi la Biashara')),
+                              DropdownMenuItem(value: 'TILL', child: Text('Buy Goods Till')),
+                              DropdownMenuItem(value: 'PAYBILL', child: Text('M-Pesa Paybill')),
+                            ],
+                            onChanged: (v) {
+                              if (v != null) setState(() => _collectionChannelType = v);
+                            },
+                          ),
+                          const Gap(10),
+                          TextField(
+                            controller: _collectionNumberCtrl,
+                            keyboardType: TextInputType.phone,
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(Icons.phone_android_rounded, size: 18),
+                              labelText: switch (_collectionChannelType) {
+                                'TILL' => 'Buy Goods Till Number',
+                                'PAYBILL' => 'Paybill Business Number',
+                                _ => 'Treasurer M-Pesa Phone Number',
+                              },
+                              hintText:
+                                  _collectionChannelType == 'SEND_MONEY' ||
+                                      _collectionChannelType == 'POCHI'
+                                  ? '0712 345 678'
+                                  : 'e.g. 522522',
+                            ),
+                          ),
+                          if (_collectionChannelType == 'PAYBILL') ...[
+                            const Gap(10),
+                            TextField(
+                              controller: _collectionAccountRefCtrl,
+                              decoration: const InputDecoration(
+                                labelText: 'Paybill Account Number / Ref',
+                                hintText: 'e.g. CHAMA01 or Member Name',
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -667,44 +747,52 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                             ],
                           ),
 
-                          // Smooth Custom Unlimited Cadence Builder
+                          // Smooth Custom Unlimited Cadence Builder (High Contrast in Light & Dark Mode)
                           AnimatedSize(
                             duration: const Duration(milliseconds: 200),
                             curve: Curves.easeOutCubic,
                             child: _selectedFrequency == 'CUSTOM'
                                 ? Padding(
-                                    padding: const EdgeInsets.only(top: 12),
+                                    padding: const EdgeInsets.only(top: 14),
                                     child: Container(
-                                      padding: const EdgeInsets.all(12),
+                                      padding: const EdgeInsets.all(14),
                                       decoration: BoxDecoration(
-                                        color: colorScheme.surfaceContainerLow,
-                                        borderRadius: BorderRadius.circular(14),
+                                        color: colorScheme.surfaceContainer,
+                                        borderRadius: BorderRadius.circular(16),
                                         border: Border.all(color: colorScheme.outlineVariant),
                                       ),
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
+                                          Text(
+                                            'Custom Schedule Pattern',
+                                            style: textTheme.labelMedium?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                              color: colorScheme.onSurface,
+                                            ),
+                                          ),
+                                          const Gap(12),
                                           Row(
                                             children: [
                                               SizedBox(
-                                                width: 76,
+                                                width: 84,
                                                 child: TextField(
                                                   controller: _customCountCtrl,
                                                   keyboardType: TextInputType.number,
-                                                  decoration: const InputDecoration(
+                                                  decoration: InputDecoration(
                                                     labelText: 'Count',
-                                                    fillColor: Colors.white,
+                                                    fillColor: colorScheme.surfaceContainerLowest,
                                                   ),
                                                 ),
                                               ),
-                                              const Gap(8),
+                                              const Gap(10),
                                               Expanded(
                                                 child: DropdownButtonFormField<String>(
                                                   isExpanded: true,
                                                   initialValue: _customUnit,
-                                                  decoration: const InputDecoration(
-                                                    labelText: 'Custom Pattern',
-                                                    fillColor: Colors.white,
+                                                  decoration: InputDecoration(
+                                                    labelText: 'Repeat Pattern',
+                                                    fillColor: colorScheme.surfaceContainerLowest,
                                                   ),
                                                   items: const [
                                                     DropdownMenuItem(
@@ -745,13 +833,13 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                                               ),
                                             ],
                                           ),
-                                          const Gap(8),
+                                          const Gap(12),
                                           TextField(
                                             controller: _customLabelCtrl,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Or custom schedule label (optional)',
+                                            decoration: InputDecoration(
+                                              labelText: 'Custom Schedule Name (optional)',
                                               hintText: 'e.g. Every Market Friday / End of Harvest',
-                                              fillColor: Colors.white,
+                                              fillColor: colorScheme.surfaceContainerLowest,
                                             ),
                                           ),
                                         ],
@@ -796,11 +884,11 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                             dense: true,
                             contentPadding: EdgeInsets.zero,
                             title: const Text(
-                              'Rotational Merry-Go-Round payout',
+                              'Merry-Go-Round (Take Turns Receiving)',
                               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                             ),
                             subtitle: const Text(
-                              'Members (or special occasions) take turns receiving the pot',
+                              'Each round, one member (or group event) receives the collected pot',
                               style: TextStyle(fontSize: 12),
                             ),
                             value: _ruleIsMerryGoRound,
@@ -811,7 +899,7 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                             curve: Curves.easeOutCubic,
                             child: _ruleIsMerryGoRound
                                 ? Padding(
-                                    padding: const EdgeInsets.only(top: 6),
+                                    padding: const EdgeInsets.only(top: 8),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
@@ -821,9 +909,9 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                                               child: TextField(
                                                 controller: _occasionCtrl,
                                                 decoration: const InputDecoration(
-                                                  labelText: 'Special Occasion Turn (optional)',
+                                                  labelText: 'Group Event / Cause Turn (optional)',
                                                   hintText:
-                                                      'e.g. Annual Gathering or Welfare Drive',
+                                                      'e.g. End-of-Year Party or Welfare Drive',
                                                 ),
                                               ),
                                             ),
@@ -1227,16 +1315,17 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                                       visualDensity: VisualDensity.compact,
                                     ),
                                     onPressed: () async {
-                                      await Clipboard.setData(
-                                        ClipboardData(
-                                          text:
-                                              'Join "${_nameCtrl.text}" on Hazina! Code: $_inviteCode (https://hazina.app/join/$_inviteCode)',
-                                        ),
+                                      final msg = HazinaExternalLauncher.buildInviteMessage(
+                                        chamaName: _nameCtrl.text.trim().isNotEmpty
+                                            ? _nameCtrl.text.trim()
+                                            : 'our Chama',
+                                        inviteCode: _inviteCode,
                                       );
-                                      _notify('Invite link copied!');
+                                      await HazinaExternalLauncher.openWhatsApp(message: msg);
+                                      _notify('Invite ready in WhatsApp!');
                                     },
-                                    icon: const Icon(Icons.copy_rounded, size: 15),
-                                    label: const Text('Share'),
+                                    icon: const Icon(Icons.chat_rounded, size: 15),
+                                    label: const Text('WhatsApp'),
                                   ),
                               ],
                             ),

@@ -1,5 +1,11 @@
 class MobileUserProfile {
-  const new({required this.id, required this.email, required this.phone, required this.fullName});
+  const new({
+    required this.id,
+    required this.email,
+    required this.phone,
+    required this.fullName,
+    this.preferredChannel = 'WHATSAPP',
+  });
 
   factory fromJson(Map<String, dynamic> json) {
     return MobileUserProfile(
@@ -7,6 +13,7 @@ class MobileUserProfile {
       email: json['email'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
       fullName: json['fullName'] as String? ?? '',
+      preferredChannel: json['preferredChannel'] as String? ?? 'WHATSAPP',
     );
   }
 
@@ -14,8 +21,25 @@ class MobileUserProfile {
   final String email;
   final String phone;
   final String fullName;
+  final String preferredChannel;
 
-  Map<String, dynamic> toJson() => {'id': id, 'email': email, 'phone': phone, 'fullName': fullName};
+  MobileUserProfile copyWith({String? preferredChannel}) {
+    return MobileUserProfile(
+      id: id,
+      email: email,
+      phone: phone,
+      fullName: fullName,
+      preferredChannel: preferredChannel ?? this.preferredChannel,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'email': email,
+    'phone': phone,
+    'fullName': fullName,
+    'preferredChannel': preferredChannel,
+  };
 }
 
 class MobileMembership {
@@ -28,6 +52,13 @@ class MobileMembership {
     required this.inviteCode,
     this.isAssistant = false,
     this.enableLoans = true,
+    this.extraRoles = const [],
+    this.customRoleId,
+    this.customRoleName,
+    this.customPermissions = const [],
+    this.collectionChannelType = 'SEND_MONEY',
+    this.collectionChannelNumber,
+    this.collectionAccountRef,
   });
 
   factory fromJson(Map<String, dynamic> json) {
@@ -40,6 +71,17 @@ class MobileMembership {
       inviteCode: json['inviteCode'] as String? ?? '',
       isAssistant: json['isAssistant'] as bool? ?? false,
       enableLoans: json['enableLoans'] as bool? ?? true,
+      extraRoles: (json['extraRoles'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      customRoleId: json['customRoleId'] as String?,
+      customRoleName: json['customRoleName'] as String?,
+      customPermissions: (json['customPermissions'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      collectionChannelType: json['collectionChannelType'] as String? ?? 'SEND_MONEY',
+      collectionChannelNumber: json['collectionChannelNumber'] as String?,
+      collectionAccountRef: json['collectionAccountRef'] as String?,
     );
   }
 
@@ -51,14 +93,56 @@ class MobileMembership {
   final String inviteCode;
   final bool isAssistant;
   final bool enableLoans;
+  final List<String> extraRoles;
+  final String? customRoleId;
+  final String? customRoleName;
+  final List<String> customPermissions;
+  final String collectionChannelType;
+  final String? collectionChannelNumber;
+  final String? collectionAccountRef;
 
-  String get displayRole => isAssistant ? 'Assistant $role' : role;
+  String get displayRole {
+    final parts = <String>[];
+    if (customRoleName != null && customRoleName!.trim().isNotEmpty) {
+      parts.add(customRoleName!.trim());
+    } else {
+      parts.add(isAssistant ? 'Assistant $role' : role);
+    }
+    for (final extra in extraRoles) {
+      if (extra != role && !parts.contains(extra)) {
+        parts.add(extra);
+      }
+    }
+    return parts.join(' + ');
+  }
 
-  // Strict segregated role helpers
-  bool get isChair => role == 'CHAIR';
-  bool get isTreasurer => role == 'TREASURER';
-  bool get isSecretary => role == 'SECRETARY';
-  bool get canInviteMembers => role == 'CHAIR' || role == 'SECRETARY';
+  String get collectionChannelLabel {
+    return switch (collectionChannelType) {
+      'POCHI' => 'Pochi la Biashara',
+      'TILL' => 'Buy Goods Till',
+      'PAYBILL' => 'M-Pesa Paybill',
+      _ => 'M-Pesa Send Money',
+    };
+  }
+
+  // Multi-role & custom-role-aware segregated role helpers
+  bool get isChair =>
+      role == 'CHAIR' ||
+      extraRoles.contains('CHAIR') ||
+      customPermissions.contains('MANAGE_CHAMA') ||
+      customPermissions.contains('MANAGE_MEMBERS');
+
+  bool get isTreasurer =>
+      role == 'TREASURER' ||
+      extraRoles.contains('TREASURER') ||
+      customPermissions.contains('MANAGE_FINANCES');
+
+  bool get isSecretary =>
+      role == 'SECRETARY' ||
+      extraRoles.contains('SECRETARY') ||
+      customPermissions.contains('RECORD_MEETINGS');
+
+  bool get canInviteMembers => isChair || isSecretary;
 
   Map<String, dynamic> toJson() => {
     'membershipId': membershipId,
@@ -69,6 +153,13 @@ class MobileMembership {
     'inviteCode': inviteCode,
     'isAssistant': isAssistant,
     'enableLoans': enableLoans,
+    'extraRoles': extraRoles,
+    'customRoleId': customRoleId,
+    'customRoleName': customRoleName,
+    'customPermissions': customPermissions,
+    'collectionChannelType': collectionChannelType,
+    'collectionChannelNumber': collectionChannelNumber,
+    'collectionAccountRef': collectionAccountRef,
   };
 }
 

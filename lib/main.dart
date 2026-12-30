@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/app/router/app_router.dart';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/storage/prefs_provider.dart';
+import 'package:flutter_starter/features/security/app_lock_gate.dart';
 import 'package:flutter_starter/features/settings/presentation/theme_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,6 +36,7 @@ class App extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
+      builder: (context, child) => HazinaAppLockGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }
