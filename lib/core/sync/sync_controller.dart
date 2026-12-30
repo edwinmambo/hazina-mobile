@@ -90,6 +90,23 @@ Stream<List<RulePotItem>> groupRulesStream(Ref ref, String groupId) {
 }
 
 @riverpod
+Stream<GroupOverviewItem?> activeGroupOverview(Ref ref, String groupId) {
+  return ref.watch(appDatabaseProvider).watchGroupById(groupId).map((row) {
+    if (row == null) return null;
+    return GroupOverviewItem(
+      id: row.id,
+      name: row.name,
+      currency: row.currency,
+      poolBalance: row.poolBalance,
+      totalSavings: row.totalSavings,
+      activeLoansPrincipal: row.activeLoansPrincipal,
+      operatingExpenses: row.operatingExpenses,
+      memberCount: row.memberCount,
+    );
+  });
+}
+
+@riverpod
 Stream<MemberSummaryItem?> activeMemberSummary(Ref ref, String groupId) {
   return ref.watch(appDatabaseProvider).watchMemberSummary(groupId).map((row) {
     if (row == null) return null;
@@ -309,6 +326,7 @@ class SyncController extends _$SyncController {
               poolBalance: Value(g['poolBalance'] as String? ?? '0.00'),
               totalSavings: Value(g['totalSavings'] as String? ?? '0.00'),
               activeLoansPrincipal: Value(g['activeLoansPrincipal'] as String? ?? '0.00'),
+              operatingExpenses: Value(g['operatingExpenses'] as String? ?? '0.00'),
               contributionAmount: Value(g['contributionAmount'] as String? ?? '1000.00'),
             ),
           )
@@ -601,22 +619,25 @@ class SyncController extends _$SyncController {
     required String location,
     required String minutes,
     required List<MemberItem> members,
+    List<Map<String, dynamic>>? initialAttendances,
   }) async {
     final db = ref.read(appDatabaseProvider);
     final idemKey = generateUuidV4();
     final localId = 'local-$idemKey';
     final now = DateTime.now().toUtc();
 
-    final attendances = members
-        .map(
-          (m) => <String, dynamic>{
-            'membershipId': m.id,
-            'fullName': m.fullName,
-            'status': 'PRESENT',
-            'notes': null,
-          },
-        )
-        .toList();
+    final attendances =
+        initialAttendances ??
+        members
+            .map(
+              (m) => <String, dynamic>{
+                'membershipId': m.id,
+                'fullName': m.fullName,
+                'status': 'PRESENT',
+                'notes': null,
+              },
+            )
+            .toList();
 
     await db.upsertLocalMeeting(
       CachedMeetingsCompanion.insert(

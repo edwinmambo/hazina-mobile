@@ -12,8 +12,7 @@ part of 'connectivity_provider.dart';
 @ProviderFor(SimulatedOffline)
 final simulatedOfflineProvider = SimulatedOfflineProvider._();
 
-final class SimulatedOfflineProvider
-    extends $NotifierProvider<SimulatedOffline, bool> {
+final class SimulatedOfflineProvider extends $NotifierProvider<SimulatedOffline, bool> {
   SimulatedOfflineProvider._()
     : super(
         from: null,
@@ -34,10 +33,7 @@ final class SimulatedOfflineProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
   }
 }
 
@@ -50,13 +46,7 @@ abstract class _$SimulatedOffline extends $Notifier<bool> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
-              Object?,
-              Object?
-            >;
+        ref.element as $ClassProviderElement<AnyNotifier<bool, bool>, bool, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -92,14 +82,12 @@ final class NetworkHardwareOnlineProvider
   }
 }
 
-String _$networkHardwareOnlineHash() =>
-    r'54b38ce5b2e02db0d74a1087da5a56ee4d74144b';
+String _$networkHardwareOnlineHash() => r'54b38ce5b2e02db0d74a1087da5a56ee4d74144b';
 
 @ProviderFor(isOnline)
 final isOnlineProvider = IsOnlineProvider._();
 
-final class IsOnlineProvider
-    extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
+final class IsOnlineProvider extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
     with $FutureModifier<bool>, $StreamProvider<bool> {
   IsOnlineProvider._()
     : super(

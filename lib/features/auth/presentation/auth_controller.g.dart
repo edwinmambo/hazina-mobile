@@ -12,8 +12,7 @@ part of 'auth_controller.dart';
 @ProviderFor(AuthController)
 final authControllerProvider = AuthControllerProvider._();
 
-final class AuthControllerProvider
-    extends $NotifierProvider<AuthController, AuthSessionState> {
+final class AuthControllerProvider extends $NotifierProvider<AuthController, AuthSessionState> {
   AuthControllerProvider._()
     : super(
         from: null,
@@ -41,7 +40,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'88299adb1166334e5fe4e095b65f777e4d316790';
+String _$authControllerHash() => r'b95295f7278cefbe4629d4caecf5bec5617ebf43';
 
 abstract class _$AuthController extends $Notifier<AuthSessionState> {
   AuthSessionState build();

@@ -13,7 +13,9 @@ part 'auth_controller.g.dart';
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
   static const _profileKey = 'hazina_cached_profile_v1';
-  static const _activeGroupKey = 'hazina_active_group_v1';
+  static const _legacyActiveGroupKey = 'hazina_active_group_v1';
+
+  static String _userActiveGroupKey(String userId) => 'hazina_active_group_$userId';
 
   @override
   AuthSessionState build() {
@@ -33,16 +35,14 @@ class AuthController extends _$AuthController {
       if (userMap == null) {
         return AuthSessionState.unauthenticated;
       }
-      final savedGroup = prefs.getString(_activeGroupKey);
+      final user = MobileUserProfile.fromJson(userMap);
+      final savedGroup =
+          prefs.getString(_userActiveGroupKey(user.id)) ?? prefs.getString(_legacyActiveGroupKey);
       final validGroup = list.any((m) => m.groupId == savedGroup)
           ? savedGroup
           : (list.isNotEmpty ? list.first.groupId : null);
 
-      return AuthSessionState(
-        user: MobileUserProfile.fromJson(userMap),
-        memberships: list,
-        activeGroupId: validGroup,
-      );
+      return AuthSessionState(user: user, memberships: list, activeGroupId: validGroup);
     } on Object {
       return AuthSessionState.unauthenticated;
     }
@@ -121,7 +121,12 @@ class AuthController extends _$AuthController {
   Future<void> selectGroup(String groupId) async {
     state = state.copyWith(activeGroupId: groupId);
     final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setString(_activeGroupKey, groupId);
+    final uid = state.user?.id;
+    if (uid != null && uid.isNotEmpty) {
+      await prefs.setString(_userActiveGroupKey(uid), groupId);
+    } else {
+      await prefs.setString(_legacyActiveGroupKey, groupId);
+    }
   }
 
   Future<void> addLocalCreatedMembership(MobileMembership membership) async {
@@ -136,7 +141,7 @@ class AuthController extends _$AuthController {
       _profileKey,
       jsonEncode({'user': user.toJson(), 'memberships': nextList.map((m) => m.toJson()).toList()}),
     );
-    await prefs.setString(_activeGroupKey, membership.groupId);
+    await prefs.setString(_userActiveGroupKey(user.id), membership.groupId);
     if (!ref.mounted) return;
     state = AuthSessionState(user: user, memberships: nextList, activeGroupId: membership.groupId);
   }
@@ -177,7 +182,7 @@ class AuthController extends _$AuthController {
         jsonEncode({'user': user.toJson(), 'memberships': list.map((m) => m.toJson()).toList()}),
       );
       if (activeId != null) {
-        await prefs.setString(_activeGroupKey, activeId);
+        await prefs.setString(_userActiveGroupKey(user.id), activeId);
       }
       if (!ref.mounted) return;
       state = AuthSessionState(user: user, memberships: list, activeGroupId: activeId);
@@ -194,7 +199,6 @@ class AuthController extends _$AuthController {
     await secure.delete(key: TokenStorageKeys.accessToken);
     await secure.delete(key: TokenStorageKeys.refreshToken);
     await prefs.remove(_profileKey);
-    await prefs.remove(_activeGroupKey);
     await db.clearAllCaches();
     if (!ref.mounted) return;
     state = AuthSessionState.unauthenticated;
@@ -203,6 +207,7 @@ class AuthController extends _$AuthController {
   Future<void> _persistAuthResponse(Map<String, dynamic> data) async {
     final secure = ref.read(secureStorageProvider);
     final prefs = ref.read(sharedPreferencesProvider);
+    final db = ref.read(appDatabaseProvider);
 
     final accessToken = data['accessToken'] as String? ?? '';
     final refreshToken = data['refreshToken'] as String? ?? '';
@@ -212,16 +217,24 @@ class AuthController extends _$AuthController {
         .map(MobileMembership.fromJson)
         .toList();
 
+    final previousUserId = state.user?.id;
+    if (previousUserId != null && previousUserId != user.id) {
+      await db.clearAllCaches();
+    }
+
     await secure.write(key: TokenStorageKeys.accessToken, value: accessToken);
     await secure.write(key: TokenStorageKeys.refreshToken, value: refreshToken);
 
-    final activeGroupId = list.isNotEmpty ? list.first.groupId : null;
+    final savedUserGroup = prefs.getString(_userActiveGroupKey(user.id));
+    final activeGroupId = list.any((m) => m.groupId == savedUserGroup)
+        ? savedUserGroup
+        : (list.isNotEmpty ? list.first.groupId : null);
     await prefs.setString(
       _profileKey,
       jsonEncode({'user': user.toJson(), 'memberships': list.map((m) => m.toJson()).toList()}),
     );
     if (activeGroupId != null) {
-      await prefs.setString(_activeGroupKey, activeGroupId);
+      await prefs.setString(_userActiveGroupKey(user.id), activeGroupId);
     }
 
     if (!ref.mounted) return;

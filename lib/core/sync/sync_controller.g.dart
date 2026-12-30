@@ -36,9 +36,8 @@ final class PendingSyncOpsStreamProvider
 
   @$internal
   @override
-  $StreamProviderElement<List<SyncOpItem>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  $StreamProviderElement<List<SyncOpItem>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
   Stream<List<SyncOpItem>> create(Ref ref) {
@@ -46,8 +45,7 @@ final class PendingSyncOpsStreamProvider
   }
 }
 
-String _$pendingSyncOpsStreamHash() =>
-    r'40836486c3d38e027b90641e4a1f14ac3cbc04b3';
+String _$pendingSyncOpsStreamHash() => r'40836486c3d38e027b90641e4a1f14ac3cbc04b3';
 
 @ProviderFor(groupRulesStream)
 final groupRulesStreamProvider = GroupRulesStreamFamily._();
@@ -59,9 +57,7 @@ final class GroupRulesStreamProvider
           List<RulePotItem>,
           Stream<List<RulePotItem>>
         >
-    with
-        $FutureModifier<List<RulePotItem>>,
-        $StreamProvider<List<RulePotItem>> {
+    with $FutureModifier<List<RulePotItem>>, $StreamProvider<List<RulePotItem>> {
   GroupRulesStreamProvider._({
     required GroupRulesStreamFamily super.from,
     required String super.argument,
@@ -85,9 +81,8 @@ final class GroupRulesStreamProvider
 
   @$internal
   @override
-  $StreamProviderElement<List<RulePotItem>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  $StreamProviderElement<List<RulePotItem>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
   Stream<List<RulePotItem>> create(Ref ref) {
@@ -126,6 +121,80 @@ final class GroupRulesStreamFamily extends $Family
   String toString() => r'groupRulesStreamProvider';
 }
 
+@ProviderFor(activeGroupOverview)
+final activeGroupOverviewProvider = ActiveGroupOverviewFamily._();
+
+final class ActiveGroupOverviewProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<GroupOverviewItem?>,
+          GroupOverviewItem?,
+          Stream<GroupOverviewItem?>
+        >
+    with $FutureModifier<GroupOverviewItem?>, $StreamProvider<GroupOverviewItem?> {
+  ActiveGroupOverviewProvider._({
+    required ActiveGroupOverviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'activeGroupOverviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeGroupOverviewHash();
+
+  @override
+  String toString() {
+    return r'activeGroupOverviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<GroupOverviewItem?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<GroupOverviewItem?> create(Ref ref) {
+    final argument = this.argument as String;
+    return activeGroupOverview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ActiveGroupOverviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$activeGroupOverviewHash() => r'3cf9ef0d7a852a79fba898051d6ec5473367c941';
+
+final class ActiveGroupOverviewFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<GroupOverviewItem?>, String> {
+  ActiveGroupOverviewFamily._()
+    : super(
+        retry: null,
+        name: r'activeGroupOverviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ActiveGroupOverviewProvider call(String groupId) =>
+      ActiveGroupOverviewProvider._(argument: groupId, from: this);
+
+  @override
+  String toString() => r'activeGroupOverviewProvider';
+}
+
 @ProviderFor(activeMemberSummary)
 final activeMemberSummaryProvider = ActiveMemberSummaryFamily._();
 
@@ -136,9 +205,7 @@ final class ActiveMemberSummaryProvider
           MemberSummaryItem?,
           Stream<MemberSummaryItem?>
         >
-    with
-        $FutureModifier<MemberSummaryItem?>,
-        $StreamProvider<MemberSummaryItem?> {
+    with $FutureModifier<MemberSummaryItem?>, $StreamProvider<MemberSummaryItem?> {
   ActiveMemberSummaryProvider._({
     required ActiveMemberSummaryFamily super.from,
     required String super.argument,
@@ -162,9 +229,8 @@ final class ActiveMemberSummaryProvider
 
   @$internal
   @override
-  $StreamProviderElement<MemberSummaryItem?> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  $StreamProviderElement<MemberSummaryItem?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
   Stream<MemberSummaryItem?> create(Ref ref) {
@@ -183,8 +249,7 @@ final class ActiveMemberSummaryProvider
   }
 }
 
-String _$activeMemberSummaryHash() =>
-    r'f5c9a6b0cbfe61b1456377aba619c5278e89ae7e';
+String _$activeMemberSummaryHash() => r'f5c9a6b0cbfe61b1456377aba619c5278e89ae7e';
 
 final class ActiveMemberSummaryFamily extends $Family
     with $FunctionalFamilyOverride<Stream<MemberSummaryItem?>, String> {
@@ -238,9 +303,8 @@ final class GroupMembersStreamProvider
 
   @$internal
   @override
-  $StreamProviderElement<List<MemberItem>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  $StreamProviderElement<List<MemberItem>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
   Stream<List<MemberItem>> create(Ref ref) {
@@ -259,8 +323,7 @@ final class GroupMembersStreamProvider
   }
 }
 
-String _$groupMembersStreamHash() =>
-    r'd11caab1246980234125bbfd3d6441054e22ca29';
+String _$groupMembersStreamHash() => r'd11caab1246980234125bbfd3d6441054e22ca29';
 
 final class GroupMembersStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<MemberItem>>, String> {
@@ -290,9 +353,7 @@ final class GroupContributionsStreamProvider
           List<ContributionItem>,
           Stream<List<ContributionItem>>
         >
-    with
-        $FutureModifier<List<ContributionItem>>,
-        $StreamProvider<List<ContributionItem>> {
+    with $FutureModifier<List<ContributionItem>>, $StreamProvider<List<ContributionItem>> {
   GroupContributionsStreamProvider._({
     required GroupContributionsStreamFamily super.from,
     required String super.argument,
@@ -316,9 +377,8 @@ final class GroupContributionsStreamProvider
 
   @$internal
   @override
-  $StreamProviderElement<List<ContributionItem>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  $StreamProviderElement<List<ContributionItem>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
   Stream<List<ContributionItem>> create(Ref ref) {
@@ -328,8 +388,7 @@ final class GroupContributionsStreamProvider
 
   @override
   bool operator ==(Object other) {
-    return other is GroupContributionsStreamProvider &&
-        other.argument == argument;
+    return other is GroupContributionsStreamProvider && other.argument == argument;
   }
 
   @override
@@ -338,8 +397,7 @@ final class GroupContributionsStreamProvider
   }
 }
 
-String _$groupContributionsStreamHash() =>
-    r'14705b48d7c4439e27f3e07d1e1cd5e1ab548456';
+String _$groupContributionsStreamHash() => r'14705b48d7c4439e27f3e07d1e1cd5e1ab548456';
 
 final class GroupContributionsStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<ContributionItem>>, String> {
@@ -369,9 +427,7 @@ final class GroupMeetingsStreamProvider
           List<MeetingItem>,
           Stream<List<MeetingItem>>
         >
-    with
-        $FutureModifier<List<MeetingItem>>,
-        $StreamProvider<List<MeetingItem>> {
+    with $FutureModifier<List<MeetingItem>>, $StreamProvider<List<MeetingItem>> {
   GroupMeetingsStreamProvider._({
     required GroupMeetingsStreamFamily super.from,
     required String super.argument,
@@ -395,9 +451,8 @@ final class GroupMeetingsStreamProvider
 
   @$internal
   @override
-  $StreamProviderElement<List<MeetingItem>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  $StreamProviderElement<List<MeetingItem>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
   Stream<List<MeetingItem>> create(Ref ref) {
@@ -416,8 +471,7 @@ final class GroupMeetingsStreamProvider
   }
 }
 
-String _$groupMeetingsStreamHash() =>
-    r'f23c746c63abd4daf68467f1d5239c46088dab88';
+String _$groupMeetingsStreamHash() => r'f23c746c63abd4daf68467f1d5239c46088dab88';
 
 final class GroupMeetingsStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<MeetingItem>>, String> {
@@ -440,8 +494,7 @@ final class GroupMeetingsStreamFamily extends $Family
 @ProviderFor(SyncController)
 final syncControllerProvider = SyncControllerProvider._();
 
-final class SyncControllerProvider
-    extends $NotifierProvider<SyncController, SyncState> {
+final class SyncControllerProvider extends $NotifierProvider<SyncController, SyncState> {
   SyncControllerProvider._()
     : super(
         from: null,
@@ -462,14 +515,11 @@ final class SyncControllerProvider
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(SyncState value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<SyncState>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<SyncState>(value));
   }
 }
 
-String _$syncControllerHash() => r'c2df5eadfc458f32df248d44945e2107d71c6ff8';
+String _$syncControllerHash() => r'b422d388782c285e80b780773b3bb01e5989a94a';
 
 abstract class _$SyncController extends $Notifier<SyncState> {
   SyncState build();

@@ -57,6 +57,9 @@ void main() {
   testWidgets('renders cached Member Home offline with Privacy Blur toggle and Sync badges', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     final prefs = _MockPrefs();
     final dio = _MockDio();
     final db = AppDatabase(NativeDatabase.memory());
@@ -84,10 +87,11 @@ void main() {
       ],
     });
 
-    when(() => prefs.getString('theme_mode')).thenReturn(null);
+    when(() => prefs.getString(any())).thenReturn(null);
     when(() => prefs.getString('hazina_cached_profile_v1')).thenReturn(cachedProfile);
-    when(() => prefs.getString('hazina_active_group_v1')).thenReturn(groupId);
-    when(() => prefs.getBool('hazina_privacy_blur')).thenReturn(false);
+    when(() => prefs.getString('hazina_active_group_33333333-3333-4333-8333-333333333333'))
+        .thenReturn(groupId);
+    when(() => prefs.getBool(any())).thenReturn(false);
     when(() => prefs.setBool(any(), any())).thenAnswer((_) async {});
 
     await tester.runAsync(() async {
@@ -138,17 +142,20 @@ void main() {
 
     expect(find.text('Kilimani Twende Chama'), findsOneWidget);
     expect(find.text('KES 48,000.00'), findsOneWidget);
+    expect(find.text('Treasurer Telemetry'), findsOneWidget);
     expect(find.text('Active Loan Principal'), findsOneWidget);
-    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Sending...'), findsOneWidget);
+    expect(find.text('Synced'), findsNothing);
     expect(find.textContaining('Offline mode'), findsOneWidget);
 
-    // Tap Privacy Blur eye icon and verify KES amounts are masked
-    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    // Tap MySafaricom-style inline Hide toggle on Hero card -> applies ImageFiltered Gaussian blur (no dots!)
+    await tester.tap(find.text('Hide'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 220));
 
-    expect(find.text('KES 48,000.00'), findsNothing);
-    expect(find.text('KES •••,•••.••'), findsWidgets);
+    expect(find.text('Show'), findsOneWidget);
+    expect(find.byType(ImageFiltered), findsWidgets);
+    expect(find.text('KES •••,•••.••'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 50));
@@ -186,10 +193,11 @@ void main() {
         ],
       });
 
-      when(() => prefs.getString('theme_mode')).thenReturn(null);
+      when(() => prefs.getString(any())).thenReturn(null);
       when(() => prefs.getString('hazina_cached_profile_v1')).thenReturn(cachedProfile);
-      when(() => prefs.getString('hazina_active_group_v1')).thenReturn(groupId);
-      when(() => prefs.getBool('hazina_privacy_blur')).thenReturn(false);
+      when(() => prefs.getString('hazina_active_group_66666666-6666-4666-8666-666666666666'))
+          .thenReturn(groupId);
+      when(() => prefs.getBool(any())).thenReturn(false);
 
       await tester.runAsync(() async {
         await db.replaceRules(groupId, [
@@ -265,7 +273,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Member Contributions'), findsOneWidget);
-      expect(find.text('Copy WhatsApp'), findsOneWidget);
+      // Normal MEMBER does not see Treasurer's Copy WhatsApp button or Chair's bottom tab
+      expect(find.text('Copy WhatsApp'), findsNothing);
+      expect(find.text('Chair'), findsNothing);
       expect(find.textContaining('2x Hands'), findsOneWidget);
       expect(find.textContaining('Due day 5 · 3d grace'), findsOneWidget);
       expect(find.textContaining('Wanjiku Muthoni'), findsOneWidget);

@@ -3,8 +3,7 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $CachedGroupsTable extends CachedGroups
-    with TableInfo<$CachedGroupsTable, CachedGroup> {
+class $CachedGroupsTable extends CachedGroups with TableInfo<$CachedGroupsTable, CachedGroup> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -27,9 +26,7 @@ class $CachedGroupsTable extends CachedGroups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _currencyMeta = const VerificationMeta(
-    'currency',
-  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta('currency');
   @override
   late final GeneratedColumn<String> currency = GeneratedColumn<String>(
     'currency',
@@ -39,9 +36,7 @@ class $CachedGroupsTable extends CachedGroups
     requiredDuringInsert: false,
     defaultValue: const Constant('KES'),
   );
-  static const VerificationMeta _enableLoansMeta = const VerificationMeta(
-    'enableLoans',
-  );
+  static const VerificationMeta _enableLoansMeta = const VerificationMeta('enableLoans');
   @override
   late final GeneratedColumn<bool> enableLoans = GeneratedColumn<bool>(
     'enable_loans',
@@ -49,14 +44,10 @@ class $CachedGroupsTable extends CachedGroups
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("enable_loans" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("enable_loans" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _inviteCodeMeta = const VerificationMeta(
-    'inviteCode',
-  );
+  static const VerificationMeta _inviteCodeMeta = const VerificationMeta('inviteCode');
   @override
   late final GeneratedColumn<String> inviteCode = GeneratedColumn<String>(
     'invite_code',
@@ -74,9 +65,7 @@ class $CachedGroupsTable extends CachedGroups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _myMembershipIdMeta = const VerificationMeta(
-    'myMembershipId',
-  );
+  static const VerificationMeta _myMembershipIdMeta = const VerificationMeta('myMembershipId');
   @override
   late final GeneratedColumn<String> myMembershipId = GeneratedColumn<String>(
     'my_membership_id',
@@ -85,9 +74,7 @@ class $CachedGroupsTable extends CachedGroups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _memberCountMeta = const VerificationMeta(
-    'memberCount',
-  );
+  static const VerificationMeta _memberCountMeta = const VerificationMeta('memberCount');
   @override
   late final GeneratedColumn<int> memberCount = GeneratedColumn<int>(
     'member_count',
@@ -97,9 +84,7 @@ class $CachedGroupsTable extends CachedGroups
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
-  static const VerificationMeta _poolBalanceMeta = const VerificationMeta(
-    'poolBalance',
-  );
+  static const VerificationMeta _poolBalanceMeta = const VerificationMeta('poolBalance');
   @override
   late final GeneratedColumn<String> poolBalance = GeneratedColumn<String>(
     'pool_balance',
@@ -109,9 +94,7 @@ class $CachedGroupsTable extends CachedGroups
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _totalSavingsMeta = const VerificationMeta(
-    'totalSavings',
-  );
+  static const VerificationMeta _totalSavingsMeta = const VerificationMeta('totalSavings');
   @override
   late final GeneratedColumn<String> totalSavings = GeneratedColumn<String>(
     'total_savings',
@@ -121,33 +104,43 @@ class $CachedGroupsTable extends CachedGroups
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _activeLoansPrincipalMeta =
-      const VerificationMeta('activeLoansPrincipal');
-  @override
-  late final GeneratedColumn<String> activeLoansPrincipal =
-      GeneratedColumn<String>(
-        'active_loans_principal',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('0.00'),
-      );
-  static const VerificationMeta _contributionAmountMeta =
-      const VerificationMeta('contributionAmount');
-  @override
-  late final GeneratedColumn<String> contributionAmount =
-      GeneratedColumn<String>(
-        'contribution_amount',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('1000.00'),
-      );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
+  static const VerificationMeta _activeLoansPrincipalMeta = const VerificationMeta(
+    'activeLoansPrincipal',
   );
+  @override
+  late final GeneratedColumn<String> activeLoansPrincipal = GeneratedColumn<String>(
+    'active_loans_principal',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _operatingExpensesMeta = const VerificationMeta(
+    'operatingExpenses',
+  );
+  @override
+  late final GeneratedColumn<String> operatingExpenses = GeneratedColumn<String>(
+    'operating_expenses',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _contributionAmountMeta = const VerificationMeta(
+    'contributionAmount',
+  );
+  @override
+  late final GeneratedColumn<String> contributionAmount = GeneratedColumn<String>(
+    'contribution_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('1000.00'),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -170,6 +163,7 @@ class $CachedGroupsTable extends CachedGroups
     poolBalance,
     totalSavings,
     activeLoansPrincipal,
+    operatingExpenses,
     contributionAmount,
     updatedAt,
   ];
@@ -191,10 +185,7 @@ class $CachedGroupsTable extends CachedGroups
       context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
@@ -207,10 +198,7 @@ class $CachedGroupsTable extends CachedGroups
     if (data.containsKey('enable_loans')) {
       context.handle(
         _enableLoansMeta,
-        enableLoans.isAcceptableOrUnknown(
-          data['enable_loans']!,
-          _enableLoansMeta,
-        ),
+        enableLoans.isAcceptableOrUnknown(data['enable_loans']!, _enableLoansMeta),
       );
     }
     if (data.containsKey('invite_code')) {
@@ -222,20 +210,14 @@ class $CachedGroupsTable extends CachedGroups
       context.missing(_inviteCodeMeta);
     }
     if (data.containsKey('my_role')) {
-      context.handle(
-        _myRoleMeta,
-        myRole.isAcceptableOrUnknown(data['my_role']!, _myRoleMeta),
-      );
+      context.handle(_myRoleMeta, myRole.isAcceptableOrUnknown(data['my_role']!, _myRoleMeta));
     } else if (isInserting) {
       context.missing(_myRoleMeta);
     }
     if (data.containsKey('my_membership_id')) {
       context.handle(
         _myMembershipIdMeta,
-        myMembershipId.isAcceptableOrUnknown(
-          data['my_membership_id']!,
-          _myMembershipIdMeta,
-        ),
+        myMembershipId.isAcceptableOrUnknown(data['my_membership_id']!, _myMembershipIdMeta),
       );
     } else if (isInserting) {
       context.missing(_myMembershipIdMeta);
@@ -243,28 +225,19 @@ class $CachedGroupsTable extends CachedGroups
     if (data.containsKey('member_count')) {
       context.handle(
         _memberCountMeta,
-        memberCount.isAcceptableOrUnknown(
-          data['member_count']!,
-          _memberCountMeta,
-        ),
+        memberCount.isAcceptableOrUnknown(data['member_count']!, _memberCountMeta),
       );
     }
     if (data.containsKey('pool_balance')) {
       context.handle(
         _poolBalanceMeta,
-        poolBalance.isAcceptableOrUnknown(
-          data['pool_balance']!,
-          _poolBalanceMeta,
-        ),
+        poolBalance.isAcceptableOrUnknown(data['pool_balance']!, _poolBalanceMeta),
       );
     }
     if (data.containsKey('total_savings')) {
       context.handle(
         _totalSavingsMeta,
-        totalSavings.isAcceptableOrUnknown(
-          data['total_savings']!,
-          _totalSavingsMeta,
-        ),
+        totalSavings.isAcceptableOrUnknown(data['total_savings']!, _totalSavingsMeta),
       );
     }
     if (data.containsKey('active_loans_principal')) {
@@ -273,6 +246,15 @@ class $CachedGroupsTable extends CachedGroups
         activeLoansPrincipal.isAcceptableOrUnknown(
           data['active_loans_principal']!,
           _activeLoansPrincipalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('operating_expenses')) {
+      context.handle(
+        _operatingExpensesMeta,
+        operatingExpenses.isAcceptableOrUnknown(
+          data['operating_expenses']!,
+          _operatingExpensesMeta,
         ),
       );
     }
@@ -300,14 +282,8 @@ class $CachedGroupsTable extends CachedGroups
   CachedGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CachedGroup(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       currency: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
@@ -344,6 +320,10 @@ class $CachedGroupsTable extends CachedGroups
         DriftSqlType.string,
         data['${effectivePrefix}active_loans_principal'],
       )!,
+      operatingExpenses: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operating_expenses'],
+      )!,
       contributionAmount: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}contribution_amount'],
@@ -373,6 +353,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
   final String poolBalance;
   final String totalSavings;
   final String activeLoansPrincipal;
+  final String operatingExpenses;
   final String contributionAmount;
   final DateTime updatedAt;
   const CachedGroup({
@@ -387,6 +368,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     required this.poolBalance,
     required this.totalSavings,
     required this.activeLoansPrincipal,
+    required this.operatingExpenses,
     required this.contributionAmount,
     required this.updatedAt,
   });
@@ -404,6 +386,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     map['pool_balance'] = Variable<String>(poolBalance);
     map['total_savings'] = Variable<String>(totalSavings);
     map['active_loans_principal'] = Variable<String>(activeLoansPrincipal);
+    map['operating_expenses'] = Variable<String>(operatingExpenses);
     map['contribution_amount'] = Variable<String>(contributionAmount);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -422,15 +405,13 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       poolBalance: Value(poolBalance),
       totalSavings: Value(totalSavings),
       activeLoansPrincipal: Value(activeLoansPrincipal),
+      operatingExpenses: Value(operatingExpenses),
       contributionAmount: Value(contributionAmount),
       updatedAt: Value(updatedAt),
     );
   }
 
-  factory CachedGroup.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CachedGroup.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CachedGroup(
       id: serializer.fromJson<String>(json['id']),
@@ -443,12 +424,9 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       memberCount: serializer.fromJson<int>(json['memberCount']),
       poolBalance: serializer.fromJson<String>(json['poolBalance']),
       totalSavings: serializer.fromJson<String>(json['totalSavings']),
-      activeLoansPrincipal: serializer.fromJson<String>(
-        json['activeLoansPrincipal'],
-      ),
-      contributionAmount: serializer.fromJson<String>(
-        json['contributionAmount'],
-      ),
+      activeLoansPrincipal: serializer.fromJson<String>(json['activeLoansPrincipal']),
+      operatingExpenses: serializer.fromJson<String>(json['operatingExpenses']),
+      contributionAmount: serializer.fromJson<String>(json['contributionAmount']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -467,6 +445,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       'poolBalance': serializer.toJson<String>(poolBalance),
       'totalSavings': serializer.toJson<String>(totalSavings),
       'activeLoansPrincipal': serializer.toJson<String>(activeLoansPrincipal),
+      'operatingExpenses': serializer.toJson<String>(operatingExpenses),
       'contributionAmount': serializer.toJson<String>(contributionAmount),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -484,6 +463,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     String? poolBalance,
     String? totalSavings,
     String? activeLoansPrincipal,
+    String? operatingExpenses,
     String? contributionAmount,
     DateTime? updatedAt,
   }) => CachedGroup(
@@ -498,6 +478,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     poolBalance: poolBalance ?? this.poolBalance,
     totalSavings: totalSavings ?? this.totalSavings,
     activeLoansPrincipal: activeLoansPrincipal ?? this.activeLoansPrincipal,
+    operatingExpenses: operatingExpenses ?? this.operatingExpenses,
     contributionAmount: contributionAmount ?? this.contributionAmount,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -506,28 +487,19 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       currency: data.currency.present ? data.currency.value : this.currency,
-      enableLoans: data.enableLoans.present
-          ? data.enableLoans.value
-          : this.enableLoans,
-      inviteCode: data.inviteCode.present
-          ? data.inviteCode.value
-          : this.inviteCode,
+      enableLoans: data.enableLoans.present ? data.enableLoans.value : this.enableLoans,
+      inviteCode: data.inviteCode.present ? data.inviteCode.value : this.inviteCode,
       myRole: data.myRole.present ? data.myRole.value : this.myRole,
-      myMembershipId: data.myMembershipId.present
-          ? data.myMembershipId.value
-          : this.myMembershipId,
-      memberCount: data.memberCount.present
-          ? data.memberCount.value
-          : this.memberCount,
-      poolBalance: data.poolBalance.present
-          ? data.poolBalance.value
-          : this.poolBalance,
-      totalSavings: data.totalSavings.present
-          ? data.totalSavings.value
-          : this.totalSavings,
+      myMembershipId: data.myMembershipId.present ? data.myMembershipId.value : this.myMembershipId,
+      memberCount: data.memberCount.present ? data.memberCount.value : this.memberCount,
+      poolBalance: data.poolBalance.present ? data.poolBalance.value : this.poolBalance,
+      totalSavings: data.totalSavings.present ? data.totalSavings.value : this.totalSavings,
       activeLoansPrincipal: data.activeLoansPrincipal.present
           ? data.activeLoansPrincipal.value
           : this.activeLoansPrincipal,
+      operatingExpenses: data.operatingExpenses.present
+          ? data.operatingExpenses.value
+          : this.operatingExpenses,
       contributionAmount: data.contributionAmount.present
           ? data.contributionAmount.value
           : this.contributionAmount,
@@ -549,6 +521,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
           ..write('poolBalance: $poolBalance, ')
           ..write('totalSavings: $totalSavings, ')
           ..write('activeLoansPrincipal: $activeLoansPrincipal, ')
+          ..write('operatingExpenses: $operatingExpenses, ')
           ..write('contributionAmount: $contributionAmount, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -568,6 +541,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
     poolBalance,
     totalSavings,
     activeLoansPrincipal,
+    operatingExpenses,
     contributionAmount,
     updatedAt,
   );
@@ -586,6 +560,7 @@ class CachedGroup extends DataClass implements Insertable<CachedGroup> {
           other.poolBalance == this.poolBalance &&
           other.totalSavings == this.totalSavings &&
           other.activeLoansPrincipal == this.activeLoansPrincipal &&
+          other.operatingExpenses == this.operatingExpenses &&
           other.contributionAmount == this.contributionAmount &&
           other.updatedAt == this.updatedAt);
 }
@@ -602,6 +577,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
   final Value<String> poolBalance;
   final Value<String> totalSavings;
   final Value<String> activeLoansPrincipal;
+  final Value<String> operatingExpenses;
   final Value<String> contributionAmount;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -617,6 +593,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     this.poolBalance = const Value.absent(),
     this.totalSavings = const Value.absent(),
     this.activeLoansPrincipal = const Value.absent(),
+    this.operatingExpenses = const Value.absent(),
     this.contributionAmount = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -633,6 +610,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     this.poolBalance = const Value.absent(),
     this.totalSavings = const Value.absent(),
     this.activeLoansPrincipal = const Value.absent(),
+    this.operatingExpenses = const Value.absent(),
     this.contributionAmount = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -653,6 +631,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     Expression<String>? poolBalance,
     Expression<String>? totalSavings,
     Expression<String>? activeLoansPrincipal,
+    Expression<String>? operatingExpenses,
     Expression<String>? contributionAmount,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -668,8 +647,8 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
       if (memberCount != null) 'member_count': memberCount,
       if (poolBalance != null) 'pool_balance': poolBalance,
       if (totalSavings != null) 'total_savings': totalSavings,
-      if (activeLoansPrincipal != null)
-        'active_loans_principal': activeLoansPrincipal,
+      if (activeLoansPrincipal != null) 'active_loans_principal': activeLoansPrincipal,
+      if (operatingExpenses != null) 'operating_expenses': operatingExpenses,
       if (contributionAmount != null) 'contribution_amount': contributionAmount,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -688,6 +667,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
     Value<String>? poolBalance,
     Value<String>? totalSavings,
     Value<String>? activeLoansPrincipal,
+    Value<String>? operatingExpenses,
     Value<String>? contributionAmount,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -704,6 +684,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
       poolBalance: poolBalance ?? this.poolBalance,
       totalSavings: totalSavings ?? this.totalSavings,
       activeLoansPrincipal: activeLoansPrincipal ?? this.activeLoansPrincipal,
+      operatingExpenses: operatingExpenses ?? this.operatingExpenses,
       contributionAmount: contributionAmount ?? this.contributionAmount,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -744,9 +725,10 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
       map['total_savings'] = Variable<String>(totalSavings.value);
     }
     if (activeLoansPrincipal.present) {
-      map['active_loans_principal'] = Variable<String>(
-        activeLoansPrincipal.value,
-      );
+      map['active_loans_principal'] = Variable<String>(activeLoansPrincipal.value);
+    }
+    if (operatingExpenses.present) {
+      map['operating_expenses'] = Variable<String>(operatingExpenses.value);
     }
     if (contributionAmount.present) {
       map['contribution_amount'] = Variable<String>(contributionAmount.value);
@@ -774,6 +756,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
           ..write('poolBalance: $poolBalance, ')
           ..write('totalSavings: $totalSavings, ')
           ..write('activeLoansPrincipal: $activeLoansPrincipal, ')
+          ..write('operatingExpenses: $operatingExpenses, ')
           ..write('contributionAmount: $contributionAmount, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -782,8 +765,7 @@ class CachedGroupsCompanion extends UpdateCompanion<CachedGroup> {
   }
 }
 
-class $CachedRulesTable extends CachedRules
-    with TableInfo<$CachedRulesTable, CachedRule> {
+class $CachedRulesTable extends CachedRules with TableInfo<$CachedRulesTable, CachedRule> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -797,9 +779,7 @@ class $CachedRulesTable extends CachedRules
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _groupIdMeta = const VerificationMeta(
-    'groupId',
-  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta('groupId');
   @override
   late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
     'group_id',
@@ -817,9 +797,7 @@ class $CachedRulesTable extends CachedRules
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
-  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta('description');
   @override
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
     'description',
@@ -837,9 +815,7 @@ class $CachedRulesTable extends CachedRules
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _frequencyMeta = const VerificationMeta(
-    'frequency',
-  );
+  static const VerificationMeta _frequencyMeta = const VerificationMeta('frequency');
   @override
   late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
     'frequency',
@@ -849,9 +825,7 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant('MONTHLY'),
   );
-  static const VerificationMeta _isMandatoryMeta = const VerificationMeta(
-    'isMandatory',
-  );
+  static const VerificationMeta _isMandatoryMeta = const VerificationMeta('isMandatory');
   @override
   late final GeneratedColumn<bool> isMandatory = GeneratedColumn<bool>(
     'is_mandatory',
@@ -859,14 +833,10 @@ class $CachedRulesTable extends CachedRules
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_mandatory" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_mandatory" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _isMerryGoRoundMeta = const VerificationMeta(
-    'isMerryGoRound',
-  );
+  static const VerificationMeta _isMerryGoRoundMeta = const VerificationMeta('isMerryGoRound');
   @override
   late final GeneratedColumn<bool> isMerryGoRound = GeneratedColumn<bool>(
     'is_merry_go_round',
@@ -874,14 +844,10 @@ class $CachedRulesTable extends CachedRules
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_merry_go_round" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_merry_go_round" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _isOptInLockedMeta = const VerificationMeta(
-    'isOptInLocked',
-  );
+  static const VerificationMeta _isOptInLockedMeta = const VerificationMeta('isOptInLocked');
   @override
   late final GeneratedColumn<bool> isOptInLocked = GeneratedColumn<bool>(
     'is_opt_in_locked',
@@ -889,14 +855,10 @@ class $CachedRulesTable extends CachedRules
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_opt_in_locked" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_opt_in_locked" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _isParticipatingMeta = const VerificationMeta(
-    'isParticipating',
-  );
+  static const VerificationMeta _isParticipatingMeta = const VerificationMeta('isParticipating');
   @override
   late final GeneratedColumn<bool> isParticipating = GeneratedColumn<bool>(
     'is_participating',
@@ -904,38 +866,34 @@ class $CachedRulesTable extends CachedRules
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_participating" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_participating" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _myPeriodContributedMeta =
-      const VerificationMeta('myPeriodContributed');
-  @override
-  late final GeneratedColumn<String> myPeriodContributed =
-      GeneratedColumn<String>(
-        'my_period_contributed',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('0.00'),
-      );
-  static const VerificationMeta _myTotalContributedMeta =
-      const VerificationMeta('myTotalContributed');
-  @override
-  late final GeneratedColumn<String> myTotalContributed =
-      GeneratedColumn<String>(
-        'my_total_contributed',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('0.00'),
-      );
-  static const VerificationMeta _myStatusMeta = const VerificationMeta(
-    'myStatus',
+  static const VerificationMeta _myPeriodContributedMeta = const VerificationMeta(
+    'myPeriodContributed',
   );
+  @override
+  late final GeneratedColumn<String> myPeriodContributed = GeneratedColumn<String>(
+    'my_period_contributed',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _myTotalContributedMeta = const VerificationMeta(
+    'myTotalContributed',
+  );
+  @override
+  late final GeneratedColumn<String> myTotalContributed = GeneratedColumn<String>(
+    'my_total_contributed',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _myStatusMeta = const VerificationMeta('myStatus');
   @override
   late final GeneratedColumn<String> myStatus = GeneratedColumn<String>(
     'my_status',
@@ -945,9 +903,7 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant('PENDING'),
   );
-  static const VerificationMeta _participantCountMeta = const VerificationMeta(
-    'participantCount',
-  );
+  static const VerificationMeta _participantCountMeta = const VerificationMeta('participantCount');
   @override
   late final GeneratedColumn<int> participantCount = GeneratedColumn<int>(
     'participant_count',
@@ -957,9 +913,7 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _expectedPerRoundMeta = const VerificationMeta(
-    'expectedPerRound',
-  );
+  static const VerificationMeta _expectedPerRoundMeta = const VerificationMeta('expectedPerRound');
   @override
   late final GeneratedColumn<String> expectedPerRound = GeneratedColumn<String>(
     'expected_per_round',
@@ -969,21 +923,19 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _currentPeriodCollectedMeta =
-      const VerificationMeta('currentPeriodCollected');
-  @override
-  late final GeneratedColumn<String> currentPeriodCollected =
-      GeneratedColumn<String>(
-        'current_period_collected',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('0.00'),
-      );
-  static const VerificationMeta _totalHandsMeta = const VerificationMeta(
-    'totalHands',
+  static const VerificationMeta _currentPeriodCollectedMeta = const VerificationMeta(
+    'currentPeriodCollected',
   );
+  @override
+  late final GeneratedColumn<String> currentPeriodCollected = GeneratedColumn<String>(
+    'current_period_collected',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _totalHandsMeta = const VerificationMeta('totalHands');
   @override
   late final GeneratedColumn<int> totalHands = GeneratedColumn<int>(
     'total_hands',
@@ -993,9 +945,7 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _dueDayOfMonthMeta = const VerificationMeta(
-    'dueDayOfMonth',
-  );
+  static const VerificationMeta _dueDayOfMonthMeta = const VerificationMeta('dueDayOfMonth');
   @override
   late final GeneratedColumn<int> dueDayOfMonth = GeneratedColumn<int>(
     'due_day_of_month',
@@ -1004,9 +954,7 @@ class $CachedRulesTable extends CachedRules
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _gracePeriodDaysMeta = const VerificationMeta(
-    'gracePeriodDays',
-  );
+  static const VerificationMeta _gracePeriodDaysMeta = const VerificationMeta('gracePeriodDays');
   @override
   late final GeneratedColumn<int> gracePeriodDays = GeneratedColumn<int>(
     'grace_period_days',
@@ -1016,9 +964,7 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lateFineAmountMeta = const VerificationMeta(
-    'lateFineAmount',
-  );
+  static const VerificationMeta _lateFineAmountMeta = const VerificationMeta('lateFineAmount');
   @override
   late final GeneratedColumn<String> lateFineAmount = GeneratedColumn<String>(
     'late_fine_amount',
@@ -1028,9 +974,7 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _whatsappSummaryMeta = const VerificationMeta(
-    'whatsappSummary',
-  );
+  static const VerificationMeta _whatsappSummaryMeta = const VerificationMeta('whatsappSummary');
   @override
   late final GeneratedColumn<String> whatsappSummary = GeneratedColumn<String>(
     'whatsapp_summary',
@@ -1040,21 +984,19 @@ class $CachedRulesTable extends CachedRules
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _memberContributionsJsonMeta =
-      const VerificationMeta('memberContributionsJson');
-  @override
-  late final GeneratedColumn<String> memberContributionsJson =
-      GeneratedColumn<String>(
-        'member_contributions_json',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('[]'),
-      );
-  static const VerificationMeta _slotsJsonMeta = const VerificationMeta(
-    'slotsJson',
+  static const VerificationMeta _memberContributionsJsonMeta = const VerificationMeta(
+    'memberContributionsJson',
   );
+  @override
+  late final GeneratedColumn<String> memberContributionsJson = GeneratedColumn<String>(
+    'member_contributions_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _slotsJsonMeta = const VerificationMeta('slotsJson');
   @override
   late final GeneratedColumn<String> slotsJson = GeneratedColumn<String>(
     'slots_json',
@@ -1108,35 +1050,23 @@ class $CachedRulesTable extends CachedRules
       context.missing(_idMeta);
     }
     if (data.containsKey('group_id')) {
-      context.handle(
-        _groupIdMeta,
-        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
-      );
+      context.handle(_groupIdMeta, groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
     } else if (isInserting) {
       context.missing(_groupIdMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('description')) {
       context.handle(
         _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
+        description.isAcceptableOrUnknown(data['description']!, _descriptionMeta),
       );
     }
     if (data.containsKey('amount')) {
-      context.handle(
-        _amountMeta,
-        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
-      );
+      context.handle(_amountMeta, amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
     } else if (isInserting) {
       context.missing(_amountMeta);
     }
@@ -1149,37 +1079,25 @@ class $CachedRulesTable extends CachedRules
     if (data.containsKey('is_mandatory')) {
       context.handle(
         _isMandatoryMeta,
-        isMandatory.isAcceptableOrUnknown(
-          data['is_mandatory']!,
-          _isMandatoryMeta,
-        ),
+        isMandatory.isAcceptableOrUnknown(data['is_mandatory']!, _isMandatoryMeta),
       );
     }
     if (data.containsKey('is_merry_go_round')) {
       context.handle(
         _isMerryGoRoundMeta,
-        isMerryGoRound.isAcceptableOrUnknown(
-          data['is_merry_go_round']!,
-          _isMerryGoRoundMeta,
-        ),
+        isMerryGoRound.isAcceptableOrUnknown(data['is_merry_go_round']!, _isMerryGoRoundMeta),
       );
     }
     if (data.containsKey('is_opt_in_locked')) {
       context.handle(
         _isOptInLockedMeta,
-        isOptInLocked.isAcceptableOrUnknown(
-          data['is_opt_in_locked']!,
-          _isOptInLockedMeta,
-        ),
+        isOptInLocked.isAcceptableOrUnknown(data['is_opt_in_locked']!, _isOptInLockedMeta),
       );
     }
     if (data.containsKey('is_participating')) {
       context.handle(
         _isParticipatingMeta,
-        isParticipating.isAcceptableOrUnknown(
-          data['is_participating']!,
-          _isParticipatingMeta,
-        ),
+        isParticipating.isAcceptableOrUnknown(data['is_participating']!, _isParticipatingMeta),
       );
     }
     if (data.containsKey('my_period_contributed')) {
@@ -1209,19 +1127,13 @@ class $CachedRulesTable extends CachedRules
     if (data.containsKey('participant_count')) {
       context.handle(
         _participantCountMeta,
-        participantCount.isAcceptableOrUnknown(
-          data['participant_count']!,
-          _participantCountMeta,
-        ),
+        participantCount.isAcceptableOrUnknown(data['participant_count']!, _participantCountMeta),
       );
     }
     if (data.containsKey('expected_per_round')) {
       context.handle(
         _expectedPerRoundMeta,
-        expectedPerRound.isAcceptableOrUnknown(
-          data['expected_per_round']!,
-          _expectedPerRoundMeta,
-        ),
+        expectedPerRound.isAcceptableOrUnknown(data['expected_per_round']!, _expectedPerRoundMeta),
       );
     }
     if (data.containsKey('current_period_collected')) {
@@ -1242,37 +1154,25 @@ class $CachedRulesTable extends CachedRules
     if (data.containsKey('due_day_of_month')) {
       context.handle(
         _dueDayOfMonthMeta,
-        dueDayOfMonth.isAcceptableOrUnknown(
-          data['due_day_of_month']!,
-          _dueDayOfMonthMeta,
-        ),
+        dueDayOfMonth.isAcceptableOrUnknown(data['due_day_of_month']!, _dueDayOfMonthMeta),
       );
     }
     if (data.containsKey('grace_period_days')) {
       context.handle(
         _gracePeriodDaysMeta,
-        gracePeriodDays.isAcceptableOrUnknown(
-          data['grace_period_days']!,
-          _gracePeriodDaysMeta,
-        ),
+        gracePeriodDays.isAcceptableOrUnknown(data['grace_period_days']!, _gracePeriodDaysMeta),
       );
     }
     if (data.containsKey('late_fine_amount')) {
       context.handle(
         _lateFineAmountMeta,
-        lateFineAmount.isAcceptableOrUnknown(
-          data['late_fine_amount']!,
-          _lateFineAmountMeta,
-        ),
+        lateFineAmount.isAcceptableOrUnknown(data['late_fine_amount']!, _lateFineAmountMeta),
       );
     }
     if (data.containsKey('whatsapp_summary')) {
       context.handle(
         _whatsappSummaryMeta,
-        whatsappSummary.isAcceptableOrUnknown(
-          data['whatsapp_summary']!,
-          _whatsappSummaryMeta,
-        ),
+        whatsappSummary.isAcceptableOrUnknown(data['whatsapp_summary']!, _whatsappSummaryMeta),
       );
     }
     if (data.containsKey('member_contributions_json')) {
@@ -1299,18 +1199,12 @@ class $CachedRulesTable extends CachedRules
   CachedRule map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CachedRule(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       groupId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}group_id'],
       )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       description: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}description'],
@@ -1477,9 +1371,7 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     map['grace_period_days'] = Variable<int>(gracePeriodDays);
     map['late_fine_amount'] = Variable<String>(lateFineAmount);
     map['whatsapp_summary'] = Variable<String>(whatsappSummary);
-    map['member_contributions_json'] = Variable<String>(
-      memberContributionsJson,
-    );
+    map['member_contributions_json'] = Variable<String>(memberContributionsJson);
     map['slots_json'] = Variable<String>(slotsJson);
     return map;
   }
@@ -1489,9 +1381,7 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       id: Value(id),
       groupId: Value(groupId),
       name: Value(name),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
+      description: description == null && nullToAbsent ? const Value.absent() : Value(description),
       amount: Value(amount),
       frequency: Value(frequency),
       isMandatory: Value(isMandatory),
@@ -1516,10 +1406,7 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     );
   }
 
-  factory CachedRule.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CachedRule.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CachedRule(
       id: serializer.fromJson<String>(json['id']),
@@ -1532,26 +1419,18 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       isMerryGoRound: serializer.fromJson<bool>(json['isMerryGoRound']),
       isOptInLocked: serializer.fromJson<bool>(json['isOptInLocked']),
       isParticipating: serializer.fromJson<bool>(json['isParticipating']),
-      myPeriodContributed: serializer.fromJson<String>(
-        json['myPeriodContributed'],
-      ),
-      myTotalContributed: serializer.fromJson<String>(
-        json['myTotalContributed'],
-      ),
+      myPeriodContributed: serializer.fromJson<String>(json['myPeriodContributed']),
+      myTotalContributed: serializer.fromJson<String>(json['myTotalContributed']),
       myStatus: serializer.fromJson<String>(json['myStatus']),
       participantCount: serializer.fromJson<int>(json['participantCount']),
       expectedPerRound: serializer.fromJson<String>(json['expectedPerRound']),
-      currentPeriodCollected: serializer.fromJson<String>(
-        json['currentPeriodCollected'],
-      ),
+      currentPeriodCollected: serializer.fromJson<String>(json['currentPeriodCollected']),
       totalHands: serializer.fromJson<int>(json['totalHands']),
       dueDayOfMonth: serializer.fromJson<int?>(json['dueDayOfMonth']),
       gracePeriodDays: serializer.fromJson<int>(json['gracePeriodDays']),
       lateFineAmount: serializer.fromJson<String>(json['lateFineAmount']),
       whatsappSummary: serializer.fromJson<String>(json['whatsappSummary']),
-      memberContributionsJson: serializer.fromJson<String>(
-        json['memberContributionsJson'],
-      ),
+      memberContributionsJson: serializer.fromJson<String>(json['memberContributionsJson']),
       slotsJson: serializer.fromJson<String>(json['slotsJson']),
     );
   }
@@ -1574,17 +1453,13 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       'myStatus': serializer.toJson<String>(myStatus),
       'participantCount': serializer.toJson<int>(participantCount),
       'expectedPerRound': serializer.toJson<String>(expectedPerRound),
-      'currentPeriodCollected': serializer.toJson<String>(
-        currentPeriodCollected,
-      ),
+      'currentPeriodCollected': serializer.toJson<String>(currentPeriodCollected),
       'totalHands': serializer.toJson<int>(totalHands),
       'dueDayOfMonth': serializer.toJson<int?>(dueDayOfMonth),
       'gracePeriodDays': serializer.toJson<int>(gracePeriodDays),
       'lateFineAmount': serializer.toJson<String>(lateFineAmount),
       'whatsappSummary': serializer.toJson<String>(whatsappSummary),
-      'memberContributionsJson': serializer.toJson<String>(
-        memberContributionsJson,
-      ),
+      'memberContributionsJson': serializer.toJson<String>(memberContributionsJson),
       'slotsJson': serializer.toJson<String>(slotsJson),
     };
   }
@@ -1629,17 +1504,13 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
     myStatus: myStatus ?? this.myStatus,
     participantCount: participantCount ?? this.participantCount,
     expectedPerRound: expectedPerRound ?? this.expectedPerRound,
-    currentPeriodCollected:
-        currentPeriodCollected ?? this.currentPeriodCollected,
+    currentPeriodCollected: currentPeriodCollected ?? this.currentPeriodCollected,
     totalHands: totalHands ?? this.totalHands,
-    dueDayOfMonth: dueDayOfMonth.present
-        ? dueDayOfMonth.value
-        : this.dueDayOfMonth,
+    dueDayOfMonth: dueDayOfMonth.present ? dueDayOfMonth.value : this.dueDayOfMonth,
     gracePeriodDays: gracePeriodDays ?? this.gracePeriodDays,
     lateFineAmount: lateFineAmount ?? this.lateFineAmount,
     whatsappSummary: whatsappSummary ?? this.whatsappSummary,
-    memberContributionsJson:
-        memberContributionsJson ?? this.memberContributionsJson,
+    memberContributionsJson: memberContributionsJson ?? this.memberContributionsJson,
     slotsJson: slotsJson ?? this.slotsJson,
   );
   CachedRule copyWithCompanion(CachedRulesCompanion data) {
@@ -1647,20 +1518,12 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       id: data.id.present ? data.id.value : this.id,
       groupId: data.groupId.present ? data.groupId.value : this.groupId,
       name: data.name.present ? data.name.value : this.name,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
+      description: data.description.present ? data.description.value : this.description,
       amount: data.amount.present ? data.amount.value : this.amount,
       frequency: data.frequency.present ? data.frequency.value : this.frequency,
-      isMandatory: data.isMandatory.present
-          ? data.isMandatory.value
-          : this.isMandatory,
-      isMerryGoRound: data.isMerryGoRound.present
-          ? data.isMerryGoRound.value
-          : this.isMerryGoRound,
-      isOptInLocked: data.isOptInLocked.present
-          ? data.isOptInLocked.value
-          : this.isOptInLocked,
+      isMandatory: data.isMandatory.present ? data.isMandatory.value : this.isMandatory,
+      isMerryGoRound: data.isMerryGoRound.present ? data.isMerryGoRound.value : this.isMerryGoRound,
+      isOptInLocked: data.isOptInLocked.present ? data.isOptInLocked.value : this.isOptInLocked,
       isParticipating: data.isParticipating.present
           ? data.isParticipating.value
           : this.isParticipating,
@@ -1680,18 +1543,12 @@ class CachedRule extends DataClass implements Insertable<CachedRule> {
       currentPeriodCollected: data.currentPeriodCollected.present
           ? data.currentPeriodCollected.value
           : this.currentPeriodCollected,
-      totalHands: data.totalHands.present
-          ? data.totalHands.value
-          : this.totalHands,
-      dueDayOfMonth: data.dueDayOfMonth.present
-          ? data.dueDayOfMonth.value
-          : this.dueDayOfMonth,
+      totalHands: data.totalHands.present ? data.totalHands.value : this.totalHands,
+      dueDayOfMonth: data.dueDayOfMonth.present ? data.dueDayOfMonth.value : this.dueDayOfMonth,
       gracePeriodDays: data.gracePeriodDays.present
           ? data.gracePeriodDays.value
           : this.gracePeriodDays,
-      lateFineAmount: data.lateFineAmount.present
-          ? data.lateFineAmount.value
-          : this.lateFineAmount,
+      lateFineAmount: data.lateFineAmount.present ? data.lateFineAmount.value : this.lateFineAmount,
       whatsappSummary: data.whatsappSummary.present
           ? data.whatsappSummary.value
           : this.whatsappSummary,
@@ -1904,22 +1761,18 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
       if (isMerryGoRound != null) 'is_merry_go_round': isMerryGoRound,
       if (isOptInLocked != null) 'is_opt_in_locked': isOptInLocked,
       if (isParticipating != null) 'is_participating': isParticipating,
-      if (myPeriodContributed != null)
-        'my_period_contributed': myPeriodContributed,
-      if (myTotalContributed != null)
-        'my_total_contributed': myTotalContributed,
+      if (myPeriodContributed != null) 'my_period_contributed': myPeriodContributed,
+      if (myTotalContributed != null) 'my_total_contributed': myTotalContributed,
       if (myStatus != null) 'my_status': myStatus,
       if (participantCount != null) 'participant_count': participantCount,
       if (expectedPerRound != null) 'expected_per_round': expectedPerRound,
-      if (currentPeriodCollected != null)
-        'current_period_collected': currentPeriodCollected,
+      if (currentPeriodCollected != null) 'current_period_collected': currentPeriodCollected,
       if (totalHands != null) 'total_hands': totalHands,
       if (dueDayOfMonth != null) 'due_day_of_month': dueDayOfMonth,
       if (gracePeriodDays != null) 'grace_period_days': gracePeriodDays,
       if (lateFineAmount != null) 'late_fine_amount': lateFineAmount,
       if (whatsappSummary != null) 'whatsapp_summary': whatsappSummary,
-      if (memberContributionsJson != null)
-        'member_contributions_json': memberContributionsJson,
+      if (memberContributionsJson != null) 'member_contributions_json': memberContributionsJson,
       if (slotsJson != null) 'slots_json': slotsJson,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1967,15 +1820,13 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
       myStatus: myStatus ?? this.myStatus,
       participantCount: participantCount ?? this.participantCount,
       expectedPerRound: expectedPerRound ?? this.expectedPerRound,
-      currentPeriodCollected:
-          currentPeriodCollected ?? this.currentPeriodCollected,
+      currentPeriodCollected: currentPeriodCollected ?? this.currentPeriodCollected,
       totalHands: totalHands ?? this.totalHands,
       dueDayOfMonth: dueDayOfMonth ?? this.dueDayOfMonth,
       gracePeriodDays: gracePeriodDays ?? this.gracePeriodDays,
       lateFineAmount: lateFineAmount ?? this.lateFineAmount,
       whatsappSummary: whatsappSummary ?? this.whatsappSummary,
-      memberContributionsJson:
-          memberContributionsJson ?? this.memberContributionsJson,
+      memberContributionsJson: memberContributionsJson ?? this.memberContributionsJson,
       slotsJson: slotsJson ?? this.slotsJson,
       rowid: rowid ?? this.rowid,
     );
@@ -2015,9 +1866,7 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
       map['is_participating'] = Variable<bool>(isParticipating.value);
     }
     if (myPeriodContributed.present) {
-      map['my_period_contributed'] = Variable<String>(
-        myPeriodContributed.value,
-      );
+      map['my_period_contributed'] = Variable<String>(myPeriodContributed.value);
     }
     if (myTotalContributed.present) {
       map['my_total_contributed'] = Variable<String>(myTotalContributed.value);
@@ -2032,9 +1881,7 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
       map['expected_per_round'] = Variable<String>(expectedPerRound.value);
     }
     if (currentPeriodCollected.present) {
-      map['current_period_collected'] = Variable<String>(
-        currentPeriodCollected.value,
-      );
+      map['current_period_collected'] = Variable<String>(currentPeriodCollected.value);
     }
     if (totalHands.present) {
       map['total_hands'] = Variable<int>(totalHands.value);
@@ -2052,9 +1899,7 @@ class CachedRulesCompanion extends UpdateCompanion<CachedRule> {
       map['whatsapp_summary'] = Variable<String>(whatsappSummary.value);
     }
     if (memberContributionsJson.present) {
-      map['member_contributions_json'] = Variable<String>(
-        memberContributionsJson.value,
-      );
+      map['member_contributions_json'] = Variable<String>(memberContributionsJson.value);
     }
     if (slotsJson.present) {
       map['slots_json'] = Variable<String>(slotsJson.value);
@@ -2103,9 +1948,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $CachedMemberSummariesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _groupIdMeta = const VerificationMeta(
-    'groupId',
-  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta('groupId');
   @override
   late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
     'group_id',
@@ -2114,9 +1957,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _membershipIdMeta = const VerificationMeta(
-    'membershipId',
-  );
+  static const VerificationMeta _membershipIdMeta = const VerificationMeta('membershipId');
   @override
   late final GeneratedColumn<String> membershipId = GeneratedColumn<String>(
     'membership_id',
@@ -2125,9 +1966,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _currencyMeta = const VerificationMeta(
-    'currency',
-  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta('currency');
   @override
   late final GeneratedColumn<String> currency = GeneratedColumn<String>(
     'currency',
@@ -2137,9 +1976,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant('KES'),
   );
-  static const VerificationMeta _savingsBalanceMeta = const VerificationMeta(
-    'savingsBalance',
-  );
+  static const VerificationMeta _savingsBalanceMeta = const VerificationMeta('savingsBalance');
   @override
   late final GeneratedColumn<String> savingsBalance = GeneratedColumn<String>(
     'savings_balance',
@@ -2149,9 +1986,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _welfareBalanceMeta = const VerificationMeta(
-    'welfareBalance',
-  );
+  static const VerificationMeta _welfareBalanceMeta = const VerificationMeta('welfareBalance');
   @override
   late final GeneratedColumn<String> welfareBalance = GeneratedColumn<String>(
     'welfare_balance',
@@ -2161,9 +1996,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _totalEquityMeta = const VerificationMeta(
-    'totalEquity',
-  );
+  static const VerificationMeta _totalEquityMeta = const VerificationMeta('totalEquity');
   @override
   late final GeneratedColumn<String> totalEquity = GeneratedColumn<String>(
     'total_equity',
@@ -2173,21 +2006,19 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _activeLoanPrincipalMeta =
-      const VerificationMeta('activeLoanPrincipal');
-  @override
-  late final GeneratedColumn<String> activeLoanPrincipal =
-      GeneratedColumn<String>(
-        'active_loan_principal',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('0.00'),
-      );
-  static const VerificationMeta _unpaidFinesMeta = const VerificationMeta(
-    'unpaidFines',
+  static const VerificationMeta _activeLoanPrincipalMeta = const VerificationMeta(
+    'activeLoanPrincipal',
   );
+  @override
+  late final GeneratedColumn<String> activeLoanPrincipal = GeneratedColumn<String>(
+    'active_loan_principal',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('0.00'),
+  );
+  static const VerificationMeta _unpaidFinesMeta = const VerificationMeta('unpaidFines');
   @override
   late final GeneratedColumn<String> unpaidFines = GeneratedColumn<String>(
     'unpaid_fines',
@@ -2197,21 +2028,19 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _monthlyContributionTargetMeta =
-      const VerificationMeta('monthlyContributionTarget');
-  @override
-  late final GeneratedColumn<String> monthlyContributionTarget =
-      GeneratedColumn<String>(
-        'monthly_contribution_target',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('1000.00'),
-      );
-  static const VerificationMeta _currentMonthPaidMeta = const VerificationMeta(
-    'currentMonthPaid',
+  static const VerificationMeta _monthlyContributionTargetMeta = const VerificationMeta(
+    'monthlyContributionTarget',
   );
+  @override
+  late final GeneratedColumn<String> monthlyContributionTarget = GeneratedColumn<String>(
+    'monthly_contribution_target',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('1000.00'),
+  );
+  static const VerificationMeta _currentMonthPaidMeta = const VerificationMeta('currentMonthPaid');
   @override
   late final GeneratedColumn<bool> currentMonthPaid = GeneratedColumn<bool>(
     'current_month_paid',
@@ -2224,21 +2053,19 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _contributionStreakMonthsMeta =
-      const VerificationMeta('contributionStreakMonths');
-  @override
-  late final GeneratedColumn<int> contributionStreakMonths =
-      GeneratedColumn<int>(
-        'contribution_streak_months',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: false,
-        defaultValue: const Constant(0),
-      );
-  static const VerificationMeta _nextDueDateMeta = const VerificationMeta(
-    'nextDueDate',
+  static const VerificationMeta _contributionStreakMonthsMeta = const VerificationMeta(
+    'contributionStreakMonths',
   );
+  @override
+  late final GeneratedColumn<int> contributionStreakMonths = GeneratedColumn<int>(
+    'contribution_streak_months',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _nextDueDateMeta = const VerificationMeta('nextDueDate');
   @override
   late final GeneratedColumn<String> nextDueDate = GeneratedColumn<String>(
     'next_due_date',
@@ -2248,9 +2075,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _sparklineJsonMeta = const VerificationMeta(
-    'sparklineJson',
-  );
+  static const VerificationMeta _sparklineJsonMeta = const VerificationMeta('sparklineJson');
   @override
   late final GeneratedColumn<String> sparklineJson = GeneratedColumn<String>(
     'sparkline_json',
@@ -2260,9 +2085,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _activeLoansJsonMeta = const VerificationMeta(
-    'activeLoansJson',
-  );
+  static const VerificationMeta _activeLoansJsonMeta = const VerificationMeta('activeLoansJson');
   @override
   late final GeneratedColumn<String> activeLoansJson = GeneratedColumn<String>(
     'active_loans_json',
@@ -2272,9 +2095,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -2315,20 +2136,14 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('group_id')) {
-      context.handle(
-        _groupIdMeta,
-        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
-      );
+      context.handle(_groupIdMeta, groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
     } else if (isInserting) {
       context.missing(_groupIdMeta);
     }
     if (data.containsKey('membership_id')) {
       context.handle(
         _membershipIdMeta,
-        membershipId.isAcceptableOrUnknown(
-          data['membership_id']!,
-          _membershipIdMeta,
-        ),
+        membershipId.isAcceptableOrUnknown(data['membership_id']!, _membershipIdMeta),
       );
     } else if (isInserting) {
       context.missing(_membershipIdMeta);
@@ -2342,28 +2157,19 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     if (data.containsKey('savings_balance')) {
       context.handle(
         _savingsBalanceMeta,
-        savingsBalance.isAcceptableOrUnknown(
-          data['savings_balance']!,
-          _savingsBalanceMeta,
-        ),
+        savingsBalance.isAcceptableOrUnknown(data['savings_balance']!, _savingsBalanceMeta),
       );
     }
     if (data.containsKey('welfare_balance')) {
       context.handle(
         _welfareBalanceMeta,
-        welfareBalance.isAcceptableOrUnknown(
-          data['welfare_balance']!,
-          _welfareBalanceMeta,
-        ),
+        welfareBalance.isAcceptableOrUnknown(data['welfare_balance']!, _welfareBalanceMeta),
       );
     }
     if (data.containsKey('total_equity')) {
       context.handle(
         _totalEquityMeta,
-        totalEquity.isAcceptableOrUnknown(
-          data['total_equity']!,
-          _totalEquityMeta,
-        ),
+        totalEquity.isAcceptableOrUnknown(data['total_equity']!, _totalEquityMeta),
       );
     }
     if (data.containsKey('active_loan_principal')) {
@@ -2378,10 +2184,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     if (data.containsKey('unpaid_fines')) {
       context.handle(
         _unpaidFinesMeta,
-        unpaidFines.isAcceptableOrUnknown(
-          data['unpaid_fines']!,
-          _unpaidFinesMeta,
-        ),
+        unpaidFines.isAcceptableOrUnknown(data['unpaid_fines']!, _unpaidFinesMeta),
       );
     }
     if (data.containsKey('monthly_contribution_target')) {
@@ -2396,10 +2199,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     if (data.containsKey('current_month_paid')) {
       context.handle(
         _currentMonthPaidMeta,
-        currentMonthPaid.isAcceptableOrUnknown(
-          data['current_month_paid']!,
-          _currentMonthPaidMeta,
-        ),
+        currentMonthPaid.isAcceptableOrUnknown(data['current_month_paid']!, _currentMonthPaidMeta),
       );
     }
     if (data.containsKey('contribution_streak_months')) {
@@ -2414,28 +2214,19 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
     if (data.containsKey('next_due_date')) {
       context.handle(
         _nextDueDateMeta,
-        nextDueDate.isAcceptableOrUnknown(
-          data['next_due_date']!,
-          _nextDueDateMeta,
-        ),
+        nextDueDate.isAcceptableOrUnknown(data['next_due_date']!, _nextDueDateMeta),
       );
     }
     if (data.containsKey('sparkline_json')) {
       context.handle(
         _sparklineJsonMeta,
-        sparklineJson.isAcceptableOrUnknown(
-          data['sparkline_json']!,
-          _sparklineJsonMeta,
-        ),
+        sparklineJson.isAcceptableOrUnknown(data['sparkline_json']!, _sparklineJsonMeta),
       );
     }
     if (data.containsKey('active_loans_json')) {
       context.handle(
         _activeLoansJsonMeta,
-        activeLoansJson.isAcceptableOrUnknown(
-          data['active_loans_json']!,
-          _activeLoansJsonMeta,
-        ),
+        activeLoansJson.isAcceptableOrUnknown(data['active_loans_json']!, _activeLoansJsonMeta),
       );
     }
     if (data.containsKey('updated_at')) {
@@ -2522,8 +2313,7 @@ class $CachedMemberSummariesTable extends CachedMemberSummaries
   }
 }
 
-class CachedMemberSummary extends DataClass
-    implements Insertable<CachedMemberSummary> {
+class CachedMemberSummary extends DataClass implements Insertable<CachedMemberSummary> {
   final String groupId;
   final String membershipId;
   final String currency;
@@ -2567,9 +2357,7 @@ class CachedMemberSummary extends DataClass
     map['total_equity'] = Variable<String>(totalEquity);
     map['active_loan_principal'] = Variable<String>(activeLoanPrincipal);
     map['unpaid_fines'] = Variable<String>(unpaidFines);
-    map['monthly_contribution_target'] = Variable<String>(
-      monthlyContributionTarget,
-    );
+    map['monthly_contribution_target'] = Variable<String>(monthlyContributionTarget);
     map['current_month_paid'] = Variable<bool>(currentMonthPaid);
     map['contribution_streak_months'] = Variable<int>(contributionStreakMonths);
     map['next_due_date'] = Variable<String>(nextDueDate);
@@ -2599,10 +2387,7 @@ class CachedMemberSummary extends DataClass
     );
   }
 
-  factory CachedMemberSummary.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CachedMemberSummary.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CachedMemberSummary(
       groupId: serializer.fromJson<String>(json['groupId']),
@@ -2611,17 +2396,11 @@ class CachedMemberSummary extends DataClass
       savingsBalance: serializer.fromJson<String>(json['savingsBalance']),
       welfareBalance: serializer.fromJson<String>(json['welfareBalance']),
       totalEquity: serializer.fromJson<String>(json['totalEquity']),
-      activeLoanPrincipal: serializer.fromJson<String>(
-        json['activeLoanPrincipal'],
-      ),
+      activeLoanPrincipal: serializer.fromJson<String>(json['activeLoanPrincipal']),
       unpaidFines: serializer.fromJson<String>(json['unpaidFines']),
-      monthlyContributionTarget: serializer.fromJson<String>(
-        json['monthlyContributionTarget'],
-      ),
+      monthlyContributionTarget: serializer.fromJson<String>(json['monthlyContributionTarget']),
       currentMonthPaid: serializer.fromJson<bool>(json['currentMonthPaid']),
-      contributionStreakMonths: serializer.fromJson<int>(
-        json['contributionStreakMonths'],
-      ),
+      contributionStreakMonths: serializer.fromJson<int>(json['contributionStreakMonths']),
       nextDueDate: serializer.fromJson<String>(json['nextDueDate']),
       sparklineJson: serializer.fromJson<String>(json['sparklineJson']),
       activeLoansJson: serializer.fromJson<String>(json['activeLoansJson']),
@@ -2640,13 +2419,9 @@ class CachedMemberSummary extends DataClass
       'totalEquity': serializer.toJson<String>(totalEquity),
       'activeLoanPrincipal': serializer.toJson<String>(activeLoanPrincipal),
       'unpaidFines': serializer.toJson<String>(unpaidFines),
-      'monthlyContributionTarget': serializer.toJson<String>(
-        monthlyContributionTarget,
-      ),
+      'monthlyContributionTarget': serializer.toJson<String>(monthlyContributionTarget),
       'currentMonthPaid': serializer.toJson<bool>(currentMonthPaid),
-      'contributionStreakMonths': serializer.toJson<int>(
-        contributionStreakMonths,
-      ),
+      'contributionStreakMonths': serializer.toJson<int>(contributionStreakMonths),
       'nextDueDate': serializer.toJson<String>(nextDueDate),
       'sparklineJson': serializer.toJson<String>(sparklineJson),
       'activeLoansJson': serializer.toJson<String>(activeLoansJson),
@@ -2679,11 +2454,9 @@ class CachedMemberSummary extends DataClass
     totalEquity: totalEquity ?? this.totalEquity,
     activeLoanPrincipal: activeLoanPrincipal ?? this.activeLoanPrincipal,
     unpaidFines: unpaidFines ?? this.unpaidFines,
-    monthlyContributionTarget:
-        monthlyContributionTarget ?? this.monthlyContributionTarget,
+    monthlyContributionTarget: monthlyContributionTarget ?? this.monthlyContributionTarget,
     currentMonthPaid: currentMonthPaid ?? this.currentMonthPaid,
-    contributionStreakMonths:
-        contributionStreakMonths ?? this.contributionStreakMonths,
+    contributionStreakMonths: contributionStreakMonths ?? this.contributionStreakMonths,
     nextDueDate: nextDueDate ?? this.nextDueDate,
     sparklineJson: sparklineJson ?? this.sparklineJson,
     activeLoansJson: activeLoansJson ?? this.activeLoansJson,
@@ -2692,25 +2465,15 @@ class CachedMemberSummary extends DataClass
   CachedMemberSummary copyWithCompanion(CachedMemberSummariesCompanion data) {
     return CachedMemberSummary(
       groupId: data.groupId.present ? data.groupId.value : this.groupId,
-      membershipId: data.membershipId.present
-          ? data.membershipId.value
-          : this.membershipId,
+      membershipId: data.membershipId.present ? data.membershipId.value : this.membershipId,
       currency: data.currency.present ? data.currency.value : this.currency,
-      savingsBalance: data.savingsBalance.present
-          ? data.savingsBalance.value
-          : this.savingsBalance,
-      welfareBalance: data.welfareBalance.present
-          ? data.welfareBalance.value
-          : this.welfareBalance,
-      totalEquity: data.totalEquity.present
-          ? data.totalEquity.value
-          : this.totalEquity,
+      savingsBalance: data.savingsBalance.present ? data.savingsBalance.value : this.savingsBalance,
+      welfareBalance: data.welfareBalance.present ? data.welfareBalance.value : this.welfareBalance,
+      totalEquity: data.totalEquity.present ? data.totalEquity.value : this.totalEquity,
       activeLoanPrincipal: data.activeLoanPrincipal.present
           ? data.activeLoanPrincipal.value
           : this.activeLoanPrincipal,
-      unpaidFines: data.unpaidFines.present
-          ? data.unpaidFines.value
-          : this.unpaidFines,
+      unpaidFines: data.unpaidFines.present ? data.unpaidFines.value : this.unpaidFines,
       monthlyContributionTarget: data.monthlyContributionTarget.present
           ? data.monthlyContributionTarget.value
           : this.monthlyContributionTarget,
@@ -2720,12 +2483,8 @@ class CachedMemberSummary extends DataClass
       contributionStreakMonths: data.contributionStreakMonths.present
           ? data.contributionStreakMonths.value
           : this.contributionStreakMonths,
-      nextDueDate: data.nextDueDate.present
-          ? data.nextDueDate.value
-          : this.nextDueDate,
-      sparklineJson: data.sparklineJson.present
-          ? data.sparklineJson.value
-          : this.sparklineJson,
+      nextDueDate: data.nextDueDate.present ? data.nextDueDate.value : this.nextDueDate,
+      sparklineJson: data.sparklineJson.present ? data.sparklineJson.value : this.sparklineJson,
       activeLoansJson: data.activeLoansJson.present
           ? data.activeLoansJson.value
           : this.activeLoansJson,
@@ -2794,8 +2553,7 @@ class CachedMemberSummary extends DataClass
           other.updatedAt == this.updatedAt);
 }
 
-class CachedMemberSummariesCompanion
-    extends UpdateCompanion<CachedMemberSummary> {
+class CachedMemberSummariesCompanion extends UpdateCompanion<CachedMemberSummary> {
   final Value<String> groupId;
   final Value<String> membershipId;
   final Value<String> currency;
@@ -2874,14 +2632,12 @@ class CachedMemberSummariesCompanion
       if (savingsBalance != null) 'savings_balance': savingsBalance,
       if (welfareBalance != null) 'welfare_balance': welfareBalance,
       if (totalEquity != null) 'total_equity': totalEquity,
-      if (activeLoanPrincipal != null)
-        'active_loan_principal': activeLoanPrincipal,
+      if (activeLoanPrincipal != null) 'active_loan_principal': activeLoanPrincipal,
       if (unpaidFines != null) 'unpaid_fines': unpaidFines,
       if (monthlyContributionTarget != null)
         'monthly_contribution_target': monthlyContributionTarget,
       if (currentMonthPaid != null) 'current_month_paid': currentMonthPaid,
-      if (contributionStreakMonths != null)
-        'contribution_streak_months': contributionStreakMonths,
+      if (contributionStreakMonths != null) 'contribution_streak_months': contributionStreakMonths,
       if (nextDueDate != null) 'next_due_date': nextDueDate,
       if (sparklineJson != null) 'sparkline_json': sparklineJson,
       if (activeLoansJson != null) 'active_loans_json': activeLoansJson,
@@ -2917,11 +2673,9 @@ class CachedMemberSummariesCompanion
       totalEquity: totalEquity ?? this.totalEquity,
       activeLoanPrincipal: activeLoanPrincipal ?? this.activeLoanPrincipal,
       unpaidFines: unpaidFines ?? this.unpaidFines,
-      monthlyContributionTarget:
-          monthlyContributionTarget ?? this.monthlyContributionTarget,
+      monthlyContributionTarget: monthlyContributionTarget ?? this.monthlyContributionTarget,
       currentMonthPaid: currentMonthPaid ?? this.currentMonthPaid,
-      contributionStreakMonths:
-          contributionStreakMonths ?? this.contributionStreakMonths,
+      contributionStreakMonths: contributionStreakMonths ?? this.contributionStreakMonths,
       nextDueDate: nextDueDate ?? this.nextDueDate,
       sparklineJson: sparklineJson ?? this.sparklineJson,
       activeLoansJson: activeLoansJson ?? this.activeLoansJson,
@@ -2952,25 +2706,19 @@ class CachedMemberSummariesCompanion
       map['total_equity'] = Variable<String>(totalEquity.value);
     }
     if (activeLoanPrincipal.present) {
-      map['active_loan_principal'] = Variable<String>(
-        activeLoanPrincipal.value,
-      );
+      map['active_loan_principal'] = Variable<String>(activeLoanPrincipal.value);
     }
     if (unpaidFines.present) {
       map['unpaid_fines'] = Variable<String>(unpaidFines.value);
     }
     if (monthlyContributionTarget.present) {
-      map['monthly_contribution_target'] = Variable<String>(
-        monthlyContributionTarget.value,
-      );
+      map['monthly_contribution_target'] = Variable<String>(monthlyContributionTarget.value);
     }
     if (currentMonthPaid.present) {
       map['current_month_paid'] = Variable<bool>(currentMonthPaid.value);
     }
     if (contributionStreakMonths.present) {
-      map['contribution_streak_months'] = Variable<int>(
-        contributionStreakMonths.value,
-      );
+      map['contribution_streak_months'] = Variable<int>(contributionStreakMonths.value);
     }
     if (nextDueDate.present) {
       map['next_due_date'] = Variable<String>(nextDueDate.value);
@@ -3014,8 +2762,7 @@ class CachedMemberSummariesCompanion
   }
 }
 
-class $CachedMembersTable extends CachedMembers
-    with TableInfo<$CachedMembersTable, CachedMember> {
+class $CachedMembersTable extends CachedMembers with TableInfo<$CachedMembersTable, CachedMember> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -3029,9 +2776,7 @@ class $CachedMembersTable extends CachedMembers
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _groupIdMeta = const VerificationMeta(
-    'groupId',
-  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta('groupId');
   @override
   late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
     'group_id',
@@ -3040,9 +2785,7 @@ class $CachedMembersTable extends CachedMembers
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _fullNameMeta = const VerificationMeta(
-    'fullName',
-  );
+  static const VerificationMeta _fullNameMeta = const VerificationMeta('fullName');
   @override
   late final GeneratedColumn<String> fullName = GeneratedColumn<String>(
     'full_name',
@@ -3069,9 +2812,7 @@ class $CachedMembersTable extends CachedMembers
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _savingsMeta = const VerificationMeta(
-    'savings',
-  );
+  static const VerificationMeta _savingsMeta = const VerificationMeta('savings');
   @override
   late final GeneratedColumn<String> savings = GeneratedColumn<String>(
     'savings',
@@ -3081,9 +2822,7 @@ class $CachedMembersTable extends CachedMembers
     requiredDuringInsert: false,
     defaultValue: const Constant('0.00'),
   );
-  static const VerificationMeta _loanPrincipalMeta = const VerificationMeta(
-    'loanPrincipal',
-  );
+  static const VerificationMeta _loanPrincipalMeta = const VerificationMeta('loanPrincipal');
   @override
   late final GeneratedColumn<String> loanPrincipal = GeneratedColumn<String>(
     'loan_principal',
@@ -3121,10 +2860,7 @@ class $CachedMembersTable extends CachedMembers
       context.missing(_idMeta);
     }
     if (data.containsKey('group_id')) {
-      context.handle(
-        _groupIdMeta,
-        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
-      );
+      context.handle(_groupIdMeta, groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
     } else if (isInserting) {
       context.missing(_groupIdMeta);
     }
@@ -3137,34 +2873,22 @@ class $CachedMembersTable extends CachedMembers
       context.missing(_fullNameMeta);
     }
     if (data.containsKey('phone')) {
-      context.handle(
-        _phoneMeta,
-        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
-      );
+      context.handle(_phoneMeta, phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta));
     } else if (isInserting) {
       context.missing(_phoneMeta);
     }
     if (data.containsKey('role')) {
-      context.handle(
-        _roleMeta,
-        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
-      );
+      context.handle(_roleMeta, role.isAcceptableOrUnknown(data['role']!, _roleMeta));
     } else if (isInserting) {
       context.missing(_roleMeta);
     }
     if (data.containsKey('savings')) {
-      context.handle(
-        _savingsMeta,
-        savings.isAcceptableOrUnknown(data['savings']!, _savingsMeta),
-      );
+      context.handle(_savingsMeta, savings.isAcceptableOrUnknown(data['savings']!, _savingsMeta));
     }
     if (data.containsKey('loan_principal')) {
       context.handle(
         _loanPrincipalMeta,
-        loanPrincipal.isAcceptableOrUnknown(
-          data['loan_principal']!,
-          _loanPrincipalMeta,
-        ),
+        loanPrincipal.isAcceptableOrUnknown(data['loan_principal']!, _loanPrincipalMeta),
       );
     }
     return context;
@@ -3176,10 +2900,7 @@ class $CachedMembersTable extends CachedMembers
   CachedMember map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CachedMember(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       groupId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}group_id'],
@@ -3192,10 +2913,7 @@ class $CachedMembersTable extends CachedMembers
         DriftSqlType.string,
         data['${effectivePrefix}phone'],
       )!,
-      role: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}role'],
-      )!,
+      role: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}role'])!,
       savings: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}savings'],
@@ -3255,10 +2973,7 @@ class CachedMember extends DataClass implements Insertable<CachedMember> {
     );
   }
 
-  factory CachedMember.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CachedMember.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CachedMember(
       id: serializer.fromJson<String>(json['id']),
@@ -3309,9 +3024,7 @@ class CachedMember extends DataClass implements Insertable<CachedMember> {
       phone: data.phone.present ? data.phone.value : this.phone,
       role: data.role.present ? data.role.value : this.role,
       savings: data.savings.present ? data.savings.value : this.savings,
-      loanPrincipal: data.loanPrincipal.present
-          ? data.loanPrincipal.value
-          : this.loanPrincipal,
+      loanPrincipal: data.loanPrincipal.present ? data.loanPrincipal.value : this.loanPrincipal,
     );
   }
 
@@ -3330,8 +3043,7 @@ class CachedMember extends DataClass implements Insertable<CachedMember> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, groupId, fullName, phone, role, savings, loanPrincipal);
+  int get hashCode => Object.hash(id, groupId, fullName, phone, role, savings, loanPrincipal);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3483,9 +3195,7 @@ class $CachedContributionsTable extends CachedContributions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _groupIdMeta = const VerificationMeta(
-    'groupId',
-  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta('groupId');
   @override
   late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
     'group_id',
@@ -3494,9 +3204,7 @@ class $CachedContributionsTable extends CachedContributions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _memberNameMeta = const VerificationMeta(
-    'memberName',
-  );
+  static const VerificationMeta _memberNameMeta = const VerificationMeta('memberName');
   @override
   late final GeneratedColumn<String> memberName = GeneratedColumn<String>(
     'member_name',
@@ -3505,9 +3213,7 @@ class $CachedContributionsTable extends CachedContributions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _categoryMeta = const VerificationMeta(
-    'category',
-  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
   @override
   late final GeneratedColumn<String> category = GeneratedColumn<String>(
     'category',
@@ -3525,9 +3231,7 @@ class $CachedContributionsTable extends CachedContributions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _periodMonthMeta = const VerificationMeta(
-    'periodMonth',
-  );
+  static const VerificationMeta _periodMonthMeta = const VerificationMeta('periodMonth');
   @override
   late final GeneratedColumn<String> periodMonth = GeneratedColumn<String>(
     'period_month',
@@ -3536,9 +3240,7 @@ class $CachedContributionsTable extends CachedContributions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _paymentMethodMeta = const VerificationMeta(
-    'paymentMethod',
-  );
+  static const VerificationMeta _paymentMethodMeta = const VerificationMeta('paymentMethod');
   @override
   late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
     'payment_method',
@@ -3547,9 +3249,7 @@ class $CachedContributionsTable extends CachedContributions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _externalRefMeta = const VerificationMeta(
-    'externalRef',
-  );
+  static const VerificationMeta _externalRefMeta = const VerificationMeta('externalRef');
   @override
   late final GeneratedColumn<String> externalRef = GeneratedColumn<String>(
     'external_ref',
@@ -3567,9 +3267,7 @@ class $CachedContributionsTable extends CachedContributions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
-    'syncStatus',
-  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta('syncStatus');
   @override
   late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
     'sync_status',
@@ -3579,9 +3277,7 @@ class $CachedContributionsTable extends CachedContributions
     requiredDuringInsert: false,
     defaultValue: const Constant('synced'),
   );
-  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
-    'idempotencyKey',
-  );
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta('idempotencyKey');
   @override
   late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
     'idempotency_key',
@@ -3622,10 +3318,7 @@ class $CachedContributionsTable extends CachedContributions
       context.missing(_idMeta);
     }
     if (data.containsKey('group_id')) {
-      context.handle(
-        _groupIdMeta,
-        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
-      );
+      context.handle(_groupIdMeta, groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
     } else if (isInserting) {
       context.missing(_groupIdMeta);
     }
@@ -3646,20 +3339,14 @@ class $CachedContributionsTable extends CachedContributions
       context.missing(_categoryMeta);
     }
     if (data.containsKey('amount')) {
-      context.handle(
-        _amountMeta,
-        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
-      );
+      context.handle(_amountMeta, amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
     } else if (isInserting) {
       context.missing(_amountMeta);
     }
     if (data.containsKey('period_month')) {
       context.handle(
         _periodMonthMeta,
-        periodMonth.isAcceptableOrUnknown(
-          data['period_month']!,
-          _periodMonthMeta,
-        ),
+        periodMonth.isAcceptableOrUnknown(data['period_month']!, _periodMonthMeta),
       );
     } else if (isInserting) {
       context.missing(_periodMonthMeta);
@@ -3667,10 +3354,7 @@ class $CachedContributionsTable extends CachedContributions
     if (data.containsKey('payment_method')) {
       context.handle(
         _paymentMethodMeta,
-        paymentMethod.isAcceptableOrUnknown(
-          data['payment_method']!,
-          _paymentMethodMeta,
-        ),
+        paymentMethod.isAcceptableOrUnknown(data['payment_method']!, _paymentMethodMeta),
       );
     } else if (isInserting) {
       context.missing(_paymentMethodMeta);
@@ -3678,17 +3362,11 @@ class $CachedContributionsTable extends CachedContributions
     if (data.containsKey('external_ref')) {
       context.handle(
         _externalRefMeta,
-        externalRef.isAcceptableOrUnknown(
-          data['external_ref']!,
-          _externalRefMeta,
-        ),
+        externalRef.isAcceptableOrUnknown(data['external_ref']!, _externalRefMeta),
       );
     }
     if (data.containsKey('paid_at')) {
-      context.handle(
-        _paidAtMeta,
-        paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
-      );
+      context.handle(_paidAtMeta, paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta));
     } else if (isInserting) {
       context.missing(_paidAtMeta);
     }
@@ -3701,10 +3379,7 @@ class $CachedContributionsTable extends CachedContributions
     if (data.containsKey('idempotency_key')) {
       context.handle(
         _idempotencyKeyMeta,
-        idempotencyKey.isAcceptableOrUnknown(
-          data['idempotency_key']!,
-          _idempotencyKeyMeta,
-        ),
+        idempotencyKey.isAcceptableOrUnknown(data['idempotency_key']!, _idempotencyKeyMeta),
       );
     } else if (isInserting) {
       context.missing(_idempotencyKeyMeta);
@@ -3718,10 +3393,7 @@ class $CachedContributionsTable extends CachedContributions
   CachedContribution map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CachedContribution(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       groupId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}group_id'],
@@ -3771,8 +3443,7 @@ class $CachedContributionsTable extends CachedContributions
   }
 }
 
-class CachedContribution extends DataClass
-    implements Insertable<CachedContribution> {
+class CachedContribution extends DataClass implements Insertable<CachedContribution> {
   final String id;
   final String groupId;
   final String memberName;
@@ -3825,19 +3496,14 @@ class CachedContribution extends DataClass
       amount: Value(amount),
       periodMonth: Value(periodMonth),
       paymentMethod: Value(paymentMethod),
-      externalRef: externalRef == null && nullToAbsent
-          ? const Value.absent()
-          : Value(externalRef),
+      externalRef: externalRef == null && nullToAbsent ? const Value.absent() : Value(externalRef),
       paidAt: Value(paidAt),
       syncStatus: Value(syncStatus),
       idempotencyKey: Value(idempotencyKey),
     );
   }
 
-  factory CachedContribution.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CachedContribution.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CachedContribution(
       id: serializer.fromJson<String>(json['id']),
@@ -3900,27 +3566,15 @@ class CachedContribution extends DataClass
     return CachedContribution(
       id: data.id.present ? data.id.value : this.id,
       groupId: data.groupId.present ? data.groupId.value : this.groupId,
-      memberName: data.memberName.present
-          ? data.memberName.value
-          : this.memberName,
+      memberName: data.memberName.present ? data.memberName.value : this.memberName,
       category: data.category.present ? data.category.value : this.category,
       amount: data.amount.present ? data.amount.value : this.amount,
-      periodMonth: data.periodMonth.present
-          ? data.periodMonth.value
-          : this.periodMonth,
-      paymentMethod: data.paymentMethod.present
-          ? data.paymentMethod.value
-          : this.paymentMethod,
-      externalRef: data.externalRef.present
-          ? data.externalRef.value
-          : this.externalRef,
+      periodMonth: data.periodMonth.present ? data.periodMonth.value : this.periodMonth,
+      paymentMethod: data.paymentMethod.present ? data.paymentMethod.value : this.paymentMethod,
+      externalRef: data.externalRef.present ? data.externalRef.value : this.externalRef,
       paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
-      syncStatus: data.syncStatus.present
-          ? data.syncStatus.value
-          : this.syncStatus,
-      idempotencyKey: data.idempotencyKey.present
-          ? data.idempotencyKey.value
-          : this.idempotencyKey,
+      syncStatus: data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      idempotencyKey: data.idempotencyKey.present ? data.idempotencyKey.value : this.idempotencyKey,
     );
   }
 
@@ -4159,9 +3813,7 @@ class $CachedMeetingsTable extends CachedMeetings
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _groupIdMeta = const VerificationMeta(
-    'groupId',
-  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta('groupId');
   @override
   late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
     'group_id',
@@ -4179,9 +3831,7 @@ class $CachedMeetingsTable extends CachedMeetings
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _scheduledAtMeta = const VerificationMeta(
-    'scheduledAt',
-  );
+  static const VerificationMeta _scheduledAtMeta = const VerificationMeta('scheduledAt');
   @override
   late final GeneratedColumn<DateTime> scheduledAt = GeneratedColumn<DateTime>(
     'scheduled_at',
@@ -4190,9 +3840,7 @@ class $CachedMeetingsTable extends CachedMeetings
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _locationMeta = const VerificationMeta(
-    'location',
-  );
+  static const VerificationMeta _locationMeta = const VerificationMeta('location');
   @override
   late final GeneratedColumn<String> location = GeneratedColumn<String>(
     'location',
@@ -4201,9 +3849,7 @@ class $CachedMeetingsTable extends CachedMeetings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _minutesMeta = const VerificationMeta(
-    'minutes',
-  );
+  static const VerificationMeta _minutesMeta = const VerificationMeta('minutes');
   @override
   late final GeneratedColumn<String> minutes = GeneratedColumn<String>(
     'minutes',
@@ -4212,9 +3858,7 @@ class $CachedMeetingsTable extends CachedMeetings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _attendancesJsonMeta = const VerificationMeta(
-    'attendancesJson',
-  );
+  static const VerificationMeta _attendancesJsonMeta = const VerificationMeta('attendancesJson');
   @override
   late final GeneratedColumn<String> attendancesJson = GeneratedColumn<String>(
     'attendances_json',
@@ -4224,9 +3868,7 @@ class $CachedMeetingsTable extends CachedMeetings
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
-    'syncStatus',
-  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta('syncStatus');
   @override
   late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
     'sync_status',
@@ -4236,9 +3878,7 @@ class $CachedMeetingsTable extends CachedMeetings
     requiredDuringInsert: false,
     defaultValue: const Constant('synced'),
   );
-  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
-    'idempotencyKey',
-  );
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta('idempotencyKey');
   @override
   late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
     'idempotency_key',
@@ -4277,28 +3917,19 @@ class $CachedMeetingsTable extends CachedMeetings
       context.missing(_idMeta);
     }
     if (data.containsKey('group_id')) {
-      context.handle(
-        _groupIdMeta,
-        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
-      );
+      context.handle(_groupIdMeta, groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
     } else if (isInserting) {
       context.missing(_groupIdMeta);
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('scheduled_at')) {
       context.handle(
         _scheduledAtMeta,
-        scheduledAt.isAcceptableOrUnknown(
-          data['scheduled_at']!,
-          _scheduledAtMeta,
-        ),
+        scheduledAt.isAcceptableOrUnknown(data['scheduled_at']!, _scheduledAtMeta),
       );
     } else if (isInserting) {
       context.missing(_scheduledAtMeta);
@@ -4310,18 +3941,12 @@ class $CachedMeetingsTable extends CachedMeetings
       );
     }
     if (data.containsKey('minutes')) {
-      context.handle(
-        _minutesMeta,
-        minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta),
-      );
+      context.handle(_minutesMeta, minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta));
     }
     if (data.containsKey('attendances_json')) {
       context.handle(
         _attendancesJsonMeta,
-        attendancesJson.isAcceptableOrUnknown(
-          data['attendances_json']!,
-          _attendancesJsonMeta,
-        ),
+        attendancesJson.isAcceptableOrUnknown(data['attendances_json']!, _attendancesJsonMeta),
       );
     }
     if (data.containsKey('sync_status')) {
@@ -4333,10 +3958,7 @@ class $CachedMeetingsTable extends CachedMeetings
     if (data.containsKey('idempotency_key')) {
       context.handle(
         _idempotencyKeyMeta,
-        idempotencyKey.isAcceptableOrUnknown(
-          data['idempotency_key']!,
-          _idempotencyKeyMeta,
-        ),
+        idempotencyKey.isAcceptableOrUnknown(data['idempotency_key']!, _idempotencyKeyMeta),
       );
     } else if (isInserting) {
       context.missing(_idempotencyKeyMeta);
@@ -4350,10 +3972,7 @@ class $CachedMeetingsTable extends CachedMeetings
   CachedMeeting map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CachedMeeting(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       groupId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}group_id'],
@@ -4441,22 +4060,15 @@ class CachedMeeting extends DataClass implements Insertable<CachedMeeting> {
       groupId: Value(groupId),
       title: Value(title),
       scheduledAt: Value(scheduledAt),
-      location: location == null && nullToAbsent
-          ? const Value.absent()
-          : Value(location),
-      minutes: minutes == null && nullToAbsent
-          ? const Value.absent()
-          : Value(minutes),
+      location: location == null && nullToAbsent ? const Value.absent() : Value(location),
+      minutes: minutes == null && nullToAbsent ? const Value.absent() : Value(minutes),
       attendancesJson: Value(attendancesJson),
       syncStatus: Value(syncStatus),
       idempotencyKey: Value(idempotencyKey),
     );
   }
 
-  factory CachedMeeting.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory CachedMeeting.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CachedMeeting(
       id: serializer.fromJson<String>(json['id']),
@@ -4512,20 +4124,14 @@ class CachedMeeting extends DataClass implements Insertable<CachedMeeting> {
       id: data.id.present ? data.id.value : this.id,
       groupId: data.groupId.present ? data.groupId.value : this.groupId,
       title: data.title.present ? data.title.value : this.title,
-      scheduledAt: data.scheduledAt.present
-          ? data.scheduledAt.value
-          : this.scheduledAt,
+      scheduledAt: data.scheduledAt.present ? data.scheduledAt.value : this.scheduledAt,
       location: data.location.present ? data.location.value : this.location,
       minutes: data.minutes.present ? data.minutes.value : this.minutes,
       attendancesJson: data.attendancesJson.present
           ? data.attendancesJson.value
           : this.attendancesJson,
-      syncStatus: data.syncStatus.present
-          ? data.syncStatus.value
-          : this.syncStatus,
-      idempotencyKey: data.idempotencyKey.present
-          ? data.idempotencyKey.value
-          : this.idempotencyKey,
+      syncStatus: data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      idempotencyKey: data.idempotencyKey.present ? data.idempotencyKey.value : this.idempotencyKey,
     );
   }
 
@@ -4732,13 +4338,9 @@ class $PendingSyncOpsTable extends PendingSyncOps
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
-    'idempotencyKey',
-  );
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta('idempotencyKey');
   @override
   late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
     'idempotency_key',
@@ -4748,9 +4350,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
-  static const VerificationMeta _groupIdMeta = const VerificationMeta(
-    'groupId',
-  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta('groupId');
   @override
   late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
     'group_id',
@@ -4759,9 +4359,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
-    'entityType',
-  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta('entityType');
   @override
   late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
     'entity_type',
@@ -4770,9 +4368,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _localEntityIdMeta = const VerificationMeta(
-    'localEntityId',
-  );
+  static const VerificationMeta _localEntityIdMeta = const VerificationMeta('localEntityId');
   @override
   late final GeneratedColumn<String> localEntityId = GeneratedColumn<String>(
     'local_entity_id',
@@ -4781,9 +4377,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _endpointMeta = const VerificationMeta(
-    'endpoint',
-  );
+  static const VerificationMeta _endpointMeta = const VerificationMeta('endpoint');
   @override
   late final GeneratedColumn<String> endpoint = GeneratedColumn<String>(
     'endpoint',
@@ -4792,9 +4386,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _httpMethodMeta = const VerificationMeta(
-    'httpMethod',
-  );
+  static const VerificationMeta _httpMethodMeta = const VerificationMeta('httpMethod');
   @override
   late final GeneratedColumn<String> httpMethod = GeneratedColumn<String>(
     'http_method',
@@ -4803,9 +4395,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
-    'payloadJson',
-  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta('payloadJson');
   @override
   late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
     'payload_json',
@@ -4824,9 +4414,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
-  static const VerificationMeta _retryCountMeta = const VerificationMeta(
-    'retryCount',
-  );
+  static const VerificationMeta _retryCountMeta = const VerificationMeta('retryCount');
   @override
   late final GeneratedColumn<int> retryCount = GeneratedColumn<int>(
     'retry_count',
@@ -4836,9 +4424,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
-    'lastError',
-  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta('lastError');
   @override
   late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
     'last_error',
@@ -4847,9 +4433,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -4892,19 +4476,13 @@ class $PendingSyncOpsTable extends PendingSyncOps
     if (data.containsKey('idempotency_key')) {
       context.handle(
         _idempotencyKeyMeta,
-        idempotencyKey.isAcceptableOrUnknown(
-          data['idempotency_key']!,
-          _idempotencyKeyMeta,
-        ),
+        idempotencyKey.isAcceptableOrUnknown(data['idempotency_key']!, _idempotencyKeyMeta),
       );
     } else if (isInserting) {
       context.missing(_idempotencyKeyMeta);
     }
     if (data.containsKey('group_id')) {
-      context.handle(
-        _groupIdMeta,
-        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
-      );
+      context.handle(_groupIdMeta, groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta));
     } else if (isInserting) {
       context.missing(_groupIdMeta);
     }
@@ -4919,10 +4497,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
     if (data.containsKey('local_entity_id')) {
       context.handle(
         _localEntityIdMeta,
-        localEntityId.isAcceptableOrUnknown(
-          data['local_entity_id']!,
-          _localEntityIdMeta,
-        ),
+        localEntityId.isAcceptableOrUnknown(data['local_entity_id']!, _localEntityIdMeta),
       );
     } else if (isInserting) {
       context.missing(_localEntityIdMeta);
@@ -4946,19 +4521,13 @@ class $PendingSyncOpsTable extends PendingSyncOps
     if (data.containsKey('payload_json')) {
       context.handle(
         _payloadJsonMeta,
-        payloadJson.isAcceptableOrUnknown(
-          data['payload_json']!,
-          _payloadJsonMeta,
-        ),
+        payloadJson.isAcceptableOrUnknown(data['payload_json']!, _payloadJsonMeta),
       );
     } else if (isInserting) {
       context.missing(_payloadJsonMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
     if (data.containsKey('retry_count')) {
       context.handle(
@@ -4987,10 +4556,7 @@ class $PendingSyncOpsTable extends PendingSyncOps
   PendingSyncOp map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PendingSyncOp(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       idempotencyKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}idempotency_key'],
@@ -5103,17 +4669,12 @@ class PendingSyncOp extends DataClass implements Insertable<PendingSyncOp> {
       payloadJson: Value(payloadJson),
       status: Value(status),
       retryCount: Value(retryCount),
-      lastError: lastError == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastError),
+      lastError: lastError == null && nullToAbsent ? const Value.absent() : Value(lastError),
       createdAt: Value(createdAt),
     );
   }
 
-  factory PendingSyncOp.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PendingSyncOp.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PendingSyncOp(
       id: serializer.fromJson<int>(json['id']),
@@ -5179,27 +4740,15 @@ class PendingSyncOp extends DataClass implements Insertable<PendingSyncOp> {
   PendingSyncOp copyWithCompanion(PendingSyncOpsCompanion data) {
     return PendingSyncOp(
       id: data.id.present ? data.id.value : this.id,
-      idempotencyKey: data.idempotencyKey.present
-          ? data.idempotencyKey.value
-          : this.idempotencyKey,
+      idempotencyKey: data.idempotencyKey.present ? data.idempotencyKey.value : this.idempotencyKey,
       groupId: data.groupId.present ? data.groupId.value : this.groupId,
-      entityType: data.entityType.present
-          ? data.entityType.value
-          : this.entityType,
-      localEntityId: data.localEntityId.present
-          ? data.localEntityId.value
-          : this.localEntityId,
+      entityType: data.entityType.present ? data.entityType.value : this.entityType,
+      localEntityId: data.localEntityId.present ? data.localEntityId.value : this.localEntityId,
       endpoint: data.endpoint.present ? data.endpoint.value : this.endpoint,
-      httpMethod: data.httpMethod.present
-          ? data.httpMethod.value
-          : this.httpMethod,
-      payloadJson: data.payloadJson.present
-          ? data.payloadJson.value
-          : this.payloadJson,
+      httpMethod: data.httpMethod.present ? data.httpMethod.value : this.httpMethod,
+      payloadJson: data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
       status: data.status.present ? data.status.value : this.status,
-      retryCount: data.retryCount.present
-          ? data.retryCount.value
-          : this.retryCount,
+      retryCount: data.retryCount.present ? data.retryCount.value : this.retryCount,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -5431,11 +4980,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $CachedGroupsTable cachedGroups = $CachedGroupsTable(this);
   late final $CachedRulesTable cachedRules = $CachedRulesTable(this);
-  late final $CachedMemberSummariesTable cachedMemberSummaries =
-      $CachedMemberSummariesTable(this);
+  late final $CachedMemberSummariesTable cachedMemberSummaries = $CachedMemberSummariesTable(this);
   late final $CachedMembersTable cachedMembers = $CachedMembersTable(this);
-  late final $CachedContributionsTable cachedContributions =
-      $CachedContributionsTable(this);
+  late final $CachedContributionsTable cachedContributions = $CachedContributionsTable(this);
   late final $CachedMeetingsTable cachedMeetings = $CachedMeetingsTable(this);
   late final $PendingSyncOpsTable pendingSyncOps = $PendingSyncOpsTable(this);
   @override
@@ -5453,43 +5000,42 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$CachedGroupsTableCreateCompanionBuilder =
-    CachedGroupsCompanion Function({
-      required String id,
-      required String name,
-      Value<String> currency,
-      Value<bool> enableLoans,
-      required String inviteCode,
-      required String myRole,
-      required String myMembershipId,
-      Value<int> memberCount,
-      Value<String> poolBalance,
-      Value<String> totalSavings,
-      Value<String> activeLoansPrincipal,
-      Value<String> contributionAmount,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$CachedGroupsTableUpdateCompanionBuilder =
-    CachedGroupsCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<String> currency,
-      Value<bool> enableLoans,
-      Value<String> inviteCode,
-      Value<String> myRole,
-      Value<String> myMembershipId,
-      Value<int> memberCount,
-      Value<String> poolBalance,
-      Value<String> totalSavings,
-      Value<String> activeLoansPrincipal,
-      Value<String> contributionAmount,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$CachedGroupsTableCreateCompanionBuilder = CachedGroupsCompanion Function({
+  required String id,
+  required String name,
+  Value<String> currency,
+  Value<bool> enableLoans,
+  required String inviteCode,
+  required String myRole,
+  required String myMembershipId,
+  Value<int> memberCount,
+  Value<String> poolBalance,
+  Value<String> totalSavings,
+  Value<String> activeLoansPrincipal,
+  Value<String> operatingExpenses,
+  Value<String> contributionAmount,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+typedef $$CachedGroupsTableUpdateCompanionBuilder = CachedGroupsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> currency,
+  Value<bool> enableLoans,
+  Value<String> inviteCode,
+  Value<String> myRole,
+  Value<String> myMembershipId,
+  Value<int> memberCount,
+  Value<String> poolBalance,
+  Value<String> totalSavings,
+  Value<String> activeLoansPrincipal,
+  Value<String> operatingExpenses,
+  Value<String> contributionAmount,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
-class $$CachedGroupsTableFilterComposer
-    extends Composer<_$AppDatabase, $CachedGroupsTable> {
+class $$CachedGroupsTableFilterComposer extends Composer<_$AppDatabase, $CachedGroupsTable> {
   $$CachedGroupsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5497,58 +5043,43 @@ class $$CachedGroupsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get enableLoans => $composableBuilder(
-    column: $table.enableLoans,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get enableLoans =>
+      $composableBuilder(column: $table.enableLoans, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get inviteCode => $composableBuilder(
-    column: $table.inviteCode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get inviteCode =>
+      $composableBuilder(column: $table.inviteCode, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get myRole => $composableBuilder(
-    column: $table.myRole,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get myRole =>
+      $composableBuilder(column: $table.myRole, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get myMembershipId => $composableBuilder(
-    column: $table.myMembershipId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get myMembershipId =>
+      $composableBuilder(column: $table.myMembershipId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get memberCount => $composableBuilder(
-    column: $table.memberCount,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get memberCount =>
+      $composableBuilder(column: $table.memberCount, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get poolBalance => $composableBuilder(
-    column: $table.poolBalance,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get poolBalance =>
+      $composableBuilder(column: $table.poolBalance, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get totalSavings => $composableBuilder(
-    column: $table.totalSavings,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get totalSavings =>
+      $composableBuilder(column: $table.totalSavings, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get activeLoansPrincipal => $composableBuilder(
     column: $table.activeLoansPrincipal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operatingExpenses => $composableBuilder(
+    column: $table.operatingExpenses,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5557,14 +5088,11 @@ class $$CachedGroupsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$CachedGroupsTableOrderingComposer
-    extends Composer<_$AppDatabase, $CachedGroupsTable> {
+class $$CachedGroupsTableOrderingComposer extends Composer<_$AppDatabase, $CachedGroupsTable> {
   $$CachedGroupsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5572,58 +5100,45 @@ class $$CachedGroupsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get enableLoans => $composableBuilder(
-    column: $table.enableLoans,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get enableLoans =>
+      $composableBuilder(column: $table.enableLoans, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get inviteCode => $composableBuilder(
-    column: $table.inviteCode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get inviteCode =>
+      $composableBuilder(column: $table.inviteCode, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get myRole => $composableBuilder(
-    column: $table.myRole,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get myRole =>
+      $composableBuilder(column: $table.myRole, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get myMembershipId => $composableBuilder(
     column: $table.myMembershipId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get memberCount => $composableBuilder(
-    column: $table.memberCount,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get memberCount =>
+      $composableBuilder(column: $table.memberCount, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get poolBalance => $composableBuilder(
-    column: $table.poolBalance,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get poolBalance =>
+      $composableBuilder(column: $table.poolBalance, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get totalSavings => $composableBuilder(
-    column: $table.totalSavings,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get totalSavings =>
+      $composableBuilder(column: $table.totalSavings, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get activeLoansPrincipal => $composableBuilder(
     column: $table.activeLoansPrincipal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operatingExpenses => $composableBuilder(
+    column: $table.operatingExpenses,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5632,14 +5147,11 @@ class $$CachedGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$CachedGroupsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CachedGroupsTable> {
+class $$CachedGroupsTableAnnotationComposer extends Composer<_$AppDatabase, $CachedGroupsTable> {
   $$CachedGroupsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5656,48 +5168,35 @@ class $$CachedGroupsTableAnnotationComposer
   GeneratedColumn<String> get currency =>
       $composableBuilder(column: $table.currency, builder: (column) => column);
 
-  GeneratedColumn<bool> get enableLoans => $composableBuilder(
-    column: $table.enableLoans,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get enableLoans =>
+      $composableBuilder(column: $table.enableLoans, builder: (column) => column);
 
-  GeneratedColumn<String> get inviteCode => $composableBuilder(
-    column: $table.inviteCode,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get inviteCode =>
+      $composableBuilder(column: $table.inviteCode, builder: (column) => column);
 
   GeneratedColumn<String> get myRole =>
       $composableBuilder(column: $table.myRole, builder: (column) => column);
 
-  GeneratedColumn<String> get myMembershipId => $composableBuilder(
-    column: $table.myMembershipId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get myMembershipId =>
+      $composableBuilder(column: $table.myMembershipId, builder: (column) => column);
 
-  GeneratedColumn<int> get memberCount => $composableBuilder(
-    column: $table.memberCount,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get memberCount =>
+      $composableBuilder(column: $table.memberCount, builder: (column) => column);
 
-  GeneratedColumn<String> get poolBalance => $composableBuilder(
-    column: $table.poolBalance,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get poolBalance =>
+      $composableBuilder(column: $table.poolBalance, builder: (column) => column);
 
-  GeneratedColumn<String> get totalSavings => $composableBuilder(
-    column: $table.totalSavings,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get totalSavings =>
+      $composableBuilder(column: $table.totalSavings, builder: (column) => column);
 
-  GeneratedColumn<String> get activeLoansPrincipal => $composableBuilder(
-    column: $table.activeLoansPrincipal,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get activeLoansPrincipal =>
+      $composableBuilder(column: $table.activeLoansPrincipal, builder: (column) => column);
 
-  GeneratedColumn<String> get contributionAmount => $composableBuilder(
-    column: $table.contributionAmount,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get operatingExpenses =>
+      $composableBuilder(column: $table.operatingExpenses, builder: (column) => column);
+
+  GeneratedColumn<String> get contributionAmount =>
+      $composableBuilder(column: $table.contributionAmount, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -5714,10 +5213,7 @@ class $$CachedGroupsTableTableManager
           $$CachedGroupsTableAnnotationComposer,
           $$CachedGroupsTableCreateCompanionBuilder,
           $$CachedGroupsTableUpdateCompanionBuilder,
-          (
-            CachedGroup,
-            BaseReferences<_$AppDatabase, $CachedGroupsTable, CachedGroup>,
-          ),
+          (CachedGroup, BaseReferences<_$AppDatabase, $CachedGroupsTable, CachedGroup>),
           CachedGroup,
           PrefetchHooks Function()
         > {
@@ -5726,10 +5222,8 @@ class $$CachedGroupsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$CachedGroupsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CachedGroupsTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () => $$CachedGroupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CachedGroupsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$CachedGroupsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -5745,6 +5239,7 @@ class $$CachedGroupsTableTableManager
                 Value<String> poolBalance = const Value.absent(),
                 Value<String> totalSavings = const Value.absent(),
                 Value<String> activeLoansPrincipal = const Value.absent(),
+                Value<String> operatingExpenses = const Value.absent(),
                 Value<String> contributionAmount = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5760,6 +5255,7 @@ class $$CachedGroupsTableTableManager
                 poolBalance: poolBalance,
                 totalSavings: totalSavings,
                 activeLoansPrincipal: activeLoansPrincipal,
+                operatingExpenses: operatingExpenses,
                 contributionAmount: contributionAmount,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -5777,6 +5273,7 @@ class $$CachedGroupsTableTableManager
                 Value<String> poolBalance = const Value.absent(),
                 Value<String> totalSavings = const Value.absent(),
                 Value<String> activeLoansPrincipal = const Value.absent(),
+                Value<String> operatingExpenses = const Value.absent(),
                 Value<String> contributionAmount = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5792,6 +5289,7 @@ class $$CachedGroupsTableTableManager
                 poolBalance: poolBalance,
                 totalSavings: totalSavings,
                 activeLoansPrincipal: activeLoansPrincipal,
+                operatingExpenses: operatingExpenses,
                 contributionAmount: contributionAmount,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -5800,11 +5298,7 @@ class $$CachedGroupsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$CachedGroupsTable, CachedGroup>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $CachedGroupsTable,
-                    CachedGroup
-                  >(db, table, e),
+                  BaseReferences<_$AppDatabase, $CachedGroupsTable, CachedGroup>(db, table, e),
                 ),
               )
               .toList(),
@@ -5823,70 +5317,64 @@ typedef $$CachedGroupsTableProcessedTableManager =
       $$CachedGroupsTableAnnotationComposer,
       $$CachedGroupsTableCreateCompanionBuilder,
       $$CachedGroupsTableUpdateCompanionBuilder,
-      (
-        CachedGroup,
-        BaseReferences<_$AppDatabase, $CachedGroupsTable, CachedGroup>,
-      ),
+      (CachedGroup, BaseReferences<_$AppDatabase, $CachedGroupsTable, CachedGroup>),
       CachedGroup,
       PrefetchHooks Function()
     >;
-typedef $$CachedRulesTableCreateCompanionBuilder =
-    CachedRulesCompanion Function({
-      required String id,
-      required String groupId,
-      required String name,
-      Value<String?> description,
-      required String amount,
-      Value<String> frequency,
-      Value<bool> isMandatory,
-      Value<bool> isMerryGoRound,
-      Value<bool> isOptInLocked,
-      Value<bool> isParticipating,
-      Value<String> myPeriodContributed,
-      Value<String> myTotalContributed,
-      Value<String> myStatus,
-      Value<int> participantCount,
-      Value<String> expectedPerRound,
-      Value<String> currentPeriodCollected,
-      Value<int> totalHands,
-      Value<int?> dueDayOfMonth,
-      Value<int> gracePeriodDays,
-      Value<String> lateFineAmount,
-      Value<String> whatsappSummary,
-      Value<String> memberContributionsJson,
-      Value<String> slotsJson,
-      Value<int> rowid,
-    });
-typedef $$CachedRulesTableUpdateCompanionBuilder =
-    CachedRulesCompanion Function({
-      Value<String> id,
-      Value<String> groupId,
-      Value<String> name,
-      Value<String?> description,
-      Value<String> amount,
-      Value<String> frequency,
-      Value<bool> isMandatory,
-      Value<bool> isMerryGoRound,
-      Value<bool> isOptInLocked,
-      Value<bool> isParticipating,
-      Value<String> myPeriodContributed,
-      Value<String> myTotalContributed,
-      Value<String> myStatus,
-      Value<int> participantCount,
-      Value<String> expectedPerRound,
-      Value<String> currentPeriodCollected,
-      Value<int> totalHands,
-      Value<int?> dueDayOfMonth,
-      Value<int> gracePeriodDays,
-      Value<String> lateFineAmount,
-      Value<String> whatsappSummary,
-      Value<String> memberContributionsJson,
-      Value<String> slotsJson,
-      Value<int> rowid,
-    });
+typedef $$CachedRulesTableCreateCompanionBuilder = CachedRulesCompanion Function({
+  required String id,
+  required String groupId,
+  required String name,
+  Value<String?> description,
+  required String amount,
+  Value<String> frequency,
+  Value<bool> isMandatory,
+  Value<bool> isMerryGoRound,
+  Value<bool> isOptInLocked,
+  Value<bool> isParticipating,
+  Value<String> myPeriodContributed,
+  Value<String> myTotalContributed,
+  Value<String> myStatus,
+  Value<int> participantCount,
+  Value<String> expectedPerRound,
+  Value<String> currentPeriodCollected,
+  Value<int> totalHands,
+  Value<int?> dueDayOfMonth,
+  Value<int> gracePeriodDays,
+  Value<String> lateFineAmount,
+  Value<String> whatsappSummary,
+  Value<String> memberContributionsJson,
+  Value<String> slotsJson,
+  Value<int> rowid,
+});
+typedef $$CachedRulesTableUpdateCompanionBuilder = CachedRulesCompanion Function({
+  Value<String> id,
+  Value<String> groupId,
+  Value<String> name,
+  Value<String?> description,
+  Value<String> amount,
+  Value<String> frequency,
+  Value<bool> isMandatory,
+  Value<bool> isMerryGoRound,
+  Value<bool> isOptInLocked,
+  Value<bool> isParticipating,
+  Value<String> myPeriodContributed,
+  Value<String> myTotalContributed,
+  Value<String> myStatus,
+  Value<int> participantCount,
+  Value<String> expectedPerRound,
+  Value<String> currentPeriodCollected,
+  Value<int> totalHands,
+  Value<int?> dueDayOfMonth,
+  Value<int> gracePeriodDays,
+  Value<String> lateFineAmount,
+  Value<String> whatsappSummary,
+  Value<String> memberContributionsJson,
+  Value<String> slotsJson,
+  Value<int> rowid,
+});
 
-class $$CachedRulesTableFilterComposer
-    extends Composer<_$AppDatabase, $CachedRulesTable> {
+class $$CachedRulesTableFilterComposer extends Composer<_$AppDatabase, $CachedRulesTable> {
   $$CachedRulesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5894,50 +5382,32 @@ class $$CachedRulesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get amount => $composableBuilder(
-    column: $table.amount,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get frequency => $composableBuilder(
-    column: $table.frequency,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isMandatory => $composableBuilder(
-    column: $table.isMandatory,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isMandatory =>
+      $composableBuilder(column: $table.isMandatory, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isMerryGoRound => $composableBuilder(
-    column: $table.isMerryGoRound,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isMerryGoRound =>
+      $composableBuilder(column: $table.isMerryGoRound, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isOptInLocked => $composableBuilder(
-    column: $table.isOptInLocked,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isOptInLocked =>
+      $composableBuilder(column: $table.isOptInLocked, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get isParticipating => $composableBuilder(
     column: $table.isParticipating,
@@ -5954,10 +5424,8 @@ class $$CachedRulesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get myStatus => $composableBuilder(
-    column: $table.myStatus,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get myStatus =>
+      $composableBuilder(column: $table.myStatus, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get participantCount => $composableBuilder(
     column: $table.participantCount,
@@ -5974,25 +5442,19 @@ class $$CachedRulesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get totalHands => $composableBuilder(
-    column: $table.totalHands,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get totalHands =>
+      $composableBuilder(column: $table.totalHands, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get dueDayOfMonth => $composableBuilder(
-    column: $table.dueDayOfMonth,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get dueDayOfMonth =>
+      $composableBuilder(column: $table.dueDayOfMonth, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get gracePeriodDays => $composableBuilder(
     column: $table.gracePeriodDays,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get lateFineAmount => $composableBuilder(
-    column: $table.lateFineAmount,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lateFineAmount =>
+      $composableBuilder(column: $table.lateFineAmount, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get whatsappSummary => $composableBuilder(
     column: $table.whatsappSummary,
@@ -6004,14 +5466,11 @@ class $$CachedRulesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get slotsJson => $composableBuilder(
-    column: $table.slotsJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get slotsJson =>
+      $composableBuilder(column: $table.slotsJson, builder: (column) => ColumnFilters(column));
 }
 
-class $$CachedRulesTableOrderingComposer
-    extends Composer<_$AppDatabase, $CachedRulesTable> {
+class $$CachedRulesTableOrderingComposer extends Composer<_$AppDatabase, $CachedRulesTable> {
   $$CachedRulesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6019,40 +5478,26 @@ class $$CachedRulesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get amount => $composableBuilder(
-    column: $table.amount,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get frequency => $composableBuilder(
-    column: $table.frequency,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isMandatory => $composableBuilder(
-    column: $table.isMandatory,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isMandatory =>
+      $composableBuilder(column: $table.isMandatory, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<bool> get isMerryGoRound => $composableBuilder(
     column: $table.isMerryGoRound,
@@ -6079,10 +5524,8 @@ class $$CachedRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get myStatus => $composableBuilder(
-    column: $table.myStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get myStatus =>
+      $composableBuilder(column: $table.myStatus, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get participantCount => $composableBuilder(
     column: $table.participantCount,
@@ -6099,10 +5542,8 @@ class $$CachedRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get totalHands => $composableBuilder(
-    column: $table.totalHands,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get totalHands =>
+      $composableBuilder(column: $table.totalHands, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get dueDayOfMonth => $composableBuilder(
     column: $table.dueDayOfMonth,
@@ -6129,14 +5570,11 @@ class $$CachedRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get slotsJson => $composableBuilder(
-    column: $table.slotsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get slotsJson =>
+      $composableBuilder(column: $table.slotsJson, builder: (column) => ColumnOrderings(column));
 }
 
-class $$CachedRulesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CachedRulesTable> {
+class $$CachedRulesTableAnnotationComposer extends Composer<_$AppDatabase, $CachedRulesTable> {
   $$CachedRulesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6153,10 +5591,8 @@ class $$CachedRulesTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => column);
 
   GeneratedColumn<String> get amount =>
       $composableBuilder(column: $table.amount, builder: (column) => column);
@@ -6164,83 +5600,53 @@ class $$CachedRulesTableAnnotationComposer
   GeneratedColumn<String> get frequency =>
       $composableBuilder(column: $table.frequency, builder: (column) => column);
 
-  GeneratedColumn<bool> get isMandatory => $composableBuilder(
-    column: $table.isMandatory,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isMandatory =>
+      $composableBuilder(column: $table.isMandatory, builder: (column) => column);
 
-  GeneratedColumn<bool> get isMerryGoRound => $composableBuilder(
-    column: $table.isMerryGoRound,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isMerryGoRound =>
+      $composableBuilder(column: $table.isMerryGoRound, builder: (column) => column);
 
-  GeneratedColumn<bool> get isOptInLocked => $composableBuilder(
-    column: $table.isOptInLocked,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isOptInLocked =>
+      $composableBuilder(column: $table.isOptInLocked, builder: (column) => column);
 
-  GeneratedColumn<bool> get isParticipating => $composableBuilder(
-    column: $table.isParticipating,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isParticipating =>
+      $composableBuilder(column: $table.isParticipating, builder: (column) => column);
 
-  GeneratedColumn<String> get myPeriodContributed => $composableBuilder(
-    column: $table.myPeriodContributed,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get myPeriodContributed =>
+      $composableBuilder(column: $table.myPeriodContributed, builder: (column) => column);
 
-  GeneratedColumn<String> get myTotalContributed => $composableBuilder(
-    column: $table.myTotalContributed,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get myTotalContributed =>
+      $composableBuilder(column: $table.myTotalContributed, builder: (column) => column);
 
   GeneratedColumn<String> get myStatus =>
       $composableBuilder(column: $table.myStatus, builder: (column) => column);
 
-  GeneratedColumn<int> get participantCount => $composableBuilder(
-    column: $table.participantCount,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get participantCount =>
+      $composableBuilder(column: $table.participantCount, builder: (column) => column);
 
-  GeneratedColumn<String> get expectedPerRound => $composableBuilder(
-    column: $table.expectedPerRound,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get expectedPerRound =>
+      $composableBuilder(column: $table.expectedPerRound, builder: (column) => column);
 
-  GeneratedColumn<String> get currentPeriodCollected => $composableBuilder(
-    column: $table.currentPeriodCollected,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get currentPeriodCollected =>
+      $composableBuilder(column: $table.currentPeriodCollected, builder: (column) => column);
 
-  GeneratedColumn<int> get totalHands => $composableBuilder(
-    column: $table.totalHands,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get totalHands =>
+      $composableBuilder(column: $table.totalHands, builder: (column) => column);
 
-  GeneratedColumn<int> get dueDayOfMonth => $composableBuilder(
-    column: $table.dueDayOfMonth,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get dueDayOfMonth =>
+      $composableBuilder(column: $table.dueDayOfMonth, builder: (column) => column);
 
-  GeneratedColumn<int> get gracePeriodDays => $composableBuilder(
-    column: $table.gracePeriodDays,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get gracePeriodDays =>
+      $composableBuilder(column: $table.gracePeriodDays, builder: (column) => column);
 
-  GeneratedColumn<String> get lateFineAmount => $composableBuilder(
-    column: $table.lateFineAmount,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get lateFineAmount =>
+      $composableBuilder(column: $table.lateFineAmount, builder: (column) => column);
 
-  GeneratedColumn<String> get whatsappSummary => $composableBuilder(
-    column: $table.whatsappSummary,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get whatsappSummary =>
+      $composableBuilder(column: $table.whatsappSummary, builder: (column) => column);
 
-  GeneratedColumn<String> get memberContributionsJson => $composableBuilder(
-    column: $table.memberContributionsJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get memberContributionsJson =>
+      $composableBuilder(column: $table.memberContributionsJson, builder: (column) => column);
 
   GeneratedColumn<String> get slotsJson =>
       $composableBuilder(column: $table.slotsJson, builder: (column) => column);
@@ -6257,10 +5663,7 @@ class $$CachedRulesTableTableManager
           $$CachedRulesTableAnnotationComposer,
           $$CachedRulesTableCreateCompanionBuilder,
           $$CachedRulesTableUpdateCompanionBuilder,
-          (
-            CachedRule,
-            BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>,
-          ),
+          (CachedRule, BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>),
           CachedRule,
           PrefetchHooks Function()
         > {
@@ -6269,10 +5672,8 @@ class $$CachedRulesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$CachedRulesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CachedRulesTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () => $$CachedRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CachedRulesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$CachedRulesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -6383,11 +5784,7 @@ class $$CachedRulesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$CachedRulesTable, CachedRule>(table),
-                  BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>(db, table, e),
                 ),
               )
               .toList(),
@@ -6406,10 +5803,7 @@ typedef $$CachedRulesTableProcessedTableManager =
       $$CachedRulesTableAnnotationComposer,
       $$CachedRulesTableCreateCompanionBuilder,
       $$CachedRulesTableUpdateCompanionBuilder,
-      (
-        CachedRule,
-        BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>,
-      ),
+      (CachedRule, BaseReferences<_$AppDatabase, $CachedRulesTable, CachedRule>),
       CachedRule,
       PrefetchHooks Function()
     >;
@@ -6461,45 +5855,31 @@ class $$CachedMemberSummariesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get membershipId => $composableBuilder(
-    column: $table.membershipId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get membershipId =>
+      $composableBuilder(column: $table.membershipId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get savingsBalance => $composableBuilder(
-    column: $table.savingsBalance,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get savingsBalance =>
+      $composableBuilder(column: $table.savingsBalance, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get welfareBalance => $composableBuilder(
-    column: $table.welfareBalance,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get welfareBalance =>
+      $composableBuilder(column: $table.welfareBalance, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get totalEquity => $composableBuilder(
-    column: $table.totalEquity,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get totalEquity =>
+      $composableBuilder(column: $table.totalEquity, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get activeLoanPrincipal => $composableBuilder(
     column: $table.activeLoanPrincipal,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get unpaidFines => $composableBuilder(
-    column: $table.unpaidFines,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get unpaidFines =>
+      $composableBuilder(column: $table.unpaidFines, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get monthlyContributionTarget => $composableBuilder(
     column: $table.monthlyContributionTarget,
@@ -6516,25 +5896,19 @@ class $$CachedMemberSummariesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get nextDueDate => $composableBuilder(
-    column: $table.nextDueDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get nextDueDate =>
+      $composableBuilder(column: $table.nextDueDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get sparklineJson => $composableBuilder(
-    column: $table.sparklineJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get sparklineJson =>
+      $composableBuilder(column: $table.sparklineJson, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get activeLoansJson => $composableBuilder(
     column: $table.activeLoansJson,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 }
 
 class $$CachedMemberSummariesTableOrderingComposer
@@ -6546,20 +5920,14 @@ class $$CachedMemberSummariesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get membershipId => $composableBuilder(
-    column: $table.membershipId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get membershipId =>
+      $composableBuilder(column: $table.membershipId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get savingsBalance => $composableBuilder(
     column: $table.savingsBalance,
@@ -6571,20 +5939,16 @@ class $$CachedMemberSummariesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get totalEquity => $composableBuilder(
-    column: $table.totalEquity,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get totalEquity =>
+      $composableBuilder(column: $table.totalEquity, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get activeLoanPrincipal => $composableBuilder(
     column: $table.activeLoanPrincipal,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get unpaidFines => $composableBuilder(
-    column: $table.unpaidFines,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get unpaidFines =>
+      $composableBuilder(column: $table.unpaidFines, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get monthlyContributionTarget => $composableBuilder(
     column: $table.monthlyContributionTarget,
@@ -6601,10 +5965,8 @@ class $$CachedMemberSummariesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get nextDueDate => $composableBuilder(
-    column: $table.nextDueDate,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get nextDueDate =>
+      $composableBuilder(column: $table.nextDueDate, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get sparklineJson => $composableBuilder(
     column: $table.sparklineJson,
@@ -6616,10 +5978,8 @@ class $$CachedMemberSummariesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
 
 class $$CachedMemberSummariesTableAnnotationComposer
@@ -6634,68 +5994,44 @@ class $$CachedMemberSummariesTableAnnotationComposer
   GeneratedColumn<String> get groupId =>
       $composableBuilder(column: $table.groupId, builder: (column) => column);
 
-  GeneratedColumn<String> get membershipId => $composableBuilder(
-    column: $table.membershipId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get membershipId =>
+      $composableBuilder(column: $table.membershipId, builder: (column) => column);
 
   GeneratedColumn<String> get currency =>
       $composableBuilder(column: $table.currency, builder: (column) => column);
 
-  GeneratedColumn<String> get savingsBalance => $composableBuilder(
-    column: $table.savingsBalance,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get savingsBalance =>
+      $composableBuilder(column: $table.savingsBalance, builder: (column) => column);
 
-  GeneratedColumn<String> get welfareBalance => $composableBuilder(
-    column: $table.welfareBalance,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get welfareBalance =>
+      $composableBuilder(column: $table.welfareBalance, builder: (column) => column);
 
-  GeneratedColumn<String> get totalEquity => $composableBuilder(
-    column: $table.totalEquity,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get totalEquity =>
+      $composableBuilder(column: $table.totalEquity, builder: (column) => column);
 
-  GeneratedColumn<String> get activeLoanPrincipal => $composableBuilder(
-    column: $table.activeLoanPrincipal,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get activeLoanPrincipal =>
+      $composableBuilder(column: $table.activeLoanPrincipal, builder: (column) => column);
 
-  GeneratedColumn<String> get unpaidFines => $composableBuilder(
-    column: $table.unpaidFines,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get unpaidFines =>
+      $composableBuilder(column: $table.unpaidFines, builder: (column) => column);
 
-  GeneratedColumn<String> get monthlyContributionTarget => $composableBuilder(
-    column: $table.monthlyContributionTarget,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get monthlyContributionTarget =>
+      $composableBuilder(column: $table.monthlyContributionTarget, builder: (column) => column);
 
-  GeneratedColumn<bool> get currentMonthPaid => $composableBuilder(
-    column: $table.currentMonthPaid,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get currentMonthPaid =>
+      $composableBuilder(column: $table.currentMonthPaid, builder: (column) => column);
 
-  GeneratedColumn<int> get contributionStreakMonths => $composableBuilder(
-    column: $table.contributionStreakMonths,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get contributionStreakMonths =>
+      $composableBuilder(column: $table.contributionStreakMonths, builder: (column) => column);
 
-  GeneratedColumn<String> get nextDueDate => $composableBuilder(
-    column: $table.nextDueDate,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get nextDueDate =>
+      $composableBuilder(column: $table.nextDueDate, builder: (column) => column);
 
-  GeneratedColumn<String> get sparklineJson => $composableBuilder(
-    column: $table.sparklineJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get sparklineJson =>
+      $composableBuilder(column: $table.sparklineJson, builder: (column) => column);
 
-  GeneratedColumn<String> get activeLoansJson => $composableBuilder(
-    column: $table.activeLoansJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get activeLoansJson =>
+      $composableBuilder(column: $table.activeLoansJson, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -6714,37 +6050,22 @@ class $$CachedMemberSummariesTableTableManager
           $$CachedMemberSummariesTableUpdateCompanionBuilder,
           (
             CachedMemberSummary,
-            BaseReferences<
-              _$AppDatabase,
-              $CachedMemberSummariesTable,
-              CachedMemberSummary
-            >,
+            BaseReferences<_$AppDatabase, $CachedMemberSummariesTable, CachedMemberSummary>,
           ),
           CachedMemberSummary,
           PrefetchHooks Function()
         > {
-  $$CachedMemberSummariesTableTableManager(
-    _$AppDatabase db,
-    $CachedMemberSummariesTable table,
-  ) : super(
+  $$CachedMemberSummariesTableTableManager(_$AppDatabase db, $CachedMemberSummariesTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CachedMemberSummariesTableFilterComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$CachedMemberSummariesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CachedMemberSummariesTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$CachedMemberSummariesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CachedMemberSummariesTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$CachedMemberSummariesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> groupId = const Value.absent(),
@@ -6820,14 +6141,12 @@ class $$CachedMemberSummariesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CachedMemberSummariesTable, CachedMemberSummary>(
+                  e.readTable<$CachedMemberSummariesTable, CachedMemberSummary>(table),
+                  BaseReferences<_$AppDatabase, $CachedMemberSummariesTable, CachedMemberSummary>(
+                    db,
                     table,
+                    e,
                   ),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $CachedMemberSummariesTable,
-                    CachedMemberSummary
-                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -6848,40 +6167,33 @@ typedef $$CachedMemberSummariesTableProcessedTableManager =
       $$CachedMemberSummariesTableUpdateCompanionBuilder,
       (
         CachedMemberSummary,
-        BaseReferences<
-          _$AppDatabase,
-          $CachedMemberSummariesTable,
-          CachedMemberSummary
-        >,
+        BaseReferences<_$AppDatabase, $CachedMemberSummariesTable, CachedMemberSummary>,
       ),
       CachedMemberSummary,
       PrefetchHooks Function()
     >;
-typedef $$CachedMembersTableCreateCompanionBuilder =
-    CachedMembersCompanion Function({
-      required String id,
-      required String groupId,
-      required String fullName,
-      required String phone,
-      required String role,
-      Value<String> savings,
-      Value<String> loanPrincipal,
-      Value<int> rowid,
-    });
-typedef $$CachedMembersTableUpdateCompanionBuilder =
-    CachedMembersCompanion Function({
-      Value<String> id,
-      Value<String> groupId,
-      Value<String> fullName,
-      Value<String> phone,
-      Value<String> role,
-      Value<String> savings,
-      Value<String> loanPrincipal,
-      Value<int> rowid,
-    });
+typedef $$CachedMembersTableCreateCompanionBuilder = CachedMembersCompanion Function({
+  required String id,
+  required String groupId,
+  required String fullName,
+  required String phone,
+  required String role,
+  Value<String> savings,
+  Value<String> loanPrincipal,
+  Value<int> rowid,
+});
+typedef $$CachedMembersTableUpdateCompanionBuilder = CachedMembersCompanion Function({
+  Value<String> id,
+  Value<String> groupId,
+  Value<String> fullName,
+  Value<String> phone,
+  Value<String> role,
+  Value<String> savings,
+  Value<String> loanPrincipal,
+  Value<int> rowid,
+});
 
-class $$CachedMembersTableFilterComposer
-    extends Composer<_$AppDatabase, $CachedMembersTable> {
+class $$CachedMembersTableFilterComposer extends Composer<_$AppDatabase, $CachedMembersTable> {
   $$CachedMembersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6889,44 +6201,29 @@ class $$CachedMembersTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get fullName => $composableBuilder(
-    column: $table.fullName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get fullName =>
+      $composableBuilder(column: $table.fullName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get role => $composableBuilder(
-    column: $table.role,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get savings => $composableBuilder(
-    column: $table.savings,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get savings =>
+      $composableBuilder(column: $table.savings, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get loanPrincipal => $composableBuilder(
-    column: $table.loanPrincipal,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get loanPrincipal =>
+      $composableBuilder(column: $table.loanPrincipal, builder: (column) => ColumnFilters(column));
 }
 
-class $$CachedMembersTableOrderingComposer
-    extends Composer<_$AppDatabase, $CachedMembersTable> {
+class $$CachedMembersTableOrderingComposer extends Composer<_$AppDatabase, $CachedMembersTable> {
   $$CachedMembersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6934,35 +6231,23 @@ class $$CachedMembersTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get fullName => $composableBuilder(
-    column: $table.fullName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get fullName =>
+      $composableBuilder(column: $table.fullName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get role => $composableBuilder(
-    column: $table.role,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get savings => $composableBuilder(
-    column: $table.savings,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get savings =>
+      $composableBuilder(column: $table.savings, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get loanPrincipal => $composableBuilder(
     column: $table.loanPrincipal,
@@ -6970,8 +6255,7 @@ class $$CachedMembersTableOrderingComposer
   );
 }
 
-class $$CachedMembersTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CachedMembersTable> {
+class $$CachedMembersTableAnnotationComposer extends Composer<_$AppDatabase, $CachedMembersTable> {
   $$CachedMembersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6997,10 +6281,8 @@ class $$CachedMembersTableAnnotationComposer
   GeneratedColumn<String> get savings =>
       $composableBuilder(column: $table.savings, builder: (column) => column);
 
-  GeneratedColumn<String> get loanPrincipal => $composableBuilder(
-    column: $table.loanPrincipal,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get loanPrincipal =>
+      $composableBuilder(column: $table.loanPrincipal, builder: (column) => column);
 }
 
 class $$CachedMembersTableTableManager
@@ -7014,10 +6296,7 @@ class $$CachedMembersTableTableManager
           $$CachedMembersTableAnnotationComposer,
           $$CachedMembersTableCreateCompanionBuilder,
           $$CachedMembersTableUpdateCompanionBuilder,
-          (
-            CachedMember,
-            BaseReferences<_$AppDatabase, $CachedMembersTable, CachedMember>,
-          ),
+          (CachedMember, BaseReferences<_$AppDatabase, $CachedMembersTable, CachedMember>),
           CachedMember,
           PrefetchHooks Function()
         > {
@@ -7026,8 +6305,7 @@ class $$CachedMembersTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$CachedMembersTableFilterComposer($db: db, $table: table),
+          createFilteringComposer: () => $$CachedMembersTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
               $$CachedMembersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
@@ -7076,11 +6354,7 @@ class $$CachedMembersTableTableManager
               .map(
                 (e) => (
                   e.readTable<$CachedMembersTable, CachedMember>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $CachedMembersTable,
-                    CachedMember
-                  >(db, table, e),
+                  BaseReferences<_$AppDatabase, $CachedMembersTable, CachedMember>(db, table, e),
                 ),
               )
               .toList(),
@@ -7099,43 +6373,38 @@ typedef $$CachedMembersTableProcessedTableManager =
       $$CachedMembersTableAnnotationComposer,
       $$CachedMembersTableCreateCompanionBuilder,
       $$CachedMembersTableUpdateCompanionBuilder,
-      (
-        CachedMember,
-        BaseReferences<_$AppDatabase, $CachedMembersTable, CachedMember>,
-      ),
+      (CachedMember, BaseReferences<_$AppDatabase, $CachedMembersTable, CachedMember>),
       CachedMember,
       PrefetchHooks Function()
     >;
-typedef $$CachedContributionsTableCreateCompanionBuilder =
-    CachedContributionsCompanion Function({
-      required String id,
-      required String groupId,
-      required String memberName,
-      required String category,
-      required String amount,
-      required String periodMonth,
-      required String paymentMethod,
-      Value<String?> externalRef,
-      required DateTime paidAt,
-      Value<String> syncStatus,
-      required String idempotencyKey,
-      Value<int> rowid,
-    });
-typedef $$CachedContributionsTableUpdateCompanionBuilder =
-    CachedContributionsCompanion Function({
-      Value<String> id,
-      Value<String> groupId,
-      Value<String> memberName,
-      Value<String> category,
-      Value<String> amount,
-      Value<String> periodMonth,
-      Value<String> paymentMethod,
-      Value<String?> externalRef,
-      Value<DateTime> paidAt,
-      Value<String> syncStatus,
-      Value<String> idempotencyKey,
-      Value<int> rowid,
-    });
+typedef $$CachedContributionsTableCreateCompanionBuilder = CachedContributionsCompanion Function({
+  required String id,
+  required String groupId,
+  required String memberName,
+  required String category,
+  required String amount,
+  required String periodMonth,
+  required String paymentMethod,
+  Value<String?> externalRef,
+  required DateTime paidAt,
+  Value<String> syncStatus,
+  required String idempotencyKey,
+  Value<int> rowid,
+});
+typedef $$CachedContributionsTableUpdateCompanionBuilder = CachedContributionsCompanion Function({
+  Value<String> id,
+  Value<String> groupId,
+  Value<String> memberName,
+  Value<String> category,
+  Value<String> amount,
+  Value<String> periodMonth,
+  Value<String> paymentMethod,
+  Value<String?> externalRef,
+  Value<DateTime> paidAt,
+  Value<String> syncStatus,
+  Value<String> idempotencyKey,
+  Value<int> rowid,
+});
 
 class $$CachedContributionsTableFilterComposer
     extends Composer<_$AppDatabase, $CachedContributionsTable> {
@@ -7146,60 +6415,38 @@ class $$CachedContributionsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get memberName => $composableBuilder(
-    column: $table.memberName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get memberName =>
+      $composableBuilder(column: $table.memberName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get amount => $composableBuilder(
-    column: $table.amount,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get periodMonth =>
+      $composableBuilder(column: $table.periodMonth, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get paymentMethod => $composableBuilder(
-    column: $table.paymentMethod,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get externalRef => $composableBuilder(
-    column: $table.externalRef,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get externalRef =>
+      $composableBuilder(column: $table.externalRef, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get paidAt => $composableBuilder(
-    column: $table.paidAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idempotencyKey => $composableBuilder(
-    column: $table.idempotencyKey,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idempotencyKey =>
+      $composableBuilder(column: $table.idempotencyKey, builder: (column) => ColumnFilters(column));
 }
 
 class $$CachedContributionsTableOrderingComposer
@@ -7211,55 +6458,37 @@ class $$CachedContributionsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get memberName => $composableBuilder(
-    column: $table.memberName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get memberName =>
+      $composableBuilder(column: $table.memberName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get amount => $composableBuilder(
-    column: $table.amount,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get periodMonth =>
+      $composableBuilder(column: $table.periodMonth, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get paymentMethod => $composableBuilder(
     column: $table.paymentMethod,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get externalRef => $composableBuilder(
-    column: $table.externalRef,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get externalRef =>
+      $composableBuilder(column: $table.externalRef, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get paidAt => $composableBuilder(
-    column: $table.paidAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get idempotencyKey => $composableBuilder(
     column: $table.idempotencyKey,
@@ -7282,10 +6511,8 @@ class $$CachedContributionsTableAnnotationComposer
   GeneratedColumn<String> get groupId =>
       $composableBuilder(column: $table.groupId, builder: (column) => column);
 
-  GeneratedColumn<String> get memberName => $composableBuilder(
-    column: $table.memberName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get memberName =>
+      $composableBuilder(column: $table.memberName, builder: (column) => column);
 
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
@@ -7293,33 +6520,23 @@ class $$CachedContributionsTableAnnotationComposer
   GeneratedColumn<String> get amount =>
       $composableBuilder(column: $table.amount, builder: (column) => column);
 
-  GeneratedColumn<String> get periodMonth => $composableBuilder(
-    column: $table.periodMonth,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get periodMonth =>
+      $composableBuilder(column: $table.periodMonth, builder: (column) => column);
 
-  GeneratedColumn<String> get paymentMethod => $composableBuilder(
-    column: $table.paymentMethod,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get paymentMethod =>
+      $composableBuilder(column: $table.paymentMethod, builder: (column) => column);
 
-  GeneratedColumn<String> get externalRef => $composableBuilder(
-    column: $table.externalRef,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get externalRef =>
+      $composableBuilder(column: $table.externalRef, builder: (column) => column);
 
   GeneratedColumn<DateTime> get paidAt =>
       $composableBuilder(column: $table.paidAt, builder: (column) => column);
 
-  GeneratedColumn<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => column);
 
-  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
-    column: $table.idempotencyKey,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get idempotencyKey =>
+      $composableBuilder(column: $table.idempotencyKey, builder: (column) => column);
 }
 
 class $$CachedContributionsTableTableManager
@@ -7335,34 +6552,22 @@ class $$CachedContributionsTableTableManager
           $$CachedContributionsTableUpdateCompanionBuilder,
           (
             CachedContribution,
-            BaseReferences<
-              _$AppDatabase,
-              $CachedContributionsTable,
-              CachedContribution
-            >,
+            BaseReferences<_$AppDatabase, $CachedContributionsTable, CachedContribution>,
           ),
           CachedContribution,
           PrefetchHooks Function()
         > {
-  $$CachedContributionsTableTableManager(
-    _$AppDatabase db,
-    $CachedContributionsTable table,
-  ) : super(
+  $$CachedContributionsTableTableManager(_$AppDatabase db, $CachedContributionsTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$CachedContributionsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CachedContributionsTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$CachedContributionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CachedContributionsTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$CachedContributionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -7422,14 +6627,12 @@ class $$CachedContributionsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CachedContributionsTable, CachedContribution>(
+                  e.readTable<$CachedContributionsTable, CachedContribution>(table),
+                  BaseReferences<_$AppDatabase, $CachedContributionsTable, CachedContribution>(
+                    db,
                     table,
+                    e,
                   ),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $CachedContributionsTable,
-                    CachedContribution
-                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -7450,44 +6653,37 @@ typedef $$CachedContributionsTableProcessedTableManager =
       $$CachedContributionsTableUpdateCompanionBuilder,
       (
         CachedContribution,
-        BaseReferences<
-          _$AppDatabase,
-          $CachedContributionsTable,
-          CachedContribution
-        >,
+        BaseReferences<_$AppDatabase, $CachedContributionsTable, CachedContribution>,
       ),
       CachedContribution,
       PrefetchHooks Function()
     >;
-typedef $$CachedMeetingsTableCreateCompanionBuilder =
-    CachedMeetingsCompanion Function({
-      required String id,
-      required String groupId,
-      required String title,
-      required DateTime scheduledAt,
-      Value<String?> location,
-      Value<String?> minutes,
-      Value<String> attendancesJson,
-      Value<String> syncStatus,
-      required String idempotencyKey,
-      Value<int> rowid,
-    });
-typedef $$CachedMeetingsTableUpdateCompanionBuilder =
-    CachedMeetingsCompanion Function({
-      Value<String> id,
-      Value<String> groupId,
-      Value<String> title,
-      Value<DateTime> scheduledAt,
-      Value<String?> location,
-      Value<String?> minutes,
-      Value<String> attendancesJson,
-      Value<String> syncStatus,
-      Value<String> idempotencyKey,
-      Value<int> rowid,
-    });
+typedef $$CachedMeetingsTableCreateCompanionBuilder = CachedMeetingsCompanion Function({
+  required String id,
+  required String groupId,
+  required String title,
+  required DateTime scheduledAt,
+  Value<String?> location,
+  Value<String?> minutes,
+  Value<String> attendancesJson,
+  Value<String> syncStatus,
+  required String idempotencyKey,
+  Value<int> rowid,
+});
+typedef $$CachedMeetingsTableUpdateCompanionBuilder = CachedMeetingsCompanion Function({
+  Value<String> id,
+  Value<String> groupId,
+  Value<String> title,
+  Value<DateTime> scheduledAt,
+  Value<String?> location,
+  Value<String?> minutes,
+  Value<String> attendancesJson,
+  Value<String> syncStatus,
+  Value<String> idempotencyKey,
+  Value<int> rowid,
+});
 
-class $$CachedMeetingsTableFilterComposer
-    extends Composer<_$AppDatabase, $CachedMeetingsTable> {
+class $$CachedMeetingsTableFilterComposer extends Composer<_$AppDatabase, $CachedMeetingsTable> {
   $$CachedMeetingsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7495,54 +6691,37 @@ class $$CachedMeetingsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get scheduledAt => $composableBuilder(
-    column: $table.scheduledAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get location => $composableBuilder(
-    column: $table.location,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get minutes => $composableBuilder(
-    column: $table.minutes,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get minutes =>
+      $composableBuilder(column: $table.minutes, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get attendancesJson => $composableBuilder(
     column: $table.attendancesJson,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idempotencyKey => $composableBuilder(
-    column: $table.idempotencyKey,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idempotencyKey =>
+      $composableBuilder(column: $table.idempotencyKey, builder: (column) => ColumnFilters(column));
 }
 
-class $$CachedMeetingsTableOrderingComposer
-    extends Composer<_$AppDatabase, $CachedMeetingsTable> {
+class $$CachedMeetingsTableOrderingComposer extends Composer<_$AppDatabase, $CachedMeetingsTable> {
   $$CachedMeetingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7550,45 +6729,31 @@ class $$CachedMeetingsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get scheduledAt => $composableBuilder(
-    column: $table.scheduledAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get location => $composableBuilder(
-    column: $table.location,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get minutes => $composableBuilder(
-    column: $table.minutes,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get minutes =>
+      $composableBuilder(column: $table.minutes, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get attendancesJson => $composableBuilder(
     column: $table.attendancesJson,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get idempotencyKey => $composableBuilder(
     column: $table.idempotencyKey,
@@ -7614,10 +6779,8 @@ class $$CachedMeetingsTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get scheduledAt => $composableBuilder(
-    column: $table.scheduledAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get scheduledAt =>
+      $composableBuilder(column: $table.scheduledAt, builder: (column) => column);
 
   GeneratedColumn<String> get location =>
       $composableBuilder(column: $table.location, builder: (column) => column);
@@ -7625,20 +6788,14 @@ class $$CachedMeetingsTableAnnotationComposer
   GeneratedColumn<String> get minutes =>
       $composableBuilder(column: $table.minutes, builder: (column) => column);
 
-  GeneratedColumn<String> get attendancesJson => $composableBuilder(
-    column: $table.attendancesJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get attendancesJson =>
+      $composableBuilder(column: $table.attendancesJson, builder: (column) => column);
 
-  GeneratedColumn<String> get syncStatus => $composableBuilder(
-    column: $table.syncStatus,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get syncStatus =>
+      $composableBuilder(column: $table.syncStatus, builder: (column) => column);
 
-  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
-    column: $table.idempotencyKey,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get idempotencyKey =>
+      $composableBuilder(column: $table.idempotencyKey, builder: (column) => column);
 }
 
 class $$CachedMeetingsTableTableManager
@@ -7652,17 +6809,12 @@ class $$CachedMeetingsTableTableManager
           $$CachedMeetingsTableAnnotationComposer,
           $$CachedMeetingsTableCreateCompanionBuilder,
           $$CachedMeetingsTableUpdateCompanionBuilder,
-          (
-            CachedMeeting,
-            BaseReferences<_$AppDatabase, $CachedMeetingsTable, CachedMeeting>,
-          ),
+          (CachedMeeting, BaseReferences<_$AppDatabase, $CachedMeetingsTable, CachedMeeting>),
           CachedMeeting,
           PrefetchHooks Function()
         > {
-  $$CachedMeetingsTableTableManager(
-    _$AppDatabase db,
-    $CachedMeetingsTable table,
-  ) : super(
+  $$CachedMeetingsTableTableManager(_$AppDatabase db, $CachedMeetingsTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
@@ -7724,11 +6876,7 @@ class $$CachedMeetingsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$CachedMeetingsTable, CachedMeeting>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $CachedMeetingsTable,
-                    CachedMeeting
-                  >(db, table, e),
+                  BaseReferences<_$AppDatabase, $CachedMeetingsTable, CachedMeeting>(db, table, e),
                 ),
               )
               .toList(),
@@ -7747,46 +6895,40 @@ typedef $$CachedMeetingsTableProcessedTableManager =
       $$CachedMeetingsTableAnnotationComposer,
       $$CachedMeetingsTableCreateCompanionBuilder,
       $$CachedMeetingsTableUpdateCompanionBuilder,
-      (
-        CachedMeeting,
-        BaseReferences<_$AppDatabase, $CachedMeetingsTable, CachedMeeting>,
-      ),
+      (CachedMeeting, BaseReferences<_$AppDatabase, $CachedMeetingsTable, CachedMeeting>),
       CachedMeeting,
       PrefetchHooks Function()
     >;
-typedef $$PendingSyncOpsTableCreateCompanionBuilder =
-    PendingSyncOpsCompanion Function({
-      Value<int> id,
-      required String idempotencyKey,
-      required String groupId,
-      required String entityType,
-      required String localEntityId,
-      required String endpoint,
-      required String httpMethod,
-      required String payloadJson,
-      Value<String> status,
-      Value<int> retryCount,
-      Value<String?> lastError,
-      Value<DateTime> createdAt,
-    });
-typedef $$PendingSyncOpsTableUpdateCompanionBuilder =
-    PendingSyncOpsCompanion Function({
-      Value<int> id,
-      Value<String> idempotencyKey,
-      Value<String> groupId,
-      Value<String> entityType,
-      Value<String> localEntityId,
-      Value<String> endpoint,
-      Value<String> httpMethod,
-      Value<String> payloadJson,
-      Value<String> status,
-      Value<int> retryCount,
-      Value<String?> lastError,
-      Value<DateTime> createdAt,
-    });
+typedef $$PendingSyncOpsTableCreateCompanionBuilder = PendingSyncOpsCompanion Function({
+  Value<int> id,
+  required String idempotencyKey,
+  required String groupId,
+  required String entityType,
+  required String localEntityId,
+  required String endpoint,
+  required String httpMethod,
+  required String payloadJson,
+  Value<String> status,
+  Value<int> retryCount,
+  Value<String?> lastError,
+  Value<DateTime> createdAt,
+});
+typedef $$PendingSyncOpsTableUpdateCompanionBuilder = PendingSyncOpsCompanion Function({
+  Value<int> id,
+  Value<String> idempotencyKey,
+  Value<String> groupId,
+  Value<String> entityType,
+  Value<String> localEntityId,
+  Value<String> endpoint,
+  Value<String> httpMethod,
+  Value<String> payloadJson,
+  Value<String> status,
+  Value<int> retryCount,
+  Value<String?> lastError,
+  Value<DateTime> createdAt,
+});
 
-class $$PendingSyncOpsTableFilterComposer
-    extends Composer<_$AppDatabase, $PendingSyncOpsTable> {
+class $$PendingSyncOpsTableFilterComposer extends Composer<_$AppDatabase, $PendingSyncOpsTable> {
   $$PendingSyncOpsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7794,69 +6936,44 @@ class $$PendingSyncOpsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idempotencyKey => $composableBuilder(
-    column: $table.idempotencyKey,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idempotencyKey =>
+      $composableBuilder(column: $table.idempotencyKey, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get entityType =>
+      $composableBuilder(column: $table.entityType, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get localEntityId => $composableBuilder(
-    column: $table.localEntityId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get localEntityId =>
+      $composableBuilder(column: $table.localEntityId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get endpoint => $composableBuilder(
-    column: $table.endpoint,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get endpoint =>
+      $composableBuilder(column: $table.endpoint, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get httpMethod => $composableBuilder(
-    column: $table.httpMethod,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get httpMethod =>
+      $composableBuilder(column: $table.httpMethod, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get payloadJson =>
+      $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get retryCount => $composableBuilder(
-    column: $table.retryCount,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get retryCount =>
+      $composableBuilder(column: $table.retryCount, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$PendingSyncOpsTableOrderingComposer
-    extends Composer<_$AppDatabase, $PendingSyncOpsTable> {
+class $$PendingSyncOpsTableOrderingComposer extends Composer<_$AppDatabase, $PendingSyncOpsTable> {
   $$PendingSyncOpsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7864,65 +6981,45 @@ class $$PendingSyncOpsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get idempotencyKey => $composableBuilder(
     column: $table.idempotencyKey,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get groupId => $composableBuilder(
-    column: $table.groupId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get entityType =>
+      $composableBuilder(column: $table.entityType, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get localEntityId => $composableBuilder(
     column: $table.localEntityId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get endpoint => $composableBuilder(
-    column: $table.endpoint,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get endpoint =>
+      $composableBuilder(column: $table.endpoint, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get httpMethod => $composableBuilder(
-    column: $table.httpMethod,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get httpMethod =>
+      $composableBuilder(column: $table.httpMethod, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get payloadJson =>
+      $composableBuilder(column: $table.payloadJson, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get retryCount => $composableBuilder(
-    column: $table.retryCount,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get retryCount =>
+      $composableBuilder(column: $table.retryCount, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastError => $composableBuilder(
-    column: $table.lastError,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
 class $$PendingSyncOpsTableAnnotationComposer
@@ -7934,47 +7031,34 @@ class $$PendingSyncOpsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
-    column: $table.idempotencyKey,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get idempotencyKey =>
+      $composableBuilder(column: $table.idempotencyKey, builder: (column) => column);
 
   GeneratedColumn<String> get groupId =>
       $composableBuilder(column: $table.groupId, builder: (column) => column);
 
-  GeneratedColumn<String> get entityType => $composableBuilder(
-    column: $table.entityType,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get entityType =>
+      $composableBuilder(column: $table.entityType, builder: (column) => column);
 
-  GeneratedColumn<String> get localEntityId => $composableBuilder(
-    column: $table.localEntityId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get localEntityId =>
+      $composableBuilder(column: $table.localEntityId, builder: (column) => column);
 
   GeneratedColumn<String> get endpoint =>
       $composableBuilder(column: $table.endpoint, builder: (column) => column);
 
-  GeneratedColumn<String> get httpMethod => $composableBuilder(
-    column: $table.httpMethod,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get httpMethod =>
+      $composableBuilder(column: $table.httpMethod, builder: (column) => column);
 
-  GeneratedColumn<String> get payloadJson => $composableBuilder(
-    column: $table.payloadJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get payloadJson =>
+      $composableBuilder(column: $table.payloadJson, builder: (column) => column);
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<int> get retryCount => $composableBuilder(
-    column: $table.retryCount,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get retryCount =>
+      $composableBuilder(column: $table.retryCount, builder: (column) => column);
 
   GeneratedColumn<String> get lastError =>
       $composableBuilder(column: $table.lastError, builder: (column) => column);
@@ -7994,17 +7078,12 @@ class $$PendingSyncOpsTableTableManager
           $$PendingSyncOpsTableAnnotationComposer,
           $$PendingSyncOpsTableCreateCompanionBuilder,
           $$PendingSyncOpsTableUpdateCompanionBuilder,
-          (
-            PendingSyncOp,
-            BaseReferences<_$AppDatabase, $PendingSyncOpsTable, PendingSyncOp>,
-          ),
+          (PendingSyncOp, BaseReferences<_$AppDatabase, $PendingSyncOpsTable, PendingSyncOp>),
           PendingSyncOp,
           PrefetchHooks Function()
         > {
-  $$PendingSyncOpsTableTableManager(
-    _$AppDatabase db,
-    $PendingSyncOpsTable table,
-  ) : super(
+  $$PendingSyncOpsTableTableManager(_$AppDatabase db, $PendingSyncOpsTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
@@ -8074,11 +7153,7 @@ class $$PendingSyncOpsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$PendingSyncOpsTable, PendingSyncOp>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $PendingSyncOpsTable,
-                    PendingSyncOp
-                  >(db, table, e),
+                  BaseReferences<_$AppDatabase, $PendingSyncOpsTable, PendingSyncOp>(db, table, e),
                 ),
               )
               .toList(),
@@ -8097,10 +7172,7 @@ typedef $$PendingSyncOpsTableProcessedTableManager =
       $$PendingSyncOpsTableAnnotationComposer,
       $$PendingSyncOpsTableCreateCompanionBuilder,
       $$PendingSyncOpsTableUpdateCompanionBuilder,
-      (
-        PendingSyncOp,
-        BaseReferences<_$AppDatabase, $PendingSyncOpsTable, PendingSyncOp>,
-      ),
+      (PendingSyncOp, BaseReferences<_$AppDatabase, $PendingSyncOpsTable, PendingSyncOp>),
       PendingSyncOp,
       PrefetchHooks Function()
     >;
@@ -8134,8 +7206,7 @@ class $AppDatabaseManager {
 @ProviderFor(appDatabase)
 final appDatabaseProvider = AppDatabaseProvider._();
 
-final class AppDatabaseProvider
-    extends $FunctionalProvider<AppDatabase, AppDatabase, AppDatabase>
+final class AppDatabaseProvider extends $FunctionalProvider<AppDatabase, AppDatabase, AppDatabase>
     with $Provider<AppDatabase> {
   AppDatabaseProvider._()
     : super(

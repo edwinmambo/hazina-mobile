@@ -12,8 +12,7 @@ part of 'dio_client.dart';
 @ProviderFor(dioClient)
 final dioClientProvider = DioClientProvider._();
 
-final class DioClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
-    with $Provider<Dio> {
+final class DioClientProvider extends $FunctionalProvider<Dio, Dio, Dio> with $Provider<Dio> {
   DioClientProvider._()
     : super(
         from: null,
@@ -30,8 +29,7 @@ final class DioClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
 
   @$internal
   @override
-  $ProviderElement<Dio> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<Dio> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
   Dio create(Ref ref) {
@@ -40,10 +38,7 @@ final class DioClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(Dio value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Dio>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<Dio>(value));
   }
 }
 

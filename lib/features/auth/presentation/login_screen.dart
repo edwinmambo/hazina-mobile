@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/core/network/dio_client.dart';
 import 'package:flutter_starter/core/storage/prefs_provider.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
+import 'package:flutter_starter/shared/widgets/hazina_branding.dart';
 import 'package:flutter_starter/shared/widgets/hazina_motion.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,12 +24,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _inviteCtrl = TextEditingController();
   bool _registerMode = false;
 
-  static const _demos = [
-    ('Wanjiku · CHAIR', 'chair@hazina.demo'),
-    ('Brian · Asst CHAIR', 'brian@hazina.demo'),
-    ('Otieno · TREASURER', 'treasurer@hazina.demo'),
-    ('Amina · SECRETARY', 'secretary@hazina.demo'),
-    ('Kamau · MEMBER', 'kamau@hazina.demo'),
+  static const List<(String, String, IconData)> _demos = [
+    ('Wanjiku · CHAIR', 'chair@hazina.demo', Icons.verified_user_outlined),
+    ('Brian · Asst CHAIR', 'brian@hazina.demo', Icons.shield_outlined),
+    ('Otieno · TREASURER', 'treasurer@hazina.demo', Icons.account_balance_wallet_outlined),
+    ('Amina · SECRETARY', 'secretary@hazina.demo', Icons.edit_note_rounded),
+    ('Kamau · MEMBER', 'kamau@hazina.demo', Icons.person_outline_rounded),
   ];
 
   @override
@@ -111,42 +112,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: ListView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
               shrinkWrap: true,
               children: [
                 HazinaFadeSlide(
                   child: Row(
                     children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: colorScheme.primary,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'H',
-                          style: TextStyle(
-                            color: colorScheme.onPrimary,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const Gap(12),
+                      const HazinaLogoMark(size: 48),
+                      const Gap(14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Hazina',
-                              style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                              style: textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: colorScheme.onSurface,
+                              ),
                             ),
                             Text(
                               'Chama, Merry-Go-Round & Group Savings',
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -155,25 +144,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       IconButton(
                         tooltip: 'Configure API Server URL',
                         onPressed: () => unawaited(_openServerUrlDialog()),
-                        icon: const Icon(Icons.dns_outlined),
+                        icon: Icon(Icons.dns_outlined, color: colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
                 ),
-                const Gap(24),
+                const Gap(26),
                 HazinaFadeSlide(
                   index: 1,
                   child: Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(22),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
                             _registerMode ? 'Create your Hazina account' : 'Sign in to your Chama',
-                            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colorScheme.onSurface,
+                            ),
                           ),
-                          const Gap(16),
+                          const Gap(18),
                           if (auth.errorMessage != null) ...[
                             Container(
                               padding: const EdgeInsets.all(12),
@@ -183,7 +175,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               child: Text(
                                 auth.errorMessage!,
-                                style: TextStyle(color: colorScheme.onErrorContainer, fontSize: 13),
+                                style: TextStyle(
+                                  color: colorScheme.onErrorContainer,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                             const Gap(16),
@@ -225,22 +221,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ),
                           ],
-                          const Gap(18),
-                          FilledButton(
-                            onPressed: auth.isBusy ? null : () => unawaited(_submit()),
-                            child: Text(
-                              auth.isBusy
-                                  ? 'Authenticating...'
-                                  : (_registerMode ? 'Create Account' : 'Sign In'),
+                          const Gap(20),
+                          SizedBox(
+                            height: 54,
+                            child: FilledButton(
+                              onPressed: auth.isBusy ? null : () => unawaited(_submit()),
+                              child: Text(
+                                auth.isBusy
+                                    ? 'Authenticating...'
+                                    : (_registerMode ? 'Create Account' : 'Sign In'),
+                              ),
                             ),
                           ),
-                          const Gap(8),
+                          const Gap(10),
                           TextButton(
                             onPressed: () => setState(() => _registerMode = !_registerMode),
                             child: Text(
                               _registerMode
                                   ? 'Already have an account? Sign In'
                                   : 'New to Hazina? Create Account',
+                              style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
@@ -249,16 +249,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
                 if (!_registerMode) ...[
-                  const Gap(18),
+                  const Gap(22),
                   HazinaFadeSlide(
                     index: 2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Quick Demo Accounts:',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                          'Quick Demo Accounts',
+                          style: textTheme.labelLarge?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const Gap(10),
@@ -266,16 +267,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            for (final (label, email) in _demos)
-                              ActionChip(
-                                label: Text(label, style: const TextStyle(fontSize: 12)),
-                                onPressed: auth.isBusy
-                                    ? null
-                                    : () {
-                                        _identifierCtrl.text = email;
-                                        _passwordCtrl.text = 'Hazina#2026';
-                                        unawaited(_submit());
-                                      },
+                            for (final (label, email, icon) in _demos)
+                              Material(
+                                color: colorScheme.surfaceContainerLowest,
+                                shape: StadiumBorder(
+                                  side: BorderSide(color: colorScheme.outline, width: 1.2),
+                                ),
+                                child: InkWell(
+                                  customBorder: const StadiumBorder(),
+                                  onTap: auth.isBusy
+                                      ? null
+                                      : () {
+                                          _identifierCtrl.text = email;
+                                          _passwordCtrl.text = 'Hazina#2026';
+                                          unawaited(_submit());
+                                        },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 13,
+                                      vertical: 9,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(icon, size: 16, color: colorScheme.primary),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          label,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: colorScheme.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                           ],
                         ),

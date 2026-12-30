@@ -484,12 +484,17 @@ class ChamaSetupRepository {
     required String ruleId,
     required String slotId,
     String? amount,
+    String? transactionFee,
   }) async {
+    final cleanFee = (transactionFee == null || transactionFee.trim().isEmpty)
+        ? null
+        : sanitizeMoneyInput(transactionFee);
     await _dio.post<Map<String, dynamic>>(
       '/groups/$groupId/rules/$ruleId/slots/$slotId/payout',
       data: {
         'idempotencyKey': generateUuidV4(),
         if (amount != null && amount.isNotEmpty) 'amount': sanitizeMoneyInput(amount),
+        if (cleanFee != null && cleanFee != '0.00') 'transactionFee': cleanFee,
       },
     );
     await _ref.read(syncControllerProvider.notifier).syncNow();
@@ -510,6 +515,11 @@ class ChamaSetupRepository {
       '/groups/$groupId/members/$membershipId/role',
       data: {'role': role, 'isAssistant': isAssistant},
     );
+    await _ref.read(syncControllerProvider.notifier).syncNow();
+  }
+
+  Future<void> removeMember({required String groupId, required String membershipId}) async {
+    await _dio.delete<Map<String, dynamic>>('/groups/$groupId/members/$membershipId');
     await _ref.read(syncControllerProvider.notifier).syncNow();
   }
 

@@ -13,12 +13,7 @@ part of 'chama_setup_repository.dart';
 final chamaSetupRepositoryProvider = ChamaSetupRepositoryProvider._();
 
 final class ChamaSetupRepositoryProvider
-    extends
-        $FunctionalProvider<
-          ChamaSetupRepository,
-          ChamaSetupRepository,
-          ChamaSetupRepository
-        >
+    extends $FunctionalProvider<ChamaSetupRepository, ChamaSetupRepository, ChamaSetupRepository>
     with $Provider<ChamaSetupRepository> {
   ChamaSetupRepositoryProvider._()
     : super(
@@ -36,9 +31,8 @@ final class ChamaSetupRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<ChamaSetupRepository> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<ChamaSetupRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
   ChamaSetupRepository create(Ref ref) {
@@ -54,5 +48,4 @@ final class ChamaSetupRepositoryProvider
   }
 }
 
-String _$chamaSetupRepositoryHash() =>
-    r'ea8da995c82a16fb6ae3150d7fc97b28cded774e';
+String _$chamaSetupRepositoryHash() => r'ea8da995c82a16fb6ae3150d7fc97b28cded774e';

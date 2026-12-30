@@ -8,13 +8,15 @@ import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/setup/data/chama_setup_repository.dart';
-import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
+import 'package:flutter_starter/shared/widgets/hazina_branding.dart';
 import 'package:flutter_starter/shared/widgets/hazina_motion.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Translated directly from Stitch `SelfPromptContribute.html`, with progressive
-/// loan request & Treasurer offline cash recording below when applicable.
+/// Polished Contribute & Actions screen:
+/// - Multi-select published contribution pots (select 1, 2, or all active pots -> auto-sums KES!)
+/// - Chair-published optional pots require explicit "Accept & Join Pot" before contributing
+/// - Giant 56px primary M-Pesa payment button + Island-style notifications
 class QuickActionsScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -30,7 +32,11 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
 
   final _cashAmtCtrl = TextEditingController(text: '1000');
   final _cashRefCtrl = TextEditingController();
-  String? _selectedRuleId;
+
+  final Set<String> _selectedRuleIds = <String>{};
+  bool _initializedDefaultSelection = false;
+  bool _isCustomMode = false;
+
   String? _selectedCashRuleId;
   String? _selectedMemberId;
   String _selectedMethod = 'CASH';
@@ -49,86 +55,180 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     super.dispose();
   }
 
-  void _notify(String message) {
+  void _notify(String title, {String? subtitle, bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    HazinaIslandNotification.show(context, title: title, subtitle: subtitle, isError: isError);
   }
 
-  void _selectPotOption(RulePotItem? rule, {bool isCustom = false}) {
+  void _recalculateSelectedTotal(List<RulePotItem> participatingRules) {
+    final chosen = participatingRules.where((r) => _selectedRuleIds.contains(r.id)).toList();
+    if (chosen.isEmpty) return;
+    var sum = 0.0;
+    for (final r in chosen) {
+      sum += double.tryParse(r.amount) ?? 0;
+    }
+    _mpesaAmtCtrl.text = sum.toStringAsFixed(0);
+  }
+
+  void _togglePotSelection(RulePotItem rule, List<RulePotItem> participatingRules) {
     setState(() {
-      if (isCustom) {
-        _selectedRuleId = 'CUSTOM';
-        _mpesaAmtCtrl.clear();
-      } else if (rule != null) {
-        _selectedRuleId = rule.id;
-        final parsed = double.tryParse(rule.amount) ?? 1000;
-        _mpesaAmtCtrl.text = parsed.toStringAsFixed(0);
+      _isCustomMode = false;
+      if (_selectedRuleIds.contains(rule.id)) {
+        if (_selectedRuleIds.length > 1) {
+          _selectedRuleIds.remove(rule.id);
+        }
+      } else {
+        _selectedRuleIds.add(rule.id);
       }
+      _recalculateSelectedTotal(participatingRules);
     });
+  }
+
+  void _selectAllPots(List<RulePotItem> participatingRules) {
+    setState(() {
+      _isCustomMode = false;
+      _selectedRuleIds
+        ..clear()
+        ..addAll(participatingRules.map((r) => r.id));
+      _recalculateSelectedTotal(participatingRules);
+    });
+  }
+
+  void _enableCustomContribution() {
+    setState(() {
+      _isCustomMode = true;
+      _selectedRuleIds.clear();
+      _mpesaAmtCtrl.clear();
+    });
+  }
+
+  Future<void> _acceptPublishedOptionalPot(String groupId, RulePotItem rule) async {
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(chamaSetupRepositoryProvider)
+          .toggleRuleOptIn(groupId: groupId, ruleId: rule.id, optIn: true);
+      setState(() {
+        _isCustomMode = false;
+        _selectedRuleIds.add(rule.id);
+      });
+      _notify(
+        'Accepted "${rule.name}"!',
+        subtitle: 'You can now include it in your M-Pesa contributions',
+      );
+    } on Object catch (e) {
+      _notify(ChamaSetupRepository.extractError(e, 'Could not accept pot'), isError: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _payViaMpesa({
     required String groupId,
     required String membershipId,
     required String memberName,
-    RulePotItem? activeRule,
+    required List<RulePotItem> selectedRules,
   }) async {
-    final cleaned = sanitizeMoneyInput(_mpesaAmtCtrl.text);
-    if (cleaned == '0.00') {
-      _notify('Enter a valid KES amount to contribute');
+    final cleanedTotal = sanitizeMoneyInput(_mpesaAmtCtrl.text);
+    if (cleanedTotal == '0.00') {
+      _notify('Enter a valid KES amount to contribute', isError: true);
       return;
     }
 
-    final category = activeRule == null
-        ? 'MONTHLY_DUES'
-        : (activeRule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES');
-
     setState(() => _busy = true);
     try {
-      await ref
-          .read(chamaSetupRepositoryProvider)
-          .promptSelfContribution(
+      // Multi-pot checkout: if 2+ pots are selected and user kept the summed total (or custom split),
+      // post each selected pot accurately to its dedicated pot ledger!
+      if (!_isCustomMode && selectedRules.length > 1) {
+        for (final rule in selectedRules) {
+          final category = rule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES';
+          await _submitOrQueueSingleContribution(
             groupId: groupId,
-            amount: cleaned,
-            ruleId: activeRule?.id,
+            membershipId: membershipId,
+            memberName: memberName,
+            amount: sanitizeMoneyInput(rule.amount),
             category: category,
+            ruleId: rule.id,
           );
-      _notify(
-        activeRule != null
-            ? 'M-Pesa payment posted to "${activeRule.name}"!'
-            : 'M-Pesa STK payment posted to Chama ledger!',
-      );
-    } on DioException catch (e) {
-      final isOfflineErr =
-          e.response == null ||
-          e.type == DioExceptionType.connectionError ||
-          e.type == DioExceptionType.connectionTimeout;
-      if (isOfflineErr) {
-        await ref
-            .read(syncControllerProvider.notifier)
-            .queueManualContribution(
-              groupId: groupId,
-              membershipId: membershipId,
-              memberName: memberName,
-              amount: cleaned,
-              category: category,
-              ruleId: activeRule?.id,
-              paymentMethod: 'MPESA',
-            );
-        _notify('Queued offline — will sync automatically when online!');
+        }
+        _notify(
+          'Contributed to ${selectedRules.length} pots!',
+          subtitle: 'Total KES $cleanedTotal posted via M-Pesa',
+        );
       } else {
-        _notify(ChamaSetupRepository.extractError(e, 'Could not complete M-Pesa prompt'));
+        final singleRule = _isCustomMode ? null : selectedRules.firstOrNull;
+        final category = singleRule == null
+            ? 'MONTHLY_DUES'
+            : (singleRule.isMerryGoRound ? 'MERRY_GO_ROUND' : 'MONTHLY_DUES');
+        final queuedOffline = await _submitOrQueueSingleContribution(
+          groupId: groupId,
+          membershipId: membershipId,
+          memberName: memberName,
+          amount: cleanedTotal,
+          category: category,
+          ruleId: singleRule?.id,
+        );
+        _notify(
+          queuedOffline
+              ? 'Saved offline — will send automatically'
+              : (singleRule != null
+                    ? 'Paid into "${singleRule.name}"!'
+                    : 'M-Pesa contribution posted!'),
+          subtitle: 'KES $cleanedTotal',
+        );
       }
     } on Object catch (e) {
-      _notify(ChamaSetupRepository.extractError(e, 'Could not complete M-Pesa prompt'));
+      _notify(
+        ChamaSetupRepository.extractError(e, 'Could not complete M-Pesa prompt'),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  Future<bool> _submitOrQueueSingleContribution({
+    required String groupId,
+    required String membershipId,
+    required String memberName,
+    required String amount,
+    required String category,
+    String? ruleId,
+  }) async {
+    try {
+      await ref
+          .read(chamaSetupRepositoryProvider)
+          .promptSelfContribution(
+            groupId: groupId,
+            amount: amount,
+            ruleId: ruleId,
+            category: category,
+          );
+      return false;
+    } on DioException catch (e) {
+      final isOfflineErr =
+          e.response == null ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout;
+      if (!isOfflineErr) rethrow;
+      await ref
+          .read(syncControllerProvider.notifier)
+          .queueManualContribution(
+            groupId: groupId,
+            membershipId: membershipId,
+            memberName: memberName,
+            amount: amount,
+            category: category,
+            ruleId: ruleId,
+            paymentMethod: 'MPESA',
+          );
+      return true;
+    }
+  }
+
   Future<void> _requestLoan(String groupId) async {
     if (_loanPurposeCtrl.text.trim().isEmpty) {
-      _notify('Enter loan purpose');
+      _notify('Enter loan purpose first', isError: true);
       return;
     }
     setState(() => _busy = true);
@@ -143,9 +243,9 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
           );
       _loanPurposeCtrl.clear();
       setState(() => _showLoanForm = false);
-      _notify('Loan request submitted for Chair approval');
+      _notify('Loan request sent!', subtitle: 'Awaiting Chairman review');
     } on Object catch (e) {
-      _notify(ChamaSetupRepository.extractError(e, 'Loan request failed'));
+      _notify(ChamaSetupRepository.extractError(e, 'Loan request failed'), isError: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -159,7 +259,7 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
   }) async {
     final cleaned = sanitizeMoneyInput(_cashAmtCtrl.text);
     if (cleaned == '0.00') {
-      _notify('Enter a valid KES amount');
+      _notify('Enter a valid KES amount', isError: true);
       return;
     }
     setState(() => _busy = true);
@@ -180,7 +280,7 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
             externalRef: _cashRefCtrl.text.trim().isEmpty ? null : _cashRefCtrl.text.trim(),
           );
       _cashRefCtrl.clear();
-      _notify('Contribution queued in offline outbox & synced when online!');
+      _notify('Treasurer receipt recorded!', subtitle: '$memberName · KES $cleaned');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -190,6 +290,8 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final active = auth.activeMembership;
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
+
     if (active == null) {
       return const Center(child: Text('Select or set up a Chama first.'));
     }
@@ -198,20 +300,24 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     final rules = ref.watch(groupRulesStreamProvider(active.groupId)).value ?? const [];
-    final participatingRules = rules.where((r) => r.isParticipating).toList();
-    final isCustomSelected = _selectedRuleId == 'CUSTOM' || participatingRules.isEmpty;
-    final effectiveSelfRule = isCustomSelected
-        ? null
-        : (participatingRules.where((r) => r.id == _selectedRuleId).firstOrNull ??
-              participatingRules.firstOrNull);
+    final participatingRules = rules.where((r) => r.isMandatory || r.isParticipating).toList();
+    final unacceptedOptionalRules = rules
+        .where((r) => !r.isMandatory && !r.isParticipating && !r.isOptInLocked)
+        .toList();
 
-    // Sync default initial amount on first render when rules load
-    if (_selectedRuleId == null && effectiveSelfRule != null) {
-      final amt = (double.tryParse(effectiveSelfRule.amount) ?? 1000).toStringAsFixed(0);
-      if (_mpesaAmtCtrl.text == '1000' && amt != '1000') {
+    // Remove stale IDs if group changed and initialize first pot once
+    _selectedRuleIds.removeWhere((id) => !participatingRules.any((r) => r.id == id));
+    if (!_isCustomMode && _selectedRuleIds.isEmpty && participatingRules.isNotEmpty) {
+      _selectedRuleIds.add(participatingRules.first.id);
+      if (!_initializedDefaultSelection) {
+        _initializedDefaultSelection = true;
+        final amt = (double.tryParse(participatingRules.first.amount) ?? 1000).toStringAsFixed(0);
         _mpesaAmtCtrl.text = amt;
       }
     }
+
+    final selectedRules = participatingRules.where((r) => _selectedRuleIds.contains(r.id)).toList();
+    final isCustomSelected = _isCustomMode || participatingRules.isEmpty;
 
     final members = ref.watch(groupMembersStreamProvider(active.groupId)).value ?? const [];
     final effectiveMemberId =
@@ -228,69 +334,179 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     final canRecordTreasurerCash = active.isTreasurer || (active.isChair && members.length <= 1);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: EdgeInsets.fromLTRB(18, 18, 18, bottomSafe + 36),
       children: [
-        // Step 1: Choose contribution pot (Exact Stitch SelfPromptContribute.html)
+        // Step 1: Multi-Select Published Contribution Pots
         HazinaFadeSlide(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '1. Choose contribution pot',
-                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '1. Select contribution pot(s)',
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  if (participatingRules.length > 1)
+                    TextButton(
+                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                      onPressed: () => _selectAllPots(participatingRules),
+                      child: Text(
+                        _selectedRuleIds.length == participatingRules.length
+                            ? 'All ${participatingRules.length} selected'
+                            : 'Select All (${participatingRules.length})',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                ],
               ),
-              const Gap(12),
+              Text(
+                participatingRules.length > 1
+                    ? 'Tap one or multiple pots published by your Chair to pay together.'
+                    : 'Choose a published Chama pot below.',
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+              const Gap(14),
               for (final r in participatingRules)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _StitchPotRadioCard(
+                  child: _StitchPotMultiSelectCard(
                     title: '${r.name} · ${formatKes(r.amount, currency: active.currency)}',
-                    subtitle: '${r.isMandatory ? 'Mandatory' : 'Optional'} · ${r.displayFrequency}',
-                    selected: !isCustomSelected && effectiveSelfRule?.id == r.id,
-                    onTap: () => _selectPotOption(r),
+                    subtitle:
+                        '${r.isMandatory ? 'Mandatory' : 'Accepted Optional'} · ${r.displayFrequency}',
+                    selected: !isCustomSelected && _selectedRuleIds.contains(r.id),
+                    onTap: () => _togglePotSelection(r, participatingRules),
                   ),
                 ),
-              _StitchPotRadioCard(
-                title: 'Custom',
-                subtitle: 'Enter any KES amount',
+              _StitchPotMultiSelectCard(
+                title: 'Custom Amount',
+                subtitle: 'Contribute an open KES amount to general savings',
                 selected: isCustomSelected,
-                onTap: () => _selectPotOption(null, isCustom: true),
+                isRadioStyle: true,
+                onTap: _enableCustomContribution,
               ),
             ],
           ),
         ),
-        const Gap(22),
 
-        // Step 2: Confirm KES amount (Exact Stitch SelfPromptContribute.html)
+        // Chair-published Optional Pots awaiting member acceptance
+        if (unacceptedOptionalRules.isNotEmpty) ...[
+          const Gap(18),
+          HazinaFadeSlide(
+            index: 1,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Optional Pots Published by Chair',
+                      style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const Gap(4),
+                    Text(
+                      'Accept an optional pot to join its schedule and contribute.',
+                      style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
+                    const Gap(12),
+                    for (final opt in unacceptedOptionalRules)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    opt.name,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${formatKes(opt.amount, currency: active.currency)} · ${opt.displayFrequency}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            FilledButton.tonal(
+                              onPressed: _busy
+                                  ? null
+                                  : () =>
+                                        unawaited(_acceptPublishedOptionalPot(active.groupId, opt)),
+                              child: const Text('Accept Pot'),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+
+        const Gap(24),
+
+        // Step 2: Confirm KES Amount + Giant M-Pesa Action Button
         HazinaFadeSlide(
-          index: 1,
+          index: 2,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '2. Confirm KES amount',
-                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '2. Confirm KES amount',
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  if (!isCustomSelected && selectedRules.length > 1)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${selectedRules.length} pots combined',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: colorScheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const Gap(12),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Amount to contribute',
+                        'Total amount to contribute',
                         style: textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const Gap(8),
+                      const Gap(10),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: colorScheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: colorScheme.outlineVariant),
                         ),
                         child: Row(
@@ -298,8 +514,8 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                             Text(
                               active.currency,
                               style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
                                 color: colorScheme.onSurfaceVariant,
                               ),
                             ),
@@ -307,9 +523,10 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                             Expanded(
                               child: TextField(
                                 controller: _mpesaAmtCtrl,
+                                readOnly: !isCustomSelected && selectedRules.length > 1,
                                 keyboardType: TextInputType.number,
                                 style: const TextStyle(
-                                  fontSize: 30,
+                                  fontSize: 32,
                                   fontWeight: FontWeight.w800,
                                   fontFeatures: AppTheme.tabularFigures,
                                 ),
@@ -336,13 +553,14 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                             'M-Pesa STK Push to',
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             auth.user?.phone ?? '+254 7XX XXX XXX',
                             style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
                               fontFeatures: AppTheme.tabularFigures,
                             ),
                           ),
@@ -352,9 +570,10 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                   ),
                 ),
               ),
-              const Gap(18),
+              const Gap(20),
               SizedBox(
                 width: double.infinity,
+                height: 56,
                 child: FilledButton.icon(
                   onPressed: _busy
                       ? null
@@ -363,41 +582,39 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                             groupId: active.groupId,
                             membershipId: active.membershipId,
                             memberName: auth.user?.fullName ?? 'You',
-                            activeRule: effectiveSelfRule,
+                            selectedRules: selectedRules,
                           ),
                         ),
-                  icon: const Icon(Icons.send_to_mobile_rounded, size: 19),
-                  label: Text(_busy ? 'Sending Prompt...' : 'Prompt M-Pesa Payment'),
-                ),
-              ),
-              const Gap(8),
-              Center(
-                child: Text(
-                  'Works offline-first: queues if signal is low and syncs automatically.',
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                  icon: const Icon(Icons.send_to_mobile_rounded, size: 21),
+                  label: Text(
+                    _busy
+                        ? 'Sending M-Pesa Prompt...'
+                        : (!isCustomSelected && selectedRules.length > 1
+                              ? 'Prompt M-Pesa (${selectedRules.length} Pots)'
+                              : 'Prompt M-Pesa Payment'),
+                  ),
                 ),
               ),
             ],
           ),
         ),
 
-        // Progressive Extras (Loan Request when enabled, Chair Setup, Treasurer Cash Desk)
-        if (active.enableLoans || active.isChair || canRecordTreasurerCash) ...[
-          const Gap(26),
+        // Progressive Extras (Loan Request when enabled, Treasurer Cash Desk)
+        if (active.enableLoans || canRecordTreasurerCash) ...[
+          const Gap(28),
           Divider(height: 1, color: colorScheme.outlineVariant),
-          const Gap(18),
+          const Gap(20),
         ],
 
         if (active.enableLoans)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 14),
             child: Card(
               child: AnimatedSize(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOutCubic,
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -410,7 +627,7 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                             const Expanded(
                               child: Text(
                                 'Request a Chama Loan',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
                               ),
                             ),
                             Icon(
@@ -424,7 +641,6 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                         Row(
                           children: [
                             Expanded(
-                              flex: 2,
                               child: TextField(
                                 controller: _loanAmtCtrl,
                                 keyboardType: TextInputType.number,
@@ -436,7 +652,7 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                               child: TextField(
                                 controller: _loanTermCtrl,
                                 keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(labelText: 'Months'),
+                                decoration: const InputDecoration(labelText: 'Term (Months)'),
                               ),
                             ),
                           ],
@@ -444,14 +660,18 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                         const Gap(10),
                         TextField(
                           controller: _loanPurposeCtrl,
-                          decoration: const InputDecoration(labelText: 'Purpose'),
+                          decoration: const InputDecoration(
+                            labelText: 'Purpose',
+                            hintText: 'e.g. School fees / Business stock',
+                          ),
                         ),
-                        const Gap(12),
+                        const Gap(14),
                         SizedBox(
                           width: double.infinity,
-                          child: OutlinedButton(
+                          height: 52,
+                          child: FilledButton(
                             onPressed: _busy ? null : () => unawaited(_requestLoan(active.groupId)),
-                            child: const Text('Submit Loan Application'),
+                            child: const Text('Submit Loan Request'),
                           ),
                         ),
                       ],
@@ -463,153 +683,132 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
           ),
 
         if (canRecordTreasurerCash)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
-              child: AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      InkWell(
-                        onTap: () => setState(() => _showTreasurerForm = !_showTreasurerForm),
-                        child: Row(
-                          children: [
-                            Icon(Icons.offline_pin_outlined, color: colorScheme.primary),
-                            const Gap(10),
-                            const Expanded(
-                              child: Text(
-                                'Treasurer: Log Cash / Manual Collection',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                            Icon(
-                              _showTreasurerForm
-                                  ? Icons.expand_less_rounded
-                                  : Icons.expand_more_rounded,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (_showTreasurerForm) ...[
-                        const Gap(14),
-                        if (members.isNotEmpty)
-                          DropdownButtonFormField<String>(
-                            isExpanded: true,
-                            initialValue: effectiveMemberId,
-                            decoration: const InputDecoration(labelText: 'Member'),
-                            items: [
-                              for (final m in members)
-                                DropdownMenuItem(
-                                  value: m.id,
-                                  child: Text('${m.fullName} (${m.role})'),
-                                ),
-                            ],
-                            onChanged: (val) => setState(() => _selectedMemberId = val),
-                          ),
-                        if (rules.isNotEmpty) ...[
+          Card(
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      onTap: () => setState(() => _showTreasurerForm = !_showTreasurerForm),
+                      child: Row(
+                        children: [
+                          Icon(Icons.point_of_sale_rounded, color: colorScheme.primary),
                           const Gap(10),
-                          DropdownButtonFormField<String>(
-                            isExpanded: true,
-                            initialValue: effectiveCashRule?.id,
-                            decoration: const InputDecoration(labelText: 'Contribution Pot'),
-                            items: [
-                              for (final r in rules)
-                                DropdownMenuItem(
-                                  value: r.id,
-                                  child: Text('${r.name} (${formatKes(r.amount)})'),
-                                ),
-                            ],
-                            onChanged: (val) {
-                              final chosen = rules.where((r) => r.id == val).firstOrNull;
-                              setState(() {
-                                _selectedCashRuleId = val;
-                                if (chosen != null) {
-                                  _cashAmtCtrl.text = (double.tryParse(chosen.amount) ?? 1000)
-                                      .toStringAsFixed(0);
-                                }
-                              });
-                            },
+                          const Expanded(
+                            child: Text(
+                              'Treasurer: Record Cash / Manual Receipt',
+                              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          Icon(
+                            _showTreasurerForm
+                                ? Icons.expand_less_rounded
+                                : Icons.expand_more_rounded,
                           ),
                         ],
-                        const Gap(10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _cashAmtCtrl,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(labelText: 'Amount (KES)'),
+                      ),
+                    ),
+                    if (_showTreasurerForm) ...[
+                      const Gap(14),
+                      if (members.isNotEmpty)
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: effectiveMemberId,
+                          decoration: const InputDecoration(labelText: 'Member'),
+                          items: [
+                            for (final m in members)
+                              DropdownMenuItem(
+                                value: m.id,
+                                child: Text('${m.fullName} (${m.role})'),
                               ),
-                            ),
-                            const Gap(10),
-                            Expanded(
-                              child: DropdownButtonFormField<String>(
-                                isExpanded: true,
-                                initialValue: _selectedMethod,
-                                decoration: const InputDecoration(labelText: 'Method'),
-                                items: const [
-                                  DropdownMenuItem(value: 'CASH', child: Text('CASH')),
-                                  DropdownMenuItem(value: 'MPESA', child: Text('MPESA')),
-                                  DropdownMenuItem(value: 'BANK_TRANSFER', child: Text('BANK')),
-                                ],
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _selectedMethod = val);
-                                },
-                              ),
-                            ),
                           ],
+                          onChanged: (val) => setState(() => _selectedMemberId = val),
                         ),
+                      if (rules.isNotEmpty) ...[
                         const Gap(10),
-                        TextField(
-                          controller: _cashRefCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Receipt / Reference (optional)',
-                          ),
-                        ),
-                        const Gap(12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => unawaited(
-                                    _logOfflineContribution(
-                                      groupId: active.groupId,
-                                      memberId: effectiveMemberId,
-                                      memberName: effectiveMemberName,
-                                      cashRule: effectiveCashRule,
-                                    ),
-                                  ),
-                            icon: const Icon(Icons.save_alt_rounded, size: 18),
-                            label: const Text('Record & Queue Contribution'),
-                          ),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: effectiveCashRule?.id,
+                          decoration: const InputDecoration(labelText: 'Contribution Pot'),
+                          items: [
+                            for (final r in rules)
+                              DropdownMenuItem(
+                                value: r.id,
+                                child: Text('${r.name} (${formatKes(r.amount)})'),
+                              ),
+                          ],
+                          onChanged: (val) {
+                            final chosen = rules.where((r) => r.id == val).firstOrNull;
+                            setState(() {
+                              _selectedCashRuleId = val;
+                              if (chosen != null) {
+                                _cashAmtCtrl.text = (double.tryParse(chosen.amount) ?? 1000)
+                                    .toStringAsFixed(0);
+                              }
+                            });
+                          },
                         ),
                       ],
+                      const Gap(10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _cashAmtCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(labelText: 'Amount (KES)'),
+                            ),
+                          ),
+                          const Gap(10),
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              isExpanded: true,
+                              initialValue: _selectedMethod,
+                              decoration: const InputDecoration(labelText: 'Method'),
+                              items: const [
+                                DropdownMenuItem(value: 'CASH', child: Text('CASH')),
+                                DropdownMenuItem(value: 'MPESA', child: Text('MPESA')),
+                                DropdownMenuItem(value: 'BANK_TRANSFER', child: Text('BANK')),
+                              ],
+                              onChanged: (val) {
+                                if (val != null) setState(() => _selectedMethod = val);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Gap(10),
+                      TextField(
+                        controller: _cashRefCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Receipt / Reference (optional)',
+                        ),
+                      ),
+                      const Gap(14),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => unawaited(
+                                  _logOfflineContribution(
+                                    groupId: active.groupId,
+                                    memberId: effectiveMemberId,
+                                    memberName: effectiveMemberName,
+                                    cashRule: effectiveCashRule,
+                                  ),
+                                ),
+                          icon: const Icon(Icons.save_alt_rounded, size: 18),
+                          label: const Text('Record Receipt'),
+                        ),
+                      ),
                     ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-        if (active.isChair)
-          Card(
-            child: ListTile(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-              leading: Icon(Icons.tune_rounded, color: colorScheme.primary),
-              title: const Text(
-                'Chama Setup & Rules',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              subtitle: const Text('Adjust contributions, schedules, loans & roles anytime'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => ChamaOnboardingSettingsScreen(groupId: active.groupId),
+                  ],
                 ),
               ),
             ),
@@ -619,22 +818,29 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
   }
 }
 
-class _StitchPotRadioCard extends StatelessWidget {
+class _StitchPotMultiSelectCard extends StatelessWidget {
   const new({
     required this.title,
     required this.subtitle,
     required this.selected,
     required this.onTap,
+    this.isRadioStyle = false,
   });
 
   final String title;
   final String subtitle;
   final bool selected;
   final VoidCallback onTap;
+  final bool isRadioStyle;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final selectedIcon = isRadioStyle
+        ? Icons.radio_button_checked_rounded
+        : Icons.check_circle_rounded;
+    final unselectedIcon = isRadioStyle ? Icons.radio_button_off_rounded : Icons.circle_outlined;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       curve: Curves.easeOutCubic,
@@ -657,19 +863,23 @@ class _StitchPotRadioCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
               Icon(
-                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                selected ? selectedIcon : unselectedIcon,
                 color: selected ? colorScheme.primary : colorScheme.outline,
-                size: 22,
+                size: 23,
               ),
             ],
           ),

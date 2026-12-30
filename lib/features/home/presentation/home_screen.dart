@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
@@ -11,8 +12,9 @@ import 'package:flutter_starter/features/auth/presentation/auth_controller.dart'
 import 'package:flutter_starter/features/home/presentation/pot_transparency_turns_screen.dart';
 import 'package:flutter_starter/features/settings/presentation/privacy_controller.dart';
 import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
+import 'package:flutter_starter/shared/widgets/hazina_branding.dart';
 import 'package:flutter_starter/shared/widgets/hazina_motion.dart';
-import 'package:flutter_starter/shared/widgets/sync_status_badge.dart';
+import 'package:flutter_starter/shared/widgets/hazina_privacy_text.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,46 +46,44 @@ class HomeScreen extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final active = auth.activeMembership;
     final blurred = ref.watch(privacyBlurControllerProvider);
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final brightness = theme.brightness;
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
 
     if (active == null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(22),
           child: HazinaFadeSlide(
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(26),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerLow,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colorScheme.outlineVariant),
-                      ),
-                      child: Icon(Icons.groups_2_rounded, size: 28, color: colorScheme.primary),
-                    ),
-                    const Gap(14),
+                    const HazinaLogoMark(size: 56),
+                    const Gap(16),
                     Text(
                       'Start or Join a Chama',
                       style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                     ),
-                    const Gap(6),
+                    const Gap(8),
                     Text(
-                      'Create a group with your own contribution schedule and rules, or join an existing Chama with an invite code from the top bar.',
+                      'Create a Chama with your own contribution schedule and rules, or tap the top bar to join an existing Chama with an invite code.',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),
-                    const Gap(18),
-                    FilledButton.icon(
-                      onPressed: () => unawaited(_openSetupScreen(context)),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Set Up a New Chama'),
+                    const Gap(22),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: FilledButton.icon(
+                        onPressed: () => unawaited(_openSetupScreen(context)),
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Set Up a New Chama'),
+                      ),
                     ),
                   ],
                 ),
@@ -95,121 +95,209 @@ class HomeScreen extends ConsumerWidget {
     }
 
     final summary = ref.watch(activeMemberSummaryProvider(active.groupId)).value;
+    final overview = ref.watch(activeGroupOverviewProvider(active.groupId)).value;
     final rules = ref.watch(groupRulesStreamProvider(active.groupId)).value ?? const [];
     final contributions =
         ref.watch(groupContributionsStreamProvider(active.groupId)).value ?? const [];
 
     final featuredRule = rules.firstOrNull;
     final secondaryRules = rules.length > 1 ? rules.sublist(1) : const <RulePotItem>[];
+    final myFullName = (auth.user?.fullName ?? '').trim().toLowerCase();
 
     return RefreshIndicator(
       onRefresh: () => ref.read(syncControllerProvider.notifier).syncNow(),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: EdgeInsets.fromLTRB(18, 18, 18, bottomSafe + 34),
         children: [
-          // 1. Stitch Compact Terracotta Hero Standing Strip
+          // 1. High-Contrast Hero Balance Card with MySafaricom-style Eye Blur Toggle
           HazinaFadeSlide(
             child: Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: colorScheme.primary,
-                borderRadius: BorderRadius.circular(24),
+                gradient: AppTheme.heroGradient(brightness),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(
+                  color: brightness == Brightness.dark
+                      ? const Color(0xFF913B1E)
+                      : AppTheme.terracottaDeep,
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Text(
-                          'Total Contributed',
-                          style: TextStyle(
-                            color: colorScheme.onPrimaryContainer,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const Gap(4),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 150),
-                          child: Text(
-                            formatKes(
-                              summary?.totalEquity ?? '0.00',
-                              currency: active.currency,
-                              blurred: blurred,
-                            ),
-                            key: ValueKey<bool>(blurred),
-                            style: TextStyle(
-                              color: colorScheme.onPrimary,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                              fontFeatures: AppTheme.tabularFigures,
-                            ),
-                          ),
-                        ),
-                        const Gap(4),
-                        Text(
-                          summary?.nextDueDate.isNotEmpty == true
-                              ? 'Next due: ${summary!.nextDueDate}'
-                              : 'Next due: 5th Monthly',
-                          style: TextStyle(color: colorScheme.onPrimaryContainer, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
+                        Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.local_fire_department_rounded,
-                              size: 15,
-                              color: colorScheme.onPrimary,
+                            const Flexible(
+                              child: Text(
+                                'Total Contributed',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Color(0xFFFFE6DF),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${summary?.contributionStreakMonths ?? 0}m streak',
-                              style: TextStyle(
-                                color: colorScheme.onPrimary,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: AppTheme.tabularFigures,
+                            const SizedBox(width: 8),
+                            // MySafaricom-style inline balance privacy blur toggle
+                            Material(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(999),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(999),
+                                onTap: () => unawaited(
+                                  ref.read(privacyBlurControllerProvider.notifier).toggle(),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        blurred
+                                            ? Icons.visibility_rounded
+                                            : Icons.visibility_off_outlined,
+                                        size: 15,
+                                        color: Colors.white,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        blurred ? 'Show' : 'Hide',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                      const Gap(8),
-                      Text(
-                        active.enableLoans ? 'Loans active' : 'Savings only',
-                        style: TextStyle(
-                          color: colorScheme.onPrimaryContainer,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.24),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.local_fire_department_rounded,
+                                size: 15,
+                                color: AppTheme.warmGoldAccent,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${summary?.contributionStreakMonths ?? 0}m streak',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  fontFeatures: AppTheme.tabularFigures,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const Gap(10),
+                  HazinaMoneyText(
+                    amount: summary?.totalEquity ?? '0.00',
+                    currency: active.currency,
+                    blurred: blurred,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 31,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
+                  ),
+                  const Gap(12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          summary?.nextDueDate.isNotEmpty == true
+                              ? 'Next due: ${summary!.nextDueDate}'
+                              : 'Next due: 5th Monthly',
+                          style: const TextStyle(
+                            color: Color(0xFFFFE6DF),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          active.enableLoans ? 'Loans active' : 'Savings only',
+                          style: const TextStyle(
+                            color: AppTheme.warmGoldAccent,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (onJumpToContribute != null) ...[
+                    const Gap(16),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppTheme.terracottaDeep,
+                        ),
+                        onPressed: onJumpToContribute,
+                        icon: const Icon(Icons.send_to_mobile_rounded, size: 18),
+                        label: const Text('Contribute via M-Pesa'),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
 
-          // 2. Stitch Featured Pot Card with Circular Pot Ring & Member Status Strip
-          if (featuredRule != null) ...[
+          // 1B. Treasurer Telemetry & Hidden Transaction Costs Card (Treasurer Only)
+          if (active.isTreasurer) ...[
             const Gap(20),
             HazinaFadeSlide(
               index: 1,
+              child: _TreasurerTelemetryCard(
+                active: active,
+                overview: overview,
+                rules: rules,
+                blurred: blurred,
+              ),
+            ),
+          ],
+
+          // 2. Featured Pot Card with Circular Pot Ring & High-Contrast Member Strip
+          if (featuredRule != null) ...[
+            const Gap(22),
+            HazinaFadeSlide(
+              index: 2,
               child: _FeaturedPotRingCard(
                 rule: featuredRule,
                 currency: active.currency,
@@ -218,12 +306,12 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ] else if (active.isChair) ...[
-            const Gap(20),
+            const Gap(22),
             HazinaFadeSlide(
-              index: 1,
+              index: 2,
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -231,12 +319,12 @@ class HomeScreen extends ConsumerWidget {
                         'Define Your Contribution Rules',
                         style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      const Gap(4),
+                      const Gap(6),
                       Text(
                         'Add a weekly, monthly, yearly, ad-hoc, or custom contribution pot for your members.',
                         style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
-                      const Gap(12),
+                      const Gap(14),
                       OutlinedButton.icon(
                         onPressed: () =>
                             unawaited(_openSetupScreen(context, groupId: active.groupId)),
@@ -250,11 +338,11 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
 
-          // 3. Stitch "Other Active Pots" Interactive Cards
+          // 3. Other Active Pots
           if (secondaryRules.isNotEmpty) ...[
-            const Gap(22),
+            const Gap(24),
             HazinaFadeSlide(
-              index: 2,
+              index: 3,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -267,14 +355,17 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       Text(
                         '${secondaryRules.length} more',
-                        style: textTheme.labelMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
-                  const Gap(10),
+                  const Gap(12),
                   for (final rule in secondaryRules)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: _SecondaryPotInteractiveCard(
                         rule: rule,
                         currency: active.currency,
@@ -287,19 +378,19 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
 
-          // 4. Conditional Active Loan Principal Card (ONLY when Chama offers loans!)
+          // 4. Conditional Active Loan Principal Card
           if (active.enableLoans) ...[
-            const Gap(18),
+            const Gap(20),
             HazinaFadeSlide(
-              index: 3,
+              index: 4,
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(20),
                   child: Row(
                     children: [
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: 46,
+                        height: 46,
                         decoration: BoxDecoration(
                           color: colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(14),
@@ -307,7 +398,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         child: Icon(Icons.account_balance_rounded, color: colorScheme.primary),
                       ),
-                      const Gap(12),
+                      const Gap(14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,15 +407,14 @@ class HomeScreen extends ConsumerWidget {
                               'Active Loan Principal',
                               style: textTheme.labelMedium?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             const Gap(2),
-                            Text(
-                              formatKes(
-                                summary?.activeLoanPrincipal ?? '0.00',
-                                currency: active.currency,
-                                blurred: blurred,
-                              ),
+                            HazinaMoneyText(
+                              amount: summary?.activeLoanPrincipal ?? '0.00',
+                              currency: active.currency,
+                              blurred: blurred,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 fontFeatures: AppTheme.tabularFigures,
@@ -334,10 +424,13 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                       if ((double.tryParse(summary?.unpaidFines ?? '0') ?? 0) > 0)
-                        Chip(
-                          label: Text(
-                            'Fines: ${formatKes(summary!.unpaidFines, blurred: blurred)}',
-                            style: const TextStyle(fontSize: 11),
+                        HazinaPrivacyBlur(
+                          blurred: blurred,
+                          child: Chip(
+                            label: Text(
+                              'Fines: ${formatKes(summary!.unpaidFines, currency: active.currency)}',
+                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                            ),
                           ),
                         ),
                     ],
@@ -347,35 +440,24 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
 
-          // 5. Recent Ledger Activity
-          const Gap(22),
+          // 5. Recent Activity (Clean — zero "Synced" clutter!)
+          const Gap(24),
           HazinaFadeSlide(
-            index: 4,
+            index: 5,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Recent Activity',
-                      style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    if (onJumpToContribute != null)
-                      TextButton.icon(
-                        onPressed: onJumpToContribute,
-                        icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
-                        label: const Text('Contribute'),
-                      ),
-                  ],
+                Text(
+                  'Recent Activity',
+                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                const Gap(8),
+                const Gap(10),
                 if (contributions.isEmpty)
                   Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(20),
                       child: Text(
-                        'No contributions recorded yet — tap Actions below to make your first contribution.',
+                        'No contributions recorded yet — tap Contribute to make your first payment.',
                         style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ),
@@ -391,6 +473,10 @@ class HomeScreen extends ConsumerWidget {
                             item: contributions[i],
                             currency: active.currency,
                             blurred: blurred,
+                            isMine:
+                                contributions[i].id.startsWith('local-') ||
+                                (myFullName.isNotEmpty &&
+                                    contributions[i].memberName.trim().toLowerCase() == myFullName),
                           ),
                         ],
                       ],
@@ -400,6 +486,274 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Dedicated Treasurer Telemetry Card with Collection Velocity, 1-Tap WhatsApp
+/// Broadcast, and a Hidden/Collapsible Transfer Transaction Cost drawer.
+class _TreasurerTelemetryCard extends StatefulWidget {
+  const new({
+    required this.active,
+    required this.overview,
+    required this.rules,
+    required this.blurred,
+  });
+
+  final MobileMembership active;
+  final GroupOverviewItem? overview;
+  final List<RulePotItem> rules;
+  final bool blurred;
+
+  @override
+  State<_TreasurerTelemetryCard> createState() => _TreasurerTelemetryCardState();
+}
+
+class _TreasurerTelemetryCardState extends State<_TreasurerTelemetryCard> {
+  bool _showHiddenCosts = false;
+
+  Future<void> _copyTreasurerBroadcast() async {
+    if (widget.rules.isEmpty) return;
+    final sections = <String>['*${widget.active.groupName} · Treasurer Collection Update*'];
+    for (final r in widget.rules) {
+      if (r.whatsappSummary.trim().isNotEmpty) {
+        sections.add(r.whatsappSummary.trim());
+      } else {
+        sections.add(
+          '• ${r.name}: ${formatKes(r.currentPeriodCollected, currency: widget.active.currency)} / '
+          '${formatKes(r.expectedPerRound, currency: widget.active.currency)}',
+        );
+      }
+    }
+    await Clipboard.setData(ClipboardData(text: sections.join('\n\n')));
+    if (!mounted) return;
+    HazinaIslandNotification.show(
+      context,
+      title: 'Treasurer WhatsApp update copied!',
+      subtitle: 'Ready to paste into your Chama WhatsApp group',
+      icon: Icons.share_rounded,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    var totalExpected = 0.0;
+    var totalCollected = 0.0;
+    var pendingMembers = 0;
+    for (final r in widget.rules) {
+      totalExpected += double.tryParse(r.expectedPerRound) ?? 0;
+      totalCollected += double.tryParse(r.currentPeriodCollected) ?? 0;
+      final peers = (jsonDecode(r.memberContributionsJson) as List<dynamic>)
+          .whereType<Map<String, dynamic>>();
+      pendingMembers += peers
+          .where((p) => p['status'] != 'NOT_OPTED_IN' && p['status'] != 'PAID')
+          .length;
+    }
+    final velocityPct = totalExpected > 0
+        ? ((totalCollected / totalExpected) * 100).clamp(0, 100).round()
+        : 0;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.insights_rounded, size: 20, color: colorScheme.primary),
+                      const Gap(8),
+                      Flexible(
+                        child: Text(
+                          'Treasurer Telemetry',
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (widget.rules.isNotEmpty)
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                      onPressed: () => unawaited(_copyTreasurerBroadcast()),
+                      icon: const Icon(Icons.share_rounded, size: 15),
+                      label: const Text('WhatsApp Report'),
+                    ),
+                ],
+              ),
+            ),
+            const Gap(14),
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colorScheme.outlineVariant),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Liquid Pool',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        HazinaMoneyText(
+                          amount: widget.overview?.poolBalance ?? '0.00',
+                          currency: widget.active.currency,
+                          blurred: widget.blurred,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Gap(10),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colorScheme.outlineVariant),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Collection Rate',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$velocityPct% · $pendingMembers pending',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Gap(12),
+            // Discreet / Hidden Transaction Cost Drawer
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => setState(() => _showHiddenCosts = !_showHiddenCosts),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      _showHiddenCosts ? Icons.visibility_off_outlined : Icons.receipt_long_rounded,
+                      size: 16,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const Gap(6),
+                    Expanded(
+                      child: Text(
+                        _showHiddenCosts
+                            ? 'Hide payout & transfer transaction costs'
+                            : 'View hidden transfer & M-Pesa transaction costs',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _showHiddenCosts ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                      size: 18,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              child: _showHiddenCosts
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: colorScheme.outlineVariant),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Cumulative Transfer & M-Pesa Fees',
+                                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                                  ),
+                                  Text(
+                                    'Logged automatically when disbursing payouts',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            HazinaMoneyText(
+                              amount: widget.overview?.operatingExpenses ?? '0.00',
+                              currency: widget.active.currency,
+                              blurred: widget.blurred,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: colorScheme.primary,
+                                fontFeatures: AppTheme.tabularFigures,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -420,8 +774,10 @@ class _FeaturedPotRingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final brightness = theme.brightness;
 
     final expected = double.tryParse(rule.expectedPerRound) ?? 0;
     final collected = double.tryParse(rule.currentPeriodCollected) ?? 0;
@@ -443,31 +799,27 @@ class _FeaturedPotRingCard extends StatelessWidget {
         ? participatingPeers.length
         : rule.participantCount;
 
-    final (statusLabel, statusBg, statusFg) = switch (rule.myStatus) {
-      'PAID' => ('Paid', AppTheme.successContainer, AppTheme.onSuccessContainer),
-      'PARTIAL' => ('Partial', AppTheme.warningContainer, AppTheme.onWarningContainer),
-      'NOT_OPTED_IN' => (
-        'Not Opted In',
-        colorScheme.surfaceContainerHigh,
-        colorScheme.onSurfaceVariant,
-      ),
-      _ => ('Pending', colorScheme.errorContainer, colorScheme.onErrorContainer),
+    final statusLabel = switch (rule.myStatus) {
+      'PAID' => 'Paid',
+      'PARTIAL' => 'Partial',
+      'NOT_OPTED_IN' => 'Not Joined',
+      _ => 'Pending',
     };
+    final (statusBg, statusFg, statusBorder) = AppTheme.statusColors(rule.myStatus, brightness);
 
     final participationText = rule.isMandatory
-        ? 'Mandatory for All'
-        : (rule.isParticipating ? 'Optional (Opted In)' : 'Optional (Tap to Opt In)');
+        ? 'Mandatory'
+        : (rule.isParticipating ? 'Accepted (Optional)' : 'Optional · Tap to Accept');
 
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: onOpenDetails,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -479,11 +831,17 @@ class _FeaturedPotRingCard extends StatelessWidget {
                           rule.name,
                           style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                         ),
-                        const Gap(3),
-                        Text(
-                          '${formatKes(rule.amount, currency: currency, blurred: blurred)} / '
-                          '${rule.displayFrequency} · $participationText',
-                          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                        const Gap(4),
+                        HazinaPrivacyBlur(
+                          blurred: blurred,
+                          child: Text(
+                            '${formatKes(rule.amount, currency: currency)} / '
+                            '${rule.displayFrequency} · $participationText',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -494,17 +852,21 @@ class _FeaturedPotRingCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: statusBg,
                       borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: statusBorder.withValues(alpha: 0.45)),
                     ),
                     child: Text(
                       statusLabel,
-                      style: TextStyle(color: statusFg, fontSize: 11, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        color: statusFg,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
               ),
               const Gap(18),
 
-              // Circular SVG-style Pot Ring + Standing Metrics
               Row(
                 children: [
                   AnimatedCircularPotRing(
@@ -519,30 +881,42 @@ class _FeaturedPotRingCard extends StatelessWidget {
                       children: [
                         Text(
                           'Group pot collected',
-                          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const Gap(2),
-                        Text(
-                          '${formatKes(rule.currentPeriodCollected, currency: currency, blurred: blurred)} of '
-                          '${formatKes(rule.expectedPerRound, currency: currency, blurred: blurred)}',
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: AppTheme.tabularFigures,
+                        HazinaPrivacyBlur(
+                          blurred: blurred,
+                          child: Text(
+                            '${formatKes(rule.currentPeriodCollected, currency: currency)} of '
+                            '${formatKes(rule.expectedPerRound, currency: currency)}',
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: AppTheme.tabularFigures,
+                            ),
                           ),
                         ),
                         const Gap(10),
                         Text(
                           'My standing',
-                          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const Gap(2),
-                        Text(
-                          '${formatKes(rule.myPeriodContributed, currency: currency, blurred: blurred)} ($statusLabel)',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: rule.myStatus == 'PAID' ? AppTheme.success : colorScheme.primary,
-                            fontFeatures: AppTheme.tabularFigures,
+                        HazinaPrivacyBlur(
+                          blurred: blurred,
+                          child: Text(
+                            '${formatKes(rule.myPeriodContributed, currency: currency)} ($statusLabel)',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: rule.myStatus == 'PAID' ? statusFg : colorScheme.primary,
+                              fontFeatures: AppTheme.tabularFigures,
+                            ),
                           ),
                         ),
                       ],
@@ -551,7 +925,6 @@ class _FeaturedPotRingCard extends StatelessWidget {
                 ],
               ),
 
-              // Peer Status Avatar Strip (matching Stitch MemberHomeOptionB.html)
               if (peers.isNotEmpty) ...[
                 const Gap(16),
                 Divider(height: 1, color: colorScheme.outlineVariant),
@@ -563,14 +936,14 @@ class _FeaturedPotRingCard extends StatelessWidget {
                       'Members this round',
                       style: textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       'See all ${peers.length}',
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
                         color: colorScheme.primary,
                       ),
                     ),
@@ -608,26 +981,14 @@ class _PeerAvatarChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isMe = peer['isMe'] == true;
     final fullName = peer['fullName']?.toString() ?? 'Member';
     final firstName = fullName.split(' ').first;
     final status = peer['status']?.toString() ?? 'PENDING';
 
-    final (bg, fg, border) = switch (status) {
-      'PAID' => (
-        AppTheme.successContainer,
-        AppTheme.onSuccessContainer,
-        isMe ? Border.all(color: AppTheme.success, width: 2) : null,
-      ),
-      'PARTIAL' => (
-        AppTheme.warningContainer,
-        AppTheme.onWarningContainer,
-        Border.all(color: AppTheme.warning, width: 2),
-      ),
-      'NOT_OPTED_IN' => (colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant, null),
-      _ => (colorScheme.errorContainer, colorScheme.onErrorContainer, null),
-    };
+    final (bg, fg, borderColor) = AppTheme.statusColors(status, theme.brightness);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -636,19 +997,27 @@ class _PeerAvatarChip extends StatelessWidget {
           width: 40,
           height: 40,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: bg, shape: BoxShape.circle, border: border),
+          decoration: BoxDecoration(
+            color: bg,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isMe ? fg : borderColor.withValues(alpha: 0.6),
+              width: isMe ? 2 : 1.2,
+            ),
+          ),
           child: Text(
             isMe ? 'You' : _initials(fullName),
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: fg),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         Text(
           isMe ? (status == 'PAID' ? 'Paid' : 'You') : firstName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 11.5,
+            fontWeight: isMe ? FontWeight.w800 : FontWeight.w600,
             color: isMe ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
           ),
         ),
@@ -696,24 +1065,34 @@ class _SecondaryPotInteractiveCard extends StatelessWidget {
                   children: [
                     Text(
                       rule.name,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${formatKes(rule.amount, currency: currency, blurred: blurred)} / '
-                      '${rule.displayFrequency} · '
-                      '${rule.isMandatory ? 'Mandatory for All' : 'Optional'}',
-                      style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      'My standing: ${formatKes(rule.myTotalContributed, currency: currency, blurred: blurred)} · '
-                      'Pot $pct%',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: colorScheme.primary,
-                        fontFeatures: AppTheme.tabularFigures,
+                    HazinaPrivacyBlur(
+                      blurred: blurred,
+                      child: Text(
+                        '${formatKes(rule.amount, currency: currency)} / '
+                        '${rule.displayFrequency} · '
+                        '${rule.isMandatory ? 'Mandatory' : 'Optional'}',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    HazinaPrivacyBlur(
+                      blurred: blurred,
+                      child: Text(
+                        'My standing: ${formatKes(rule.myTotalContributed, currency: currency)} · '
+                        'Pot $pct%',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: colorScheme.primary,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
                       ),
                     ),
                   ],
@@ -729,17 +1108,25 @@ class _SecondaryPotInteractiveCard extends StatelessWidget {
 }
 
 class _RecentContributionRow extends StatelessWidget {
-  const new({required this.item, required this.currency, required this.blurred});
+  const new({
+    required this.item,
+    required this.currency,
+    required this.blurred,
+    required this.isMine,
+  });
 
   final ContributionItem item;
   final String currency;
   final bool blurred;
+  final bool isMine;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final showOwnPending = isMine && item.syncStatus != 'synced';
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       child: Row(
         children: [
           Expanded(
@@ -748,7 +1135,7 @@ class _RecentContributionRow extends StatelessWidget {
               children: [
                 Text(
                   item.memberName,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -761,16 +1148,27 @@ class _RecentContributionRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                formatKes(item.amount, currency: currency, blurred: blurred),
+              HazinaMoneyText(
+                amount: item.amount,
+                currency: currency,
+                blurred: blurred,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
                   fontFeatures: AppTheme.tabularFigures,
                 ),
               ),
-              const SizedBox(height: 4),
-              SyncStatusBadge(status: item.syncStatus),
+              if (showOwnPending) ...[
+                const SizedBox(height: 4),
+                Text(
+                  item.syncStatus == 'failed' ? 'Retry needed' : 'Sending...',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: item.syncStatus == 'failed' ? colorScheme.error : colorScheme.primary,
+                  ),
+                ),
+              ],
             ],
           ),
         ],

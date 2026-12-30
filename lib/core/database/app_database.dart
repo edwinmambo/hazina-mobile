@@ -16,6 +16,7 @@ class CachedGroups extends Table {
   TextColumn get poolBalance => text().withDefault(const Constant('0.00'))();
   TextColumn get totalSavings => text().withDefault(const Constant('0.00'))();
   TextColumn get activeLoansPrincipal => text().withDefault(const Constant('0.00'))();
+  TextColumn get operatingExpenses => text().withDefault(const Constant('0.00'))();
   TextColumn get contributionAmount => text().withDefault(const Constant('1000.00'))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
@@ -148,7 +149,7 @@ class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +178,10 @@ class AppDatabase extends _$AppDatabase {
 
   Stream<List<CachedGroup>> watchGroups() {
     return (select(cachedGroups)..orderBy([(t) => OrderingTerm.asc(t.name)])).watch();
+  }
+
+  Stream<CachedGroup?> watchGroupById(String groupId) {
+    return (select(cachedGroups)..where((t) => t.id.equals(groupId))).watchSingleOrNull();
   }
 
   Future<void> upsertGroups(List<CachedGroupsCompanion> rows) async {

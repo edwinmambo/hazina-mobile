@@ -18,6 +18,28 @@ class SyncOpItem {
   final String? lastError;
 }
 
+class GroupOverviewItem {
+  const new({
+    required this.id,
+    required this.name,
+    required this.currency,
+    required this.poolBalance,
+    required this.totalSavings,
+    required this.activeLoansPrincipal,
+    required this.operatingExpenses,
+    required this.memberCount,
+  });
+
+  final String id;
+  final String name;
+  final String currency;
+  final String poolBalance;
+  final String totalSavings;
+  final String activeLoansPrincipal;
+  final String operatingExpenses;
+  final int memberCount;
+}
+
 class MemberSummaryItem {
   const new({
     required this.groupId,
