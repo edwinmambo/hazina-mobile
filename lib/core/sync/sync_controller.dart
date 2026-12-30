@@ -243,7 +243,15 @@ class SyncController extends _$SyncController {
         if (op.httpMethod == 'PUT') {
           await dio.put<dynamic>(op.endpoint, data: payload);
         } else {
-          await dio.post<dynamic>(op.endpoint, data: payload);
+          final res = await dio.post<dynamic>(op.endpoint, data: payload);
+          if (op.entityType == 'GROUP_CREATE' && res.data is Map<String, dynamic>) {
+            final created = res.data as Map<String, dynamic>;
+            final serverId = created['id'] as String?;
+            await ref.read(authControllerProvider.notifier).refreshMemberships();
+            if (serverId != null && serverId.isNotEmpty) {
+              await ref.read(authControllerProvider.notifier).selectGroup(serverId);
+            }
+          }
         }
         await db.markSyncOpCompleted(op);
       } on DioException catch (e) {
@@ -314,7 +322,11 @@ class SyncController extends _$SyncController {
           name: r['name'] as String? ?? 'Contribution',
           description: Value(r['description'] as String?),
           amount: r['amount']?.toString() ?? '0.00',
-          frequency: Value(r['frequency'] as String? ?? 'MONTHLY'),
+          frequency: Value(
+            (r['frequencyLabel'] as String?)?.trim().isNotEmpty == true
+                ? (r['frequencyLabel'] as String)
+                : (r['frequency'] as String? ?? 'Monthly'),
+          ),
           isMandatory: Value(r['isMandatory'] as bool? ?? true),
           isMerryGoRound: Value(r['isMerryGoRound'] as bool? ?? false),
           isOptInLocked: Value(r['isOptInLocked'] as bool? ?? false),

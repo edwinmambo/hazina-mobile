@@ -124,6 +124,23 @@ class AuthController extends _$AuthController {
     await prefs.setString(_activeGroupKey, groupId);
   }
 
+  Future<void> addLocalCreatedMembership(MobileMembership membership) async {
+    final user = state.user;
+    if (user == null) return;
+    final nextList = [
+      ...state.memberships.where((m) => m.groupId != membership.groupId),
+      membership,
+    ];
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString(
+      _profileKey,
+      jsonEncode({'user': user.toJson(), 'memberships': nextList.map((m) => m.toJson()).toList()}),
+    );
+    await prefs.setString(_activeGroupKey, membership.groupId);
+    if (!ref.mounted) return;
+    state = AuthSessionState(user: user, memberships: nextList, activeGroupId: membership.groupId);
+  }
+
   Future<bool> joinGroupByCode(String inviteCode) async {
     try {
       final dio = ref.read(dioClientProvider);

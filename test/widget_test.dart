@@ -8,6 +8,7 @@ import 'package:flutter_starter/core/database/app_database.dart';
 import 'package:flutter_starter/core/network/dio_client.dart';
 import 'package:flutter_starter/core/storage/prefs_provider.dart';
 import 'package:flutter_starter/core/utils/connectivity_provider.dart';
+import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
 import 'package:flutter_starter/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +42,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Hazina'), findsOneWidget);
     expect(find.text('Sign in to your Chama'), findsOneWidget);
@@ -133,7 +134,7 @@ void main() {
     );
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.text('Kilimani Twende Chama'), findsOneWidget);
     expect(find.text('KES 48,000.00'), findsOneWidget);
@@ -144,6 +145,7 @@ void main() {
     // Tap Privacy Blur eye icon and verify KES amounts are masked
     await tester.tap(find.byIcon(Icons.visibility_outlined));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('KES 48,000.00'), findsNothing);
     expect(find.text('KES •••,•••.••'), findsWidgets);
@@ -154,7 +156,7 @@ void main() {
   });
 
   testWidgets(
-    'renders transparent Chama Contribution Pots and hides Loans when enableLoans is false',
+    'renders Stitch circular pot ring, navigates to Pot Transparency screen, and hides Loans when enableLoans is false',
     (tester) async {
       final prefs = _MockPrefs();
       final dio = _MockDio();
@@ -174,12 +176,12 @@ void main() {
           {
             'membershipId': membershipId,
             'groupId': groupId,
-            'groupName': 'Wamuyu Cousins Chama',
+            'groupName': 'Umoja Family Group',
             'currency': 'KES',
             'role': 'MEMBER',
             'isAssistant': false,
             'enableLoans': false,
-            'inviteCode': 'HZN-COUSINS',
+            'inviteCode': 'HZN-UMOJA',
           },
         ],
       });
@@ -194,9 +196,9 @@ void main() {
           CachedRulesCompanion.insert(
             id: 'rule-mgr-1',
             groupId: groupId,
-            name: 'Cousins Monthly Merry-Go-Round',
+            name: 'Monthly Rotational Pot',
             amount: '1000.00',
-            frequency: const Value('MONTHLY'),
+            frequency: const Value('Monthly'),
             isMandatory: const Value(false),
             isMerryGoRound: const Value(true),
             isParticipating: const Value(true),
@@ -205,12 +207,13 @@ void main() {
             myStatus: const Value('PAID'),
             participantCount: const Value(10),
             expectedPerRound: const Value('10000.00'),
-            currentPeriodCollected: const Value('7000.00'),
+            currentPeriodCollected: const Value('8000.00'),
             memberContributionsJson: Value(
               jsonEncode([
                 {
                   'membershipId': membershipId,
                   'fullName': 'Kamau Njoroge',
+                  'role': 'MEMBER',
                   'isMe': true,
                   'periodPaid': '1000.00',
                   'totalPaid': '2000.00',
@@ -219,6 +222,7 @@ void main() {
                 {
                   'membershipId': 'peer-2',
                   'fullName': 'Wanjiku Muthoni',
+                  'role': 'CHAIR',
                   'isMe': false,
                   'periodPaid': '1000.00',
                   'totalPaid': '2000.00',
@@ -244,18 +248,91 @@ void main() {
       );
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 700));
 
-      expect(find.text('Wamuyu Cousins Chama'), findsOneWidget);
-      expect(find.text('Cousins Monthly Merry-Go-Round'), findsOneWidget);
+      expect(find.text('Umoja Family Group'), findsOneWidget);
+      expect(find.text('Monthly Rotational Pot'), findsOneWidget);
+      expect(find.text('Savings only'), findsOneWidget);
       expect(find.text('Active Loan Principal'), findsNothing);
 
-      // Tap pot card to inspect peer contributions
-      await tester.tap(find.text('Cousins Monthly Merry-Go-Round'));
+      // Tap pot card to open dedicated Stitch PotTransparencyTurnsScreen
+      await tester.tap(find.text('Monthly Rotational Pot'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Members’ Contributions Towards This Pot'), findsOneWidget);
-      expect(find.text('Wanjiku Muthoni'), findsOneWidget);
+      expect(find.text('Member Contributions'), findsOneWidget);
+      expect(find.textContaining('Wanjiku Muthoni'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 50));
+      await db.close();
+    },
+  );
+
+  testWidgets(
+    'starts generic Chama Onboarding completely blank with unlimited frequency presets and Custom schedule builder',
+    (tester) async {
+      final prefs = _MockPrefs();
+      final dio = _MockDio();
+      final db = AppDatabase(NativeDatabase.memory());
+
+      await tester.binding.setSurfaceSize(const Size(390, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      when(() => prefs.getString(any())).thenReturn(null);
+      when(() => prefs.getBool(any())).thenReturn(false);
+      when(() => prefs.setString(any(), any())).thenAnswer((_) async {});
+      when(() => dio.post<Map<String, dynamic>>(any(), data: any(named: 'data'))).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/api/v1/groups'),
+          type: DioExceptionType.connectionError,
+          message: 'Offline mode test',
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            appDatabaseProvider.overrideWithValue(db),
+            dioClientProvider.overrideWithValue(dio),
+            networkHardwareOnlineProvider.overrideWith((_) => Stream.value(false)),
+          ],
+          child: const MaterialApp(home: ChamaOnboardingSettingsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Set Up Your Chama'), findsOneWidget);
+      expect(find.text('Thrice / Month'), findsOneWidget);
+      expect(find.text('Half-Yearly'), findsOneWidget);
+      expect(find.text('Yearly'), findsOneWidget);
+      expect(find.text('Ad-Hoc'), findsOneWidget);
+      expect(find.text('Custom...'), findsOneWidget);
+
+      // Fill generic Chama name while top card is visible
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Chama Name'),
+        'Kilimani Builders Chama',
+      );
+
+      // Tap Custom... and verify custom interval builder animates open
+      await tester.ensureVisible(find.text('Custom...'));
+      await tester.tap(find.text('Custom...'));
+      await tester.pumpAndSettle();
+      expect(find.text('Custom Pattern'), findsOneWidget);
+
+      // Scroll to Save Chama Setup and save offline
+      await tester.scrollUntilVisible(
+        find.text('Save Chama Setup'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Save Chama Setup'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kilimani Builders Chama is Ready!'), findsOneWidget);
+      final outbox = await db.select(db.pendingSyncOps).get();
+      expect(outbox.any((op) => op.entityType == 'GROUP_CREATE'), isTrue);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 50));

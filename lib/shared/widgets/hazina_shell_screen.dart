@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
+import 'package:flutter_starter/core/utils/connectivity_provider.dart';
 import 'package:flutter_starter/features/actions/presentation/quick_actions_screen.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:flutter_starter/features/home/presentation/home_screen.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_starter/features/settings/presentation/privacy_controlle
 import 'package:flutter_starter/features/settings/presentation/settings_screen.dart';
 import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
 import 'package:flutter_starter/shared/widgets/offline_banner.dart';
+import 'package:flutter_starter/shared/widgets/sync_status_badge.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,6 +51,7 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
+      backgroundColor: colorScheme.surface,
       builder: (sheetCtx) {
         return SingleChildScrollView(
           padding: EdgeInsets.only(
@@ -64,11 +67,11 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Your Chamas',
+                    'Switch or Create Chama',
                     style: Theme.of(sheetCtx).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  FilledButton.tonalIcon(
+                  FilledButton.icon(
                     onPressed: () {
                       Navigator.of(sheetCtx).pop();
                       unawaited(_openSetup());
@@ -78,17 +81,17 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
                   ),
                 ],
               ),
-              const Gap(10),
+              const Gap(12),
               for (final m in auth.memberships)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
-                    backgroundColor: colorScheme.primaryContainer,
-                    child: Icon(Icons.groups_rounded, color: colorScheme.onPrimaryContainer),
+                    backgroundColor: colorScheme.surfaceContainerHigh,
+                    child: Icon(Icons.groups_rounded, color: colorScheme.primary),
                   ),
                   title: Text(m.groupName, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(
-                    '${m.displayRole} · ${m.enableLoans ? 'Loans ON' : 'Merry-Go-Round / Savings'} · ${m.inviteCode}',
+                    '${m.displayRole} · ${m.enableLoans ? 'Loans enabled' : 'Savings only'} · ${m.inviteCode}',
                     style: const TextStyle(fontSize: 12),
                   ),
                   trailing: m.groupId == auth.activeMembership?.groupId
@@ -107,13 +110,13 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
                       controller: codeCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Join with Invite Code',
-                        hintText: 'HZN-COUSINS',
+                        hintText: 'Enter code',
                         isDense: true,
                       ),
                     ),
                   ),
                   const Gap(8),
-                  FilledButton(
+                  OutlinedButton(
                     onPressed: () async {
                       final ok = await ref
                           .read(authControllerProvider.notifier)
@@ -141,9 +144,16 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
     final active = auth.activeMembership;
     final blurred = ref.watch(privacyBlurControllerProvider);
     final syncState = ref.watch(syncControllerProvider);
+    final outbox = ref.watch(pendingSyncOpsStreamProvider).value ?? const [];
+    final isOffline = ref.watch(isOnlineProvider).value == false;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final syncPillStatus = outbox.any((o) => o.status == 'failed')
+        ? 'failed'
+        : (outbox.isNotEmpty ? 'pending' : (isOffline ? 'offline' : 'synced'));
 
     final pages = [
-      const HomeScreen(),
+      HomeScreen(onJumpToContribute: () => setState(() => _tabIndex = 1)),
       const QuickActionsScreen(),
       const MeetingsScreen(),
       const SettingsScreen(),
@@ -151,88 +161,144 @@ class _HazinaShellScreenState extends ConsumerState<HazinaShellScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 64,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: colorScheme.outlineVariant),
+        ),
         title: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           onTap: () => unawaited(_openGroupSwitcher()),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      active?.groupName ?? 'Hazina Chama',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                    ),
-                    Text(
-                      '${active?.displayRole ?? 'Set Up or Join'} · Tap to switch',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        active?.groupName ?? 'Hazina',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                       ),
-                    ),
-                  ],
+                      Text(
+                        (active?.displayRole ?? 'TAP TO START').toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(Icons.expand_more_rounded, size: 18),
-            ],
+                const SizedBox(width: 4),
+                Icon(Icons.expand_more_rounded, size: 20, color: colorScheme.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
         actions: [
-          if (active != null && active.isChair)
-            IconButton(
-              tooltip: 'Chama Setup & Rules',
-              onPressed: () => unawaited(_openSetup(groupId: active.groupId)),
-              icon: const Icon(Icons.admin_panel_settings_outlined),
-            ),
-          IconButton(
-            tooltip: blurred ? 'Reveal balances' : 'Privacy blur balances',
-            onPressed: () => unawaited(ref.read(privacyBlurControllerProvider.notifier).toggle()),
-            icon: Icon(blurred ? Icons.visibility_off_rounded : Icons.visibility_outlined),
-          ),
-          IconButton(
-            tooltip: 'Sync with Hazina Ledger',
-            onPressed: syncState.isSyncing
+          // Stitch chip-with-icon: Synced / Pending / Offline pill
+          InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: syncState.isSyncing
                 ? null
                 : () => unawaited(ref.read(syncControllerProvider.notifier).syncNow()),
-            icon: Icon(syncState.isSyncing ? Icons.sync_rounded : Icons.cloud_done_outlined),
+            child: SyncStatusBadge(status: syncPillStatus),
           ),
+          const SizedBox(width: 8),
+          if (active != null && active.isChair) ...[
+            _CircularHeaderIconButton(
+              tooltip: 'Chama Setup & Rules',
+              icon: Icons.tune_rounded,
+              onPressed: () => unawaited(_openSetup(groupId: active.groupId)),
+            ),
+            const SizedBox(width: 8),
+          ],
+          // Stitch button-icon: 40x40 circular bordered Privacy Blur button
+          _CircularHeaderIconButton(
+            tooltip: blurred ? 'Reveal balances' : 'Privacy blur balances',
+            icon: blurred ? Icons.visibility_off_rounded : Icons.visibility_outlined,
+            onPressed: () => unawaited(ref.read(privacyBlurControllerProvider.notifier).toggle()),
+          ),
+          const SizedBox(width: 14),
         ],
       ),
       body: Column(
         children: [
           const OfflineBanner(),
-          Expanded(child: pages[_tabIndex]),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 160),
+              switchInCurve: Curves.easeOutCubic,
+              child: KeyedSubtree(key: ValueKey<int>(_tabIndex), child: pages[_tabIndex]),
+            ),
+          ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet_rounded),
-            label: 'Home',
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _tabIndex,
+          onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.payments_outlined),
+              selectedIcon: Icon(Icons.payments_rounded),
+              label: 'Actions',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.groups_2_outlined),
+              selectedIcon: Icon(Icons.groups_2_rounded),
+              label: 'Meetings',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings_rounded),
+              label: 'Settings',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CircularHeaderIconButton extends StatelessWidget {
+  const new({required this.tooltip, required this.icon, required this.onPressed});
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: colorScheme.surfaceContainerLow,
+        shape: CircleBorder(side: BorderSide(color: colorScheme.outlineVariant)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(icon, size: 19, color: colorScheme.onSurface),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.bolt_outlined),
-            selectedIcon: Icon(Icons.bolt_rounded),
-            label: 'Actions',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note_rounded),
-            label: 'Meetings',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Settings',
-          ),
-        ],
+        ),
       ),
     );
   }

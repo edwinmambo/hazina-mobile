@@ -1,3 +1,4 @@
+import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SyncStatusBadge extends StatelessWidget {
@@ -11,31 +12,37 @@ class SyncStatusBadge extends StatelessWidget {
       'pending' => (
         'Pending',
         Icons.schedule_rounded,
-        const Color(0xFFFEF3C7),
-        const Color(0xFF92400E),
+        AppTheme.warningContainer,
+        AppTheme.onWarningContainer,
       ),
       'failed' => (
         'Failed',
         Icons.error_outline_rounded,
-        const Color(0xFFFEE2E2),
-        const Color(0xFF991B1B),
+        const Color(0xFFFFDAD6),
+        const Color(0xFF93000A),
+      ),
+      'offline' => (
+        'Offline',
+        Icons.cloud_off_rounded,
+        AppTheme.warningContainer,
+        AppTheme.onWarningContainer,
       ),
       _ => (
         'Synced',
-        Icons.check_circle_outline_rounded,
-        const Color(0xFFD1FAE5),
-        const Color(0xFF065F46),
+        Icons.cloud_done_outlined,
+        AppTheme.successContainer,
+        AppTheme.onSuccessContainer,
       ),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: fg),
-          const SizedBox(width: 4),
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 5),
           Text(
             label,
             style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),

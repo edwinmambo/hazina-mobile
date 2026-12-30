@@ -26,7 +26,7 @@ final class ChamaSetupRepositoryProvider
         argument: null,
         retry: null,
         name: r'chamaSetupRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -55,4 +55,4 @@ final class ChamaSetupRepositoryProvider
 }
 
 String _$chamaSetupRepositoryHash() =>
-    r'a21d7788608f5b515f1a0fd7e043d19346d5cda6';
+    r'ea8da995c82a16fb6ae3150d7fc97b28cded774e';

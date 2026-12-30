@@ -162,4 +162,20 @@ class RulePotItem {
   final String currentPeriodCollected;
   final String memberContributionsJson;
   final String slotsJson;
+
+  String get displayFrequency {
+    return switch (frequency.toUpperCase()) {
+      'DAILY' => 'Daily',
+      'WEEKLY' => 'Weekly',
+      'BIWEEKLY' => 'Bi-Weekly',
+      'THRICE_MONTHLY' => 'Thrice a Month',
+      'MONTHLY' => 'Monthly',
+      'QUARTERLY' => 'Quarterly',
+      'SEMI_ANNUAL' => 'Half-Yearly',
+      'YEARLY' => 'Yearly',
+      'AD_HOC' => 'Ad-Hoc',
+      'ONE_OFF' => 'One-Off',
+      _ => frequency,
+    };
+  }
 }

@@ -2,17 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
 import 'package:flutter_starter/features/setup/data/chama_setup_repository.dart';
+import 'package:flutter_starter/shared/widgets/hazina_motion.dart';
+import 'package:flutter_starter/shared/widgets/sync_status_badge.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Translated from Stitch `SetUpYourChama.html` — completely generic, blank-by-default
+/// Chama onboarding & on-demand settings screen with unlimited contribution frequencies.
 class ChamaOnboardingSettingsScreen extends ConsumerStatefulWidget {
   const new({this.groupId, super.key});
 
-  /// Null when setting up a brand-new Chama; non-null when editing an existing Chama on demand.
+  /// Null when creating a brand-new Chama; non-null when editing an existing Chama on demand.
   final String? groupId;
 
   @override
@@ -21,38 +26,72 @@ class ChamaOnboardingSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingSettingsScreen> {
+  // 1. Chama Identity (blank by default — never hardcoded!)
   final _nameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
-  final _interestCtrl = TextEditingController(text: '10');
-  final _multiplierCtrl = TextEditingController(text: '3');
-  final _maxLoanCapCtrl = TextEditingController();
 
+  // 2. Inline Contribution Rule Builder (generic, user defines their own terms)
+  final _ruleNameCtrl = TextEditingController();
+  final _ruleAmtCtrl = TextEditingController();
+  final _customCountCtrl = TextEditingController(text: '2');
+  final _customLabelCtrl = TextEditingController();
+  final _occasionCtrl = TextEditingController();
+
+  String _selectedFrequency = 'MONTHLY';
+  String _customUnit = 'WEEKS';
+  bool _ruleIsMandatory = true;
+  bool _ruleIsMerryGoRound = false;
+  final List<DraftOccasionItem> _inlineOccasions = [];
+  final List<DraftRuleInput> _addedRules = [];
+
+  // 3. Offer Loans (off by default, progressive disclosure)
+  final _interestCtrl = TextEditingController(text: '10');
+  final _maxLoanCapCtrl = TextEditingController();
+  final _multiplierCtrl = TextEditingController(text: '3');
   bool _enableLoans = false;
   String _interestType = 'FLAT';
+
+  // 4. Members & Segregated Roles
+  final _memberNameCtrl = TextEditingController();
+  final _memberPhoneCtrl = TextEditingController();
+  String _selectedRoleOption = 'Member';
+  final List<DraftMemberInput> _addedMembers = [];
+
   String _inviteCode = '';
   bool _loadingDetails = false;
   bool _saving = false;
 
-  final List<DraftRuleInput> _draftRules = [
-    const DraftRuleInput(
-      name: 'Monthly Merry-Go-Round',
-      amount: '1000.00',
-      frequency: 'MONTHLY',
-      isMandatory: false,
-      isMerryGoRound: true,
-    ),
-    const DraftRuleInput(
-      name: 'Weekly Kitty',
-      amount: '50.00',
-      frequency: 'WEEKLY',
-      isMandatory: true,
-      isMerryGoRound: false,
-    ),
+  bool get _isEditMode => widget.groupId != null;
+
+  static const _cadenceOptions = [
+    ('DAILY', 'Daily'),
+    ('WEEKLY', 'Weekly'),
+    ('BIWEEKLY', 'Bi-Weekly'),
+    ('THRICE_MONTHLY', 'Thrice / Month'),
+    ('MONTHLY', 'Monthly'),
+    ('QUARTERLY', 'Quarterly'),
+    ('SEMI_ANNUAL', 'Half-Yearly'),
+    ('YEARLY', 'Yearly'),
+    ('AD_HOC', 'Ad-Hoc'),
+    ('ONE_OFF', 'One-Off'),
+    ('CUSTOM', 'Custom...'),
   ];
 
-  final List<DraftMemberInput> _draftMembers = [];
+  static const _genericTemplates = [
+    ('Merry-Go-Round', true, false),
+    ('Welfare / Emergency', false, true),
+    ('Group Savings', false, true),
+    ('Event / Goal Pot', false, false),
+  ];
 
-  bool get _isEditMode => widget.groupId != null;
+  static const _roleOptions = [
+    'Member',
+    'Chair',
+    'Assistant Chair',
+    'Treasurer',
+    'Secretary',
+    'Assistant Secretary',
+  ];
 
   @override
   void initState() {
@@ -66,9 +105,16 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
   void dispose() {
     _nameCtrl.dispose();
     _descCtrl.dispose();
+    _ruleNameCtrl.dispose();
+    _ruleAmtCtrl.dispose();
+    _customCountCtrl.dispose();
+    _customLabelCtrl.dispose();
+    _occasionCtrl.dispose();
     _interestCtrl.dispose();
-    _multiplierCtrl.dispose();
     _maxLoanCapCtrl.dispose();
+    _multiplierCtrl.dispose();
+    _memberNameCtrl.dispose();
+    _memberPhoneCtrl.dispose();
     super.dispose();
   }
 
@@ -104,414 +150,178 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _openAddRuleSheet() async {
-    final nameCtrl = TextEditingController();
-    final amtCtrl = TextEditingController(text: '1000');
-    final occasionCtrl = TextEditingController();
-    var frequency = 'MONTHLY';
-    var isMandatory = true;
-    var isMerryGoRound = false;
-    final occasions = <DraftOccasionItem>[];
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, bottomInset + 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Add Contribution Rule',
-                    style: Theme.of(ctx).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const Gap(14),
-                  TextField(
-                    controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Contribution Name',
-                      hintText: 'e.g. Monthly Cousins Pot or Weekly 50-Bob Kitty',
-                    ),
-                  ),
-                  const Gap(12),
-                  TextField(
-                    controller: amtCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Amount per Member (KES)',
-                      hintText: '1000',
-                    ),
-                  ),
-                  const Gap(14),
-                  Text(
-                    'How often does it run?',
-                    style: Theme.of(ctx).textTheme.labelLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const Gap(8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final (code, label) in const [
-                        ('WEEKLY', 'Weekly'),
-                        ('BIWEEKLY', 'Bi-Weekly'),
-                        ('MONTHLY', 'Monthly'),
-                        ('ONE_OFF', 'One-Off'),
-                      ])
-                        ChoiceChip(
-                          label: Text(label),
-                          selected: frequency == code,
-                          onSelected: (_) => setSheetState(() => frequency = code),
-                        ),
-                    ],
-                  ),
-                  const Gap(8),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Mandatory for all members'),
-                    subtitle: Text(
-                      isMandatory
-                          ? 'Every active member contributes automatically'
-                          : 'Optional — members opt in at the start of the cycle',
-                    ),
-                    value: isMandatory,
-                    onChanged: (val) => setSheetState(() => isMandatory = val),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Merry-Go-Round rotational payout'),
-                    subtitle: const Text('Collected pool goes to a member or special occasion'),
-                    value: isMerryGoRound,
-                    onChanged: (val) => setSheetState(() => isMerryGoRound = val),
-                  ),
-                  if (isMerryGoRound) ...[
-                    const Gap(8),
-                    Text(
-                      'Special Occasion Rounds (optional)',
-                      style: Theme.of(ctx).textTheme.labelLarge
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const Gap(4),
-                    Text(
-                      'Add community rounds like End-of-Year Party or Education Fund.',
-                      style: Theme.of(ctx).textTheme.bodySmall,
-                    ),
-                    const Gap(8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: occasionCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Occasion Title',
-                              hintText: 'e.g. End-of-Year Party',
-                            ),
-                          ),
-                        ),
-                        const Gap(8),
-                        FilledButton.tonal(
-                          onPressed: () {
-                            final title = occasionCtrl.text.trim();
-                            if (title.length < 2) return;
-                            setSheetState(() {
-                              occasions.add(DraftOccasionItem(occasionTitle: title));
-                              occasionCtrl.clear();
-                            });
-                          },
-                          child: const Text('Add'),
-                        ),
-                      ],
-                    ),
-                    if (occasions.isNotEmpty) ...[
-                      const Gap(8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (var i = 0; i < occasions.length; i++)
-                            InputChip(
-                              label: Text(occasions[i].occasionTitle),
-                              onDeleted: () => setSheetState(() => occasions.removeAt(i)),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ],
-                  const Gap(18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () async {
-                        final rawName = nameCtrl.text.trim();
-                        final parsedAmt = double.tryParse(amtCtrl.text.trim()) ?? 0;
-                        if (rawName.length < 2 || parsedAmt <= 0) return;
-
-                        final draft = DraftRuleInput(
-                          name: rawName,
-                          amount: parsedAmt.toStringAsFixed(2),
-                          frequency: frequency,
-                          isMandatory: isMandatory,
-                          isMerryGoRound: isMerryGoRound,
-                          specialOccasions: List<DraftOccasionItem>.from(occasions),
-                        );
-
-                        if (_isEditMode) {
-                          try {
-                            await ref
-                                .read(chamaSetupRepositoryProvider)
-                                .addContributionRule(groupId: widget.groupId!, rule: draft);
-                            if (!sheetCtx.mounted) return;
-                            Navigator.of(sheetCtx).pop();
-                            _notify('Added "${draft.name}" contribution rule');
-                          } on Object catch (e) {
-                            _notify(ChamaSetupRepository.extractError(e, 'Could not add rule'));
-                          }
-                        } else {
-                          setState(() => _draftRules.add(draft));
-                          Navigator.of(sheetCtx).pop();
-                        }
-                      },
-                      child: const Text('Save Contribution Rule'),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+  void _applyGenericSuggestion(String suggestedTitle, bool isMgr, bool isMandatory) {
+    setState(() {
+      if (_ruleNameCtrl.text.trim().isEmpty) {
+        _ruleNameCtrl.text = suggestedTitle;
+      } else {
+        _ruleNameCtrl.text = suggestedTitle;
+      }
+      _ruleIsMerryGoRound = isMgr;
+      _ruleIsMandatory = isMandatory;
+    });
   }
 
-  Future<void> _openAddMemberSheet() async {
-    final nameCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
-    var role = 'MEMBER';
-    var isAssistant = false;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
-            final supportsAssistant = role == 'CHAIR' || role == 'SECRETARY';
-
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, bottomInset + 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Add Member by Phone',
-                    style: Theme.of(ctx).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const Gap(4),
-                  Text(
-                    'When they sign up with this phone number, Hazina links their Chama account & role automatically.',
-                    style: Theme.of(ctx).textTheme.bodySmall,
-                  ),
-                  const Gap(14),
-                  TextField(
-                    controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Full Name',
-                      hintText: 'e.g. Brian Mwangi',
-                    ),
-                  ),
-                  const Gap(12),
-                  TextField(
-                    controller: phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Kenyan Phone Number',
-                      hintText: '0712345678',
-                    ),
-                  ),
-                  const Gap(14),
-                  Text(
-                    'Segregated Chama Role',
-                    style: Theme.of(ctx).textTheme.labelLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const Gap(8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final r in const ['MEMBER', 'TREASURER', 'SECRETARY', 'CHAIR'])
-                        ChoiceChip(
-                          label: Text(r),
-                          selected: role == r,
-                          onSelected: (_) => setSheetState(() {
-                            role = r;
-                            if (r != 'CHAIR' && r != 'SECRETARY') {
-                              isAssistant = false;
-                            }
-                          }),
-                        ),
-                    ],
-                  ),
-                  if (supportsAssistant)
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('Assign as Assistant $role'),
-                      subtitle: Text('Shares $role permissions with clear Assistant title'),
-                      value: isAssistant,
-                      onChanged: (val) => setSheetState(() => isAssistant = val),
-                    ),
-                  const Gap(16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () async {
-                        if (nameCtrl.text.trim().length < 2 || phoneCtrl.text.trim().length < 9) {
-                          return;
-                        }
-                        final member = DraftMemberInput(
-                          fullName: nameCtrl.text.trim(),
-                          phone: phoneCtrl.text.trim(),
-                          role: role,
-                          isAssistant: supportsAssistant && isAssistant,
-                        );
-
-                        if (_isEditMode) {
-                          try {
-                            await ref
-                                .read(chamaSetupRepositoryProvider)
-                                .manualAddMember(groupId: widget.groupId!, member: member);
-                            if (!sheetCtx.mounted) return;
-                            Navigator.of(sheetCtx).pop();
-                            _notify('${member.fullName} added (${member.displayRole})');
-                          } on Object catch (e) {
-                            _notify(ChamaSetupRepository.extractError(e, 'Could not add member'));
-                          }
-                        } else {
-                          setState(() => _draftMembers.add(member));
-                          Navigator.of(sheetCtx).pop();
-                        }
-                      },
-                      child: const Text('Add Member'),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Future<void> _openRoleEditorDialog(MemberItem member) async {
-    if (!_isEditMode) return;
-    var selectedRole = member.role.replaceFirst('Assistant ', '');
-    if (!const ['CHAIR', 'TREASURER', 'SECRETARY', 'MEMBER'].contains(selectedRole)) {
-      selectedRole = 'MEMBER';
+  DraftRuleInput? _buildCurrentInlineRule() {
+    final rawName = _ruleNameCtrl.text.trim();
+    final sanitizedAmount = sanitizeMoneyInput(_ruleAmtCtrl.text);
+    if (rawName.isEmpty && sanitizedAmount == '0.00') {
+      return null;
     }
-    var isAssistant = member.role.startsWith('Assistant ');
+    final effectiveName = rawName.isNotEmpty ? rawName : 'Regular Contribution';
+    if (sanitizedAmount == '0.00') {
+      return null;
+    }
 
-    await showDialog<void>(
-      context: context,
-      builder: (dlgCtx) {
-        return StatefulBuilder(
-          builder: (ctx, setDlgState) {
-            final supportsAssistant = selectedRole == 'CHAIR' || selectedRole == 'SECRETARY';
-            return AlertDialog(
-              title: Text('Role for ${member.fullName}'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final r in const ['MEMBER', 'TREASURER', 'SECRETARY', 'CHAIR'])
-                        ChoiceChip(
-                          label: Text(r),
-                          selected: selectedRole == r,
-                          onSelected: (_) => setDlgState(() {
-                            selectedRole = r;
-                            if (r != 'CHAIR' && r != 'SECRETARY') isAssistant = false;
-                          }),
-                        ),
-                    ],
-                  ),
-                  if (supportsAssistant) ...[
-                    const Gap(10),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('Assistant $selectedRole'),
-                      value: isAssistant,
-                      onChanged: (v) => setDlgState(() => isAssistant = v),
-                    ),
-                  ],
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dlgCtx).pop(),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    try {
-                      await ref
-                          .read(chamaSetupRepositoryProvider)
-                          .updateMemberRole(
-                            groupId: widget.groupId!,
-                            membershipId: member.id,
-                            role: selectedRole,
-                            isAssistant: supportsAssistant && isAssistant,
-                          );
-                      if (!dlgCtx.mounted) return;
-                      Navigator.of(dlgCtx).pop();
-                      _notify('Updated role for ${member.fullName}');
-                    } on Object catch (e) {
-                      _notify(ChamaSetupRepository.extractError(e, 'Could not update role'));
-                    }
-                  },
-                  child: const Text('Update Role'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+    final customCount = int.tryParse(_customCountCtrl.text.trim()) ?? 1;
+    final customLabel = _customLabelCtrl.text.trim();
+
+    return DraftRuleInput(
+      name: effectiveName,
+      amount: sanitizedAmount,
+      frequency: _selectedFrequency,
+      frequencyLabel: _selectedFrequency == 'CUSTOM' && customLabel.isNotEmpty ? customLabel : null,
+      customIntervalCount: _selectedFrequency == 'CUSTOM' ? customCount.clamp(1, 365) : null,
+      customIntervalUnit: _selectedFrequency == 'CUSTOM' ? _customUnit : null,
+      isMandatory: _ruleIsMandatory,
+      isMerryGoRound: _ruleIsMerryGoRound,
+      specialOccasions: List<DraftOccasionItem>.from(_inlineOccasions),
     );
+  }
+
+  Future<void> _commitInlineRule() async {
+    final draft = _buildCurrentInlineRule();
+    if (draft == null) {
+      _notify('Enter a contribution amount (and name) first');
+      return;
+    }
+
+    if (_isEditMode) {
+      setState(() => _saving = true);
+      try {
+        await ref
+            .read(chamaSetupRepositoryProvider)
+            .addContributionRule(groupId: widget.groupId!, rule: draft);
+        _clearInlineRuleFields();
+        _notify('Added "${draft.name}" (${draft.displayCadence})');
+      } on Object catch (e) {
+        _notify(ChamaSetupRepository.extractError(e, 'Could not add contribution rule'));
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+    } else {
+      setState(() {
+        _addedRules.add(draft);
+        _clearInlineRuleFields();
+      });
+    }
+  }
+
+  void _clearInlineRuleFields() {
+    _ruleNameCtrl.clear();
+    _ruleAmtCtrl.clear();
+    _customLabelCtrl.clear();
+    _occasionCtrl.clear();
+    _inlineOccasions.clear();
+  }
+
+  (String, bool) _parseRoleOption(String option) {
+    return switch (option) {
+      'Chair' => ('CHAIR', false),
+      'Assistant Chair' => ('CHAIR', true),
+      'Treasurer' => ('TREASURER', false),
+      'Secretary' => ('SECRETARY', false),
+      'Assistant Secretary' => ('SECRETARY', true),
+      _ => ('MEMBER', false),
+    };
+  }
+
+  DraftMemberInput? _buildCurrentInlineMember() {
+    final phone = _memberPhoneCtrl.text.trim();
+    if (phone.isEmpty) return null;
+    final rawName = _memberNameCtrl.text.trim();
+    final fallbackName = 'Member ${phone.substring(phone.length.clamp(4, phone.length) - 4)}';
+    final (role, isAsst) = _parseRoleOption(_selectedRoleOption);
+    return DraftMemberInput(
+      fullName: rawName.length >= 2 ? rawName : fallbackName,
+      phone: phone,
+      role: role,
+      isAssistant: isAsst,
+    );
+  }
+
+  Future<void> _commitInlineMember() async {
+    final member = _buildCurrentInlineMember();
+    if (member == null || member.phone.replaceAll(RegExp(r'\D'), '').length < 9) {
+      _notify('Enter a valid Kenyan phone number (e.g. 0712 345 678)');
+      return;
+    }
+
+    if (_isEditMode) {
+      setState(() => _saving = true);
+      try {
+        await ref
+            .read(chamaSetupRepositoryProvider)
+            .manualAddMember(groupId: widget.groupId!, member: member);
+        _memberNameCtrl.clear();
+        _memberPhoneCtrl.clear();
+        _notify('Added ${member.fullName} (${member.displayRole})');
+      } on Object catch (e) {
+        _notify(ChamaSetupRepository.extractError(e, 'Could not add member'));
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+    } else {
+      setState(() {
+        _addedMembers.add(member);
+        _memberNameCtrl.clear();
+        _memberPhoneCtrl.clear();
+      });
+    }
   }
 
   Future<void> _saveForm() async {
     final name = _nameCtrl.text.trim();
-    if (name.length < 3) {
-      _notify('Enter a Chama name (at least 3 characters)');
+    if (name.length < 2) {
+      _notify('Enter your Chama name first');
       return;
     }
 
+    // Auto-capture any filled inline contribution or phone number so users never lose input!
+    final pendingInlineRule = _buildCurrentInlineRule();
+    if (!_isEditMode && _ruleNameCtrl.text.trim().isNotEmpty && pendingInlineRule == null) {
+      _notify('Enter the KES amount for "${_ruleNameCtrl.text.trim()}"');
+      return;
+    }
+
+    final rulesToSave = <DraftRuleInput>[..._addedRules, ?pendingInlineRule];
+
+    final pendingInlineMember = _buildCurrentInlineMember();
+    final membersToSave = <DraftMemberInput>[
+      ..._addedMembers,
+      if (pendingInlineMember != null &&
+          pendingInlineMember.phone.replaceAll(RegExp(r'\D'), '').length >= 9)
+        pendingInlineMember,
+    ];
+
     final interest = double.tryParse(_interestCtrl.text.trim()) ?? 10;
     final multiplier = double.tryParse(_multiplierCtrl.text.trim()) ?? 3;
-    final rawCap = _maxLoanCapCtrl.text.trim();
-    final formattedCap = rawCap.isEmpty
-        ? null
-        : (double.tryParse(rawCap)?.toStringAsFixed(2) ?? rawCap);
+    final maxCap = _maxLoanCapCtrl.text.trim();
 
     setState(() => _saving = true);
     try {
       final repo = ref.read(chamaSetupRepositoryProvider);
       if (_isEditMode) {
+        if (pendingInlineRule != null) {
+          await repo.addContributionRule(groupId: widget.groupId!, rule: pendingInlineRule);
+          _clearInlineRuleFields();
+        }
+        if (pendingInlineMember != null &&
+            pendingInlineMember.phone.replaceAll(RegExp(r'\D'), '').length >= 9) {
+          await repo.manualAddMember(groupId: widget.groupId!, member: pendingInlineMember);
+          _memberNameCtrl.clear();
+          _memberPhoneCtrl.clear();
+        }
         await repo.updateChamaSettings(
           groupId: widget.groupId!,
           name: name,
@@ -520,10 +330,10 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
           loanInterestRatePercent: interest,
           loanInterestType: _interestType,
           maxLoanMultiplier: multiplier,
-          maxLoanAmount: formattedCap,
+          maxLoanAmount: maxCap,
         );
         if (!mounted) return;
-        _notify('Chama settings updated!');
+        _notify('Chama setup saved!');
         Navigator.of(context).pop();
       } else {
         final created = await repo.createChama(
@@ -533,13 +343,14 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
           loanInterestRatePercent: interest,
           loanInterestType: _interestType,
           maxLoanMultiplier: multiplier,
-          maxLoanAmount: formattedCap,
-          rules: _draftRules,
-          initialMembers: _draftMembers,
+          maxLoanAmount: maxCap,
+          rules: rulesToSave,
+          initialMembers: membersToSave,
         );
         if (!mounted) return;
         final code = created['inviteCode']?.toString() ?? '';
-        await _showCreatedInviteSheet(name, code);
+        final offlineQueued = created['offlineQueued'] == true;
+        await _showCreatedDialog(name, code, offlineQueued: offlineQueued);
         if (!mounted) return;
         Navigator.of(context).pop();
       }
@@ -550,7 +361,11 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
     }
   }
 
-  Future<void> _showCreatedInviteSheet(String chamaName, String inviteCode) async {
+  Future<void> _showCreatedDialog(
+    String chamaName,
+    String inviteCode, {
+    required bool offlineQueued,
+  }) async {
     final shareText = 'Join "$chamaName" on Hazina! Invite Code: $inviteCode';
     await showDialog<void>(
       context: context,
@@ -561,18 +376,19 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Share this invite code or link with your Chama members:'),
+              Text(
+                offlineQueued
+                    ? 'Saved locally offline and queued to sync automatically when connected. Share your invite code:'
+                    : 'Share this invite code or link with your members:',
+              ),
               const Gap(12),
               SelectableText(
                 inviteCode,
                 style: Theme.of(dlgCtx).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                    ?.copyWith(fontWeight: FontWeight.w800, fontFeatures: AppTheme.tabularFigures),
               ),
               const Gap(4),
-              Text(
-                'https://hazina.app/join/$inviteCode',
-                style: Theme.of(dlgCtx).textTheme.bodySmall,
-              ),
+              Text('hazina.app/join/$inviteCode', style: Theme.of(dlgCtx).textTheme.bodySmall),
             ],
           ),
           actions: [
@@ -581,7 +397,7 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
                 await Clipboard.setData(ClipboardData(text: shareText));
                 if (!dlgCtx.mounted) return;
                 Navigator.of(dlgCtx).pop();
-                _notify('Invite link copied to clipboard');
+                _notify('Invite link copied!');
               },
               icon: const Icon(Icons.copy_rounded, size: 18),
               label: const Text('Copy Invite'),
@@ -609,429 +425,779 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
         : const <MemberItem>[];
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditMode ? 'Chama Settings & Rules' : 'Set Up Your Chama')),
+      appBar: AppBar(
+        toolbarHeight: 64,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: colorScheme.outlineVariant),
+        ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _isEditMode ? 'Chama Rules & Settings' : 'Set Up Your Chama',
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+            ),
+            Text(
+              'CHAIRMAN VIEW',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                color: colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: SyncStatusBadge(status: 'synced'),
+          ),
+        ],
+      ),
       body: _loadingDetails
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
               children: [
-                // 1. Chama Name & Identity
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '1. Chama Identity',
-                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        const Gap(12),
-                        TextField(
-                          controller: _nameCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Chama or Group Name',
-                            hintText: 'e.g. Wamuyu Cousins Chama',
-                          ),
-                        ),
-                        const Gap(12),
-                        TextField(
-                          controller: _descCtrl,
-                          maxLines: 2,
-                          decoration: const InputDecoration(
-                            labelText: 'Short Purpose (optional)',
-                            hintText: 'Family merry-go-round & weekly welfare pot',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const Gap(14),
-
-                // 2. Contribution Rules & Schedule
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '2. Contributions & Schedule',
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Set weekly, bi-weekly, or monthly pots (mandatory or opt-in)',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            FilledButton.tonalIcon(
-                              onPressed: () => unawaited(_openAddRuleSheet()),
-                              icon: const Icon(Icons.add_rounded, size: 18),
-                              label: const Text('Add'),
-                            ),
-                          ],
-                        ),
-                        const Gap(12),
-                        if (_isEditMode) ...[
-                          if (liveRules.isEmpty)
-                            Text(
-                              'No contribution rules yet — tap Add to create one.',
-                              style: textTheme.bodySmall,
-                            ),
-                          for (final rule in liveRules)
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: colorScheme.surfaceContainerLowest,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: colorScheme.outlineVariant),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          rule.name,
-                                          style: textTheme.titleSmall?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        '${formatKes(rule.amount)} · ${rule.frequency}',
-                                        style: textTheme.labelMedium?.copyWith(
-                                          color: colorScheme.primary,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const Gap(6),
-                                  Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
-                                    children: [
-                                      _MiniPill(
-                                        label: rule.isMandatory
-                                            ? 'Mandatory for All'
-                                            : 'Optional (Opt-In)',
-                                        tone: rule.isMandatory
-                                            ? colorScheme.primaryContainer
-                                            : colorScheme.secondaryContainer,
-                                        onTone: rule.isMandatory
-                                            ? colorScheme.onPrimaryContainer
-                                            : colorScheme.onSecondaryContainer,
-                                      ),
-                                      if (rule.isMerryGoRound)
-                                        _MiniPill(
-                                          label: 'Merry-Go-Round',
-                                          tone: colorScheme.tertiaryContainer,
-                                          onTone: colorScheme.onTertiaryContainer,
-                                        ),
-                                    ],
-                                  ),
-                                  if (!rule.isMandatory) ...[
-                                    const Gap(6),
-                                    SwitchListTile(
-                                      dense: true,
-                                      contentPadding: EdgeInsets.zero,
-                                      title: const Text('Lock cycle opt-in list'),
-                                      value: rule.isOptInLocked,
-                                      onChanged: (locked) => unawaited(
-                                        ref
-                                            .read(chamaSetupRepositoryProvider)
-                                            .updateRule(
-                                              groupId: widget.groupId!,
-                                              ruleId: rule.id,
-                                              isOptInLocked: locked,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                        ] else ...[
-                          for (var i = 0; i < _draftRules.length; i++)
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: colorScheme.surfaceContainerLowest,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: colorScheme.outlineVariant),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          _draftRules[i].name,
-                                          style: textTheme.titleSmall?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        const Gap(4),
-                                        Text(
-                                          '${formatKes(_draftRules[i].amount)} · ${_draftRules[i].frequency} · '
-                                          '${_draftRules[i].isMandatory ? 'Mandatory' : 'Optional Opt-In'}'
-                                          '${_draftRules[i].isMerryGoRound ? ' · Merry-Go-Round' : ''}',
-                                          style: textTheme.bodySmall,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Remove rule',
-                                    onPressed: _draftRules.length <= 1
-                                        ? null
-                                        : () => setState(() => _draftRules.removeAt(i)),
-                                    icon: const Icon(Icons.close_rounded, size: 18),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const Gap(14),
-
-                // 3. Loans Policy Toggle
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '3. Offer Loans in this Chama',
+                // 1. Chama Identity (Clean & Blank by default)
+                HazinaFadeSlide(
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '1. Chama Identity',
                             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
-                          subtitle: Text(
-                            _enableLoans
-                                ? 'Members can request loans under the rules below'
-                                : 'Off — loan tabs & cards are hidden for members (change anytime)',
+                          const Gap(12),
+                          TextField(
+                            controller: _nameCtrl,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'Chama Name',
+                              hintText: 'Enter your group or Chama name',
+                            ),
                           ),
-                          value: _enableLoans,
-                          onChanged: (val) => setState(() => _enableLoans = val),
-                        ),
-                        if (_enableLoans) ...[
-                          const Divider(height: 20),
+                          const Gap(12),
+                          TextField(
+                            controller: _descCtrl,
+                            maxLines: 2,
+                            decoration: const InputDecoration(
+                              labelText: 'About / Motto / Slang (optional)',
+                              hintText: 'Short explanation, motto, or what brings you together',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const Gap(16),
+
+                // 2. Contributions & Unlimited Period Schedule
+                HazinaFadeSlide(
+                  index: 1,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '2. Contributions & Schedule',
+                            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const Gap(4),
+                          Text(
+                            'Define your own contribution terms, or tap a starter idea to customize.',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const Gap(10),
+
+                          // Generic optional starter ideas (never hardcoded to one family!)
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                for (final (label, isMgr, isMand) in _genericTemplates)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: ActionChip(
+                                      label: Text('+ $label'),
+                                      onPressed: () =>
+                                          _applyGenericSuggestion(label, isMgr, isMand),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const Gap(12),
+
+                          // Already added rules in this Chama
+                          if (_isEditMode && liveRules.isNotEmpty) ...[
+                            for (final r in liveRules)
+                              _SavedRuleTile(
+                                title: r.name,
+                                subtitle:
+                                    '${formatKes(r.amount)} · ${r.displayFrequency} · '
+                                    '${r.isMandatory ? 'Mandatory' : 'Optional Opt-In'}'
+                                    '${r.isMerryGoRound ? ' · Merry-Go-Round' : ''}',
+                                trailing: !r.isMandatory
+                                    ? Switch(
+                                        value: r.isOptInLocked,
+                                        onChanged: (locked) => unawaited(
+                                          ref
+                                              .read(chamaSetupRepositoryProvider)
+                                              .updateRule(
+                                                groupId: widget.groupId!,
+                                                ruleId: r.id,
+                                                isOptInLocked: locked,
+                                              ),
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            const Gap(8),
+                          ] else if (_addedRules.isNotEmpty) ...[
+                            for (var i = 0; i < _addedRules.length; i++)
+                              _SavedRuleTile(
+                                title: _addedRules[i].name,
+                                subtitle:
+                                    '${formatKes(_addedRules[i].amount)} · '
+                                    '${_addedRules[i].displayCadence} · '
+                                    '${_addedRules[i].isMandatory ? 'Mandatory' : 'Optional Opt-In'}'
+                                    '${_addedRules[i].isMerryGoRound ? ' · Merry-Go-Round' : ''}',
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  onPressed: () => setState(() => _addedRules.removeAt(i)),
+                                ),
+                              ),
+                            const Gap(8),
+                          ],
+
+                          // Inline Rule Definition
                           Row(
                             children: [
                               Expanded(
+                                flex: 3,
                                 child: TextField(
-                                  controller: _interestCtrl,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(labelText: 'Interest Rate (%)'),
+                                  controller: _ruleNameCtrl,
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Contribution Name',
+                                    hintText: 'e.g. Monthly Shares',
+                                  ),
                                 ),
                               ),
                               const Gap(10),
                               Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: _interestType,
-                                  decoration: const InputDecoration(labelText: 'Interest Type'),
-                                  items: const [
-                                    DropdownMenuItem(value: 'FLAT', child: Text('Flat Rate')),
-                                    DropdownMenuItem(
-                                      value: 'REDUCING_BALANCE',
-                                      child: Text('Reducing'),
-                                    ),
-                                  ],
-                                  onChanged: (v) {
-                                    if (v != null) setState(() => _interestType = v);
-                                  },
+                                flex: 2,
+                                child: TextField(
+                                  controller: _ruleAmtCtrl,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Amount (KES)',
+                                    hintText: '1000',
+                                  ),
                                 ),
                               ),
                             ],
+                          ),
+                          const Gap(14),
+
+                          Text(
+                            'Period cadence',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Gap(8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final (code, label) in _cadenceOptions)
+                                _StitchSelectPill(
+                                  label: label,
+                                  selected: _selectedFrequency == code,
+                                  onTap: () => setState(() => _selectedFrequency = code),
+                                ),
+                            ],
+                          ),
+
+                          // Smooth Custom Unlimited Cadence Builder
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutCubic,
+                            child: _selectedFrequency == 'CUSTOM'
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 12),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: colorScheme.surfaceContainerLow,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: colorScheme.outlineVariant),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              SizedBox(
+                                                width: 76,
+                                                child: TextField(
+                                                  controller: _customCountCtrl,
+                                                  keyboardType: TextInputType.number,
+                                                  decoration: const InputDecoration(
+                                                    labelText: 'Count',
+                                                    fillColor: Colors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                              const Gap(8),
+                                              Expanded(
+                                                child: DropdownButtonFormField<String>(
+                                                  isExpanded: true,
+                                                  initialValue: _customUnit,
+                                                  decoration: const InputDecoration(
+                                                    labelText: 'Custom Pattern',
+                                                    fillColor: Colors.white,
+                                                  ),
+                                                  items: const [
+                                                    DropdownMenuItem(
+                                                      value: 'DAYS',
+                                                      child: Text('Every N Days'),
+                                                    ),
+                                                    DropdownMenuItem(
+                                                      value: 'WEEKS',
+                                                      child: Text('Every N Weeks'),
+                                                    ),
+                                                    DropdownMenuItem(
+                                                      value: 'MONTHS',
+                                                      child: Text('Every N Months'),
+                                                    ),
+                                                    DropdownMenuItem(
+                                                      value: 'YEARS',
+                                                      child: Text('Every N Years'),
+                                                    ),
+                                                    DropdownMenuItem(
+                                                      value: 'TIMES_PER_WEEK',
+                                                      child: Text('Times per Week'),
+                                                    ),
+                                                    DropdownMenuItem(
+                                                      value: 'TIMES_PER_MONTH',
+                                                      child: Text('Times per Month'),
+                                                    ),
+                                                    DropdownMenuItem(
+                                                      value: 'TIMES_PER_YEAR',
+                                                      child: Text('Times per Year'),
+                                                    ),
+                                                  ],
+                                                  onChanged: (v) {
+                                                    if (v != null) {
+                                                      setState(() => _customUnit = v);
+                                                    }
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const Gap(8),
+                                          TextField(
+                                            controller: _customLabelCtrl,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Or custom schedule label (optional)',
+                                              hintText: 'e.g. Every Market Friday / End of Harvest',
+                                              fillColor: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+
+                          const Gap(14),
+                          Divider(height: 1, color: colorScheme.outlineVariant),
+                          const Gap(12),
+                          Text(
+                            'Participation rule',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const Gap(8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _StitchSelectPill(
+                                  label: 'Mandatory',
+                                  selected: _ruleIsMandatory,
+                                  onTap: () => setState(() => _ruleIsMandatory = true),
+                                ),
+                              ),
+                              const Gap(8),
+                              Expanded(
+                                child: _StitchSelectPill(
+                                  label: 'Optional Opt-In',
+                                  selected: !_ruleIsMandatory,
+                                  onTap: () => setState(() => _ruleIsMandatory = false),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Gap(10),
+                          SwitchListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Rotational Merry-Go-Round payout',
+                              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                            ),
+                            subtitle: const Text(
+                              'Members (or special occasions) take turns receiving the pot',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            value: _ruleIsMerryGoRound,
+                            onChanged: (v) => setState(() => _ruleIsMerryGoRound = v),
+                          ),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
+                            child: _ruleIsMerryGoRound
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: TextField(
+                                                controller: _occasionCtrl,
+                                                decoration: const InputDecoration(
+                                                  labelText: 'Special Occasion Turn (optional)',
+                                                  hintText:
+                                                      'e.g. Annual Gathering or Welfare Drive',
+                                                ),
+                                              ),
+                                            ),
+                                            const Gap(8),
+                                            OutlinedButton(
+                                              onPressed: () {
+                                                final t = _occasionCtrl.text.trim();
+                                                if (t.length < 2) return;
+                                                setState(() {
+                                                  _inlineOccasions.add(
+                                                    DraftOccasionItem(occasionTitle: t),
+                                                  );
+                                                  _occasionCtrl.clear();
+                                                });
+                                              },
+                                              child: const Text('Add Turn'),
+                                            ),
+                                          ],
+                                        ),
+                                        if (_inlineOccasions.isNotEmpty) ...[
+                                          const Gap(8),
+                                          Wrap(
+                                            spacing: 6,
+                                            runSpacing: 6,
+                                            children: [
+                                              for (var i = 0; i < _inlineOccasions.length; i++)
+                                                InputChip(
+                                                  label: Text(_inlineOccasions[i].occasionTitle),
+                                                  onDeleted: () =>
+                                                      setState(() => _inlineOccasions.removeAt(i)),
+                                                ),
+                                            ],
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                          const Gap(12),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: OutlinedButton.icon(
+                              onPressed: _saving ? null : () => unawaited(_commitInlineRule()),
+                              icon: const Icon(Icons.add_rounded, size: 18),
+                              label: Text(
+                                _isEditMode
+                                    ? 'Save New Contribution'
+                                    : 'Add & Define Another Contribution',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const Gap(16),
+
+                // 3. Offer Loans (Exact Stitch SetUpYourChama.html with smooth AnimatedSize)
+                HazinaFadeSlide(
+                  index: 2,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '3. Offer Loans',
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const Gap(2),
+                                    Text(
+                                      'Let members borrow from group savings.',
+                                      style: textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Switch(
+                                value: _enableLoans,
+                                onChanged: (val) => setState(() => _enableLoans = val),
+                              ),
+                            ],
+                          ),
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            child: _enableLoans
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 14),
+                                    child: Column(
+                                      children: [
+                                        Divider(height: 1, color: colorScheme.outlineVariant),
+                                        const Gap(14),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: TextField(
+                                                controller: _interestCtrl,
+                                                keyboardType: TextInputType.number,
+                                                decoration: const InputDecoration(
+                                                  labelText: 'Interest Rate (%)',
+                                                ),
+                                              ),
+                                            ),
+                                            const Gap(10),
+                                            Expanded(
+                                              child: TextField(
+                                                controller: _maxLoanCapCtrl,
+                                                keyboardType: TextInputType.number,
+                                                decoration: const InputDecoration(
+                                                  labelText: 'Max Loan (KES)',
+                                                  hintText: 'Optional cap',
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const Gap(10),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: DropdownButtonFormField<String>(
+                                                isExpanded: true,
+                                                initialValue: _interestType,
+                                                decoration: const InputDecoration(
+                                                  labelText: 'Interest Type',
+                                                ),
+                                                items: const [
+                                                  DropdownMenuItem(
+                                                    value: 'FLAT',
+                                                    child: Text('Flat Rate'),
+                                                  ),
+                                                  DropdownMenuItem(
+                                                    value: 'REDUCING_BALANCE',
+                                                    child: Text('Reducing'),
+                                                  ),
+                                                ],
+                                                onChanged: (v) {
+                                                  if (v != null) {
+                                                    setState(() => _interestType = v);
+                                                  }
+                                                },
+                                              ),
+                                            ),
+                                            const Gap(10),
+                                            Expanded(
+                                              child: TextField(
+                                                controller: _multiplierCtrl,
+                                                keyboardType: TextInputType.number,
+                                                decoration: const InputDecoration(
+                                                  labelText: 'Savings Multiplier (x)',
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const Gap(16),
+
+                // 4. Members & Segregated Roles + Invite Link (Exact Stitch SetUpYourChama.html)
+                HazinaFadeSlide(
+                  index: 3,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '4. Members & Roles',
+                            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const Gap(2),
+                          Text(
+                            'Add Kenyan phone numbers now or invite later; accounts auto-link on sign-up.',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
                           ),
                           const Gap(12),
                           Row(
                             children: [
                               Expanded(
                                 child: TextField(
-                                  controller: _multiplierCtrl,
-                                  keyboardType: TextInputType.number,
+                                  controller: _memberNameCtrl,
+                                  textCapitalization: TextCapitalization.words,
                                   decoration: const InputDecoration(
-                                    labelText: 'Max Multiplier (x Savings)',
+                                    labelText: 'Name (optional)',
+                                    hintText: 'Member name',
                                   ),
                                 ),
                               ),
-                              const Gap(10),
+                              const Gap(8),
                               Expanded(
                                 child: TextField(
-                                  controller: _maxLoanCapCtrl,
-                                  keyboardType: TextInputType.number,
+                                  controller: _memberPhoneCtrl,
+                                  keyboardType: TextInputType.phone,
                                   decoration: const InputDecoration(
-                                    labelText: 'Max Loan Cap (KES, optional)',
-                                    hintText: 'e.g. 50000',
+                                    prefixIcon: Icon(Icons.call_outlined, size: 18),
+                                    labelText: 'Kenyan Phone',
+                                    hintText: '0712 345 678',
                                   ),
                                 ),
                               ),
                             ],
                           ),
+                          const Gap(10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  isExpanded: true,
+                                  initialValue: _selectedRoleOption,
+                                  decoration: const InputDecoration(labelText: 'Role'),
+                                  items: [
+                                    for (final r in _roleOptions)
+                                      DropdownMenuItem(value: r, child: Text(r)),
+                                  ],
+                                  onChanged: (v) {
+                                    if (v != null) setState(() => _selectedRoleOption = v);
+                                  },
+                                ),
+                              ),
+                              const Gap(8),
+                              OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: colorScheme.surfaceContainerHigh,
+                                ),
+                                onPressed: _saving ? null : () => unawaited(_commitInlineMember()),
+                                child: const Text('Add'),
+                              ),
+                            ],
+                          ),
+                          if (_isEditMode && liveMembers.isNotEmpty) ...[
+                            const Gap(12),
+                            Divider(height: 1, color: colorScheme.outlineVariant),
+                            const Gap(10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final m in liveMembers)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.surfaceContainer,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      '${m.fullName} · ${m.role}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ] else if (_addedMembers.isNotEmpty) ...[
+                            const Gap(12),
+                            Divider(height: 1, color: colorScheme.outlineVariant),
+                            const Gap(10),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (var i = 0; i < _addedMembers.length; i++)
+                                  InputChip(
+                                    backgroundColor: colorScheme.surfaceContainer,
+                                    label: Text(
+                                      '${_addedMembers[i].fullName} · ${_addedMembers[i].displayRole}',
+                                    ),
+                                    onDeleted: () => setState(() => _addedMembers.removeAt(i)),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          const Gap(14),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: colorScheme.outlineVariant),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Invite Link',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _isEditMode && _inviteCode.isNotEmpty
+                                            ? 'hazina.app/join/$_inviteCode'
+                                            : 'Generated automatically when you save',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: colorScheme.primary,
+                                          fontFeatures: AppTheme.tabularFigures,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (_isEditMode && _inviteCode.isNotEmpty)
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: colorScheme.surfaceContainerLowest,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    onPressed: () async {
+                                      await Clipboard.setData(
+                                        ClipboardData(
+                                          text:
+                                              'Join "${_nameCtrl.text}" on Hazina! Code: $_inviteCode (https://hazina.app/join/$_inviteCode)',
+                                        ),
+                                      );
+                                      _notify('Invite link copied!');
+                                    },
+                                    icon: const Icon(Icons.copy_rounded, size: 15),
+                                    label: const Text('Share'),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const Gap(14),
+                const Gap(22),
 
-                // 4. Add Members & Roles + Invite Link
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '4. Members, Roles & Invite Link',
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Add officials/members by phone or share an invite code',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            FilledButton.tonalIcon(
-                              onPressed: () => unawaited(_openAddMemberSheet()),
-                              icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                              label: const Text('By Phone'),
-                            ),
-                          ],
-                        ),
-                        const Gap(12),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer.withValues(alpha: 0.55),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.link_rounded, color: colorScheme.onPrimaryContainer),
-                              const Gap(10),
-                              Expanded(
-                                child: Text(
-                                  _isEditMode && _inviteCode.isNotEmpty
-                                      ? 'Invite Code: $_inviteCode\nhttps://hazina.app/join/$_inviteCode'
-                                      : 'A shareable invite code & link will be generated as soon as you launch this Chama.',
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onPrimaryContainer,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              if (_isEditMode && _inviteCode.isNotEmpty)
-                                TextButton.icon(
-                                  onPressed: () async {
-                                    await Clipboard.setData(
-                                      ClipboardData(
-                                        text:
-                                            'Join "${_nameCtrl.text}" on Hazina with code $_inviteCode (https://hazina.app/join/$_inviteCode)',
-                                      ),
-                                    );
-                                    _notify('Invite link copied!');
-                                  },
-                                  icon: const Icon(Icons.copy_rounded, size: 16),
-                                  label: const Text('Copy'),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const Gap(12),
-                        if (_isEditMode) ...[
-                          for (final m in liveMembers)
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: CircleAvatar(
-                                radius: 16,
-                                backgroundColor: colorScheme.secondaryContainer,
-                                child: Text(
-                                  m.fullName.isNotEmpty ? m.fullName[0] : 'M',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colorScheme.onSecondaryContainer,
-                                  ),
-                                ),
-                              ),
-                              title: Text(
-                                m.fullName,
-                                style: const TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                              subtitle: Text(m.phone),
-                              trailing: ActionChip(
-                                label: Text(m.role, style: const TextStyle(fontSize: 11)),
-                                onPressed: () => unawaited(_openRoleEditorDialog(m)),
-                              ),
-                            ),
-                        ] else if (_draftMembers.isNotEmpty) ...[
-                          for (var i = 0; i < _draftMembers.length; i++)
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(_draftMembers[i].fullName),
-                              subtitle: Text(
-                                '${_draftMembers[i].phone} · ${_draftMembers[i].displayRole}',
-                              ),
-                              trailing: IconButton(
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                                onPressed: () => setState(() => _draftMembers.removeAt(i)),
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
+                // Primary Stadium Save Button (Exact Stitch SetUpYourChama.html)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _saving ? null : () => unawaited(_saveForm()),
+                    child: Text(_saving ? 'Saving Chama...' : 'Save Chama Setup'),
                   ),
                 ),
               ],
             ),
-      bottomNavigationBar: SafeArea(
+    );
+  }
+}
+
+class _StitchSelectPill extends StatelessWidget {
+  const new({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: selected ? colorScheme.primary : colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: selected ? colorScheme.primary : colorScheme.outlineVariant),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            onPressed: _saving ? null : () => unawaited(_saveForm()),
-            icon: Icon(_isEditMode ? Icons.check_circle_outline_rounded : Icons.rocket_launch),
-            label: Text(
-              _saving ? 'Saving...' : (_isEditMode ? 'Save Chama Settings' : 'Launch Chama'),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: selected ? colorScheme.onPrimary : colorScheme.onSurface,
             ),
           ),
         ),
@@ -1040,21 +1206,38 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
   }
 }
 
-class _MiniPill extends StatelessWidget {
-  const new({required this.label, required this.tone, required this.onTone});
+class _SavedRuleTile extends StatelessWidget {
+  const new({required this.title, required this.subtitle, this.trailing});
 
-  final String label;
-  final Color tone;
-  final Color onTone;
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: tone, borderRadius: BorderRadius.circular(999)),
-      child: Text(
-        label,
-        style: TextStyle(color: onTone, fontSize: 11, fontWeight: FontWeight.w700),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant)),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
       ),
     );
   }

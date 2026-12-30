@@ -1,7 +1,12 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter_starter/core/database/app_database.dart';
 import 'package:flutter_starter/core/network/dio_client.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/utils/formatters.dart';
+import 'package:flutter_starter/features/auth/domain/auth_models.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -26,6 +31,9 @@ class DraftRuleInput {
     required this.frequency,
     required this.isMandatory,
     required this.isMerryGoRound,
+    this.frequencyLabel,
+    this.customIntervalCount,
+    this.customIntervalUnit,
     this.description,
     this.specialOccasions = const [],
   });
@@ -34,15 +42,53 @@ class DraftRuleInput {
   final String? description;
   final String amount;
   final String frequency;
+  final String? frequencyLabel;
+  final int? customIntervalCount;
+  final String? customIntervalUnit;
   final bool isMandatory;
   final bool isMerryGoRound;
   final List<DraftOccasionItem> specialOccasions;
 
+  String get displayCadence {
+    if (frequencyLabel != null && frequencyLabel!.trim().isNotEmpty) {
+      return frequencyLabel!.trim();
+    }
+    if (frequency == 'CUSTOM') {
+      final n = customIntervalCount ?? 1;
+      return switch (customIntervalUnit) {
+        'DAYS' => n == 1 ? 'Daily' : 'Every $n Days',
+        'WEEKS' => n == 1 ? 'Weekly' : 'Every $n Weeks',
+        'MONTHS' => n == 1 ? 'Monthly' : 'Every $n Months',
+        'YEARS' => n == 1 ? 'Yearly' : 'Every $n Years',
+        'TIMES_PER_WEEK' => '${n}x per Week',
+        'TIMES_PER_MONTH' => '${n}x per Month',
+        'TIMES_PER_YEAR' => '${n}x per Year',
+        _ => 'Custom Schedule',
+      };
+    }
+    return switch (frequency) {
+      'DAILY' => 'Daily',
+      'WEEKLY' => 'Weekly',
+      'BIWEEKLY' => 'Bi-Weekly',
+      'THRICE_MONTHLY' => 'Thrice a Month',
+      'MONTHLY' => 'Monthly',
+      'QUARTERLY' => 'Quarterly',
+      'SEMI_ANNUAL' => 'Half-Yearly',
+      'YEARLY' => 'Yearly',
+      'AD_HOC' => 'Ad-Hoc (Anytime)',
+      'ONE_OFF' => 'One-Off',
+      _ => frequency,
+    };
+  }
+
   Map<String, dynamic> toJson() => {
     'name': name.trim(),
     if (description != null && description!.trim().isNotEmpty) 'description': description!.trim(),
-    'amount': amount.trim(),
+    'amount': sanitizeMoneyInput(amount),
     'frequency': frequency,
+    'frequencyLabel': displayCadence,
+    'customIntervalCount': ?customIntervalCount,
+    'customIntervalUnit': ?customIntervalUnit,
     'isMandatory': isMandatory,
     'isMerryGoRound': isMerryGoRound,
     if (isMerryGoRound && specialOccasions.isNotEmpty)
@@ -73,7 +119,14 @@ class DraftMemberInput {
   };
 }
 
-@riverpod
+String sanitizeMoneyInput(String raw) {
+  final cleaned = raw.replaceAll(RegExp(r'[,\s_]'), '');
+  final parsed = double.tryParse(cleaned);
+  if (parsed == null || parsed <= 0) return '0.00';
+  return parsed.toStringAsFixed(2);
+}
+
+@Riverpod(keepAlive: true)
 ChamaSetupRepository chamaSetupRepository(Ref ref) {
   return ChamaSetupRepository(ref);
 }
@@ -107,33 +160,174 @@ class ChamaSetupRepository {
     String? description,
     String? maxLoanAmount,
   }) async {
-    final primaryAmount = rules.isNotEmpty ? rules.first.amount : '1000.00';
-    final res = await _dio.post<Map<String, dynamic>>(
-      '/groups',
-      data: {
-        'name': name.trim(),
-        if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
-        'enableLoans': enableLoans,
-        'contributionAmount': primaryAmount,
-        'loanInterestRatePercent': loanInterestRatePercent,
-        'loanInterestType': loanInterestType,
-        'maxLoanMultiplier': maxLoanMultiplier,
-        if (enableLoans && maxLoanAmount != null && maxLoanAmount.trim().isNotEmpty)
-          'maxLoanAmount': maxLoanAmount.trim(),
-        if (rules.isNotEmpty) 'rules': rules.map((r) => r.toJson()).toList(),
-        if (initialMembers.isNotEmpty)
-          'initialMembers': initialMembers.map((m) => m.toJson()).toList(),
-      },
+    final primaryAmount = rules.isNotEmpty ? sanitizeMoneyInput(rules.first.amount) : '1000.00';
+    final cleanCap = (maxLoanAmount == null || maxLoanAmount.trim().isEmpty)
+        ? null
+        : sanitizeMoneyInput(maxLoanAmount);
+    final payload = <String, dynamic>{
+      'name': name.trim(),
+      if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+      'enableLoans': enableLoans,
+      'contributionAmount': primaryAmount,
+      'loanInterestRatePercent': loanInterestRatePercent,
+      'loanInterestType': loanInterestType,
+      'maxLoanMultiplier': maxLoanMultiplier,
+      if (enableLoans && cleanCap != null && cleanCap != '0.00') 'maxLoanAmount': cleanCap,
+      if (rules.isNotEmpty) 'rules': rules.map((r) => r.toJson()).toList(),
+      if (initialMembers.isNotEmpty)
+        'initialMembers': initialMembers.map((m) => m.toJson()).toList(),
+    };
+
+    try {
+      final res = await _dio.post<Map<String, dynamic>>('/groups', data: payload);
+      final created = res.data ?? const <String, dynamic>{};
+      final newId = created['id'] as String?;
+      await _ref.read(authControllerProvider.notifier).refreshMemberships();
+      if (newId != null && newId.isNotEmpty) {
+        await _ref.read(authControllerProvider.notifier).selectGroup(newId);
+      }
+      await _ref.read(syncControllerProvider.notifier).syncNow();
+      return created;
+    } on DioException catch (e) {
+      // Only fall back to local offline creation when network/server is unreachable
+      final isConnectivityFailure =
+          e.response == null ||
+          e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout;
+      if (!isConnectivityFailure) {
+        rethrow;
+      }
+      return await _createChamaOffline(
+        name: name.trim(),
+        enableLoans: enableLoans,
+        rules: rules,
+        initialMembers: initialMembers,
+        payload: payload,
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> _createChamaOffline({
+    required String name,
+    required bool enableLoans,
+    required List<DraftRuleInput> rules,
+    required List<DraftMemberInput> initialMembers,
+    required Map<String, dynamic> payload,
+  }) async {
+    final db = _ref.read(appDatabaseProvider);
+    final auth = _ref.read(authControllerProvider);
+    final localGroupId = generateUuidV4();
+    final localMembershipId = generateUuidV4();
+    final shortCode = localGroupId.substring(0, 5).toUpperCase();
+    final inviteCode = 'HZN-$shortCode';
+
+    await db.upsertGroups([
+      CachedGroupsCompanion.insert(
+        id: localGroupId,
+        name: name,
+        enableLoans: Value(enableLoans),
+        inviteCode: inviteCode,
+        myRole: 'CHAIR',
+        myMembershipId: localMembershipId,
+        memberCount: Value(1 + initialMembers.length),
+      ),
+    ]);
+
+    final myName = auth.user?.fullName ?? 'You';
+    final myPhone = auth.user?.phone ?? '';
+    final memberRows = <CachedMembersCompanion>[
+      CachedMembersCompanion.insert(
+        id: localMembershipId,
+        groupId: localGroupId,
+        fullName: myName,
+        phone: myPhone,
+        role: 'CHAIR',
+      ),
+      for (final m in initialMembers)
+        CachedMembersCompanion.insert(
+          id: generateUuidV4(),
+          groupId: localGroupId,
+          fullName: m.fullName,
+          phone: m.phone,
+          role: m.displayRole,
+        ),
+    ];
+    await db.replaceMembers(localGroupId, memberRows);
+
+    if (rules.isNotEmpty) {
+      final totalMembers = 1 + initialMembers.length;
+      await db.replaceRules(
+        localGroupId,
+        rules.map((r) {
+          final amt = double.tryParse(sanitizeMoneyInput(r.amount)) ?? 0;
+          final expected = (amt * totalMembers).toStringAsFixed(2);
+          final peers = [
+            {
+              'membershipId': localMembershipId,
+              'fullName': myName,
+              'role': 'CHAIR',
+              'isMe': true,
+              'periodPaid': '0.00',
+              'totalPaid': '0.00',
+              'status': 'PENDING',
+            },
+            for (final m in initialMembers)
+              {
+                'membershipId': generateUuidV4(),
+                'fullName': m.fullName,
+                'role': m.role,
+                'isMe': false,
+                'periodPaid': '0.00',
+                'totalPaid': '0.00',
+                'status': r.isMandatory ? 'PENDING' : 'NOT_OPTED_IN',
+              },
+          ];
+          return CachedRulesCompanion.insert(
+            id: generateUuidV4(),
+            groupId: localGroupId,
+            name: r.name,
+            description: Value(r.description),
+            amount: sanitizeMoneyInput(r.amount),
+            frequency: Value(r.displayCadence),
+            isMandatory: Value(r.isMandatory),
+            isMerryGoRound: Value(r.isMerryGoRound),
+            participantCount: Value(totalMembers),
+            expectedPerRound: Value(expected),
+            memberContributionsJson: Value(jsonEncode(peers)),
+          );
+        }).toList(),
+      );
+    }
+
+    await db.enqueueSyncOp(
+      PendingSyncOpsCompanion.insert(
+        idempotencyKey: localGroupId,
+        groupId: localGroupId,
+        entityType: 'GROUP_CREATE',
+        localEntityId: localGroupId,
+        endpoint: '/groups',
+        httpMethod: 'POST',
+        payloadJson: jsonEncode(payload),
+      ),
     );
 
-    final created = res.data ?? const <String, dynamic>{};
-    final newId = created['id'] as String?;
-    await _ref.read(authControllerProvider.notifier).refreshMemberships();
-    if (newId != null && newId.isNotEmpty) {
-      await _ref.read(authControllerProvider.notifier).selectGroup(newId);
-    }
-    await _ref.read(syncControllerProvider.notifier).syncNow();
-    return created;
+    await _ref
+        .read(authControllerProvider.notifier)
+        .addLocalCreatedMembership(
+          MobileMembership(
+            membershipId: localMembershipId,
+            groupId: localGroupId,
+            groupName: name,
+            currency: 'KES',
+            role: 'CHAIR',
+            inviteCode: inviteCode,
+            enableLoans: enableLoans,
+          ),
+        );
+
+    return {'id': localGroupId, 'name': name, 'inviteCode': inviteCode, 'offlineQueued': true};
   }
 
   Future<void> updateChamaSettings({
@@ -146,6 +340,9 @@ class ChamaSetupRepository {
     String? description,
     String? maxLoanAmount,
   }) async {
+    final cleanCap = (maxLoanAmount == null || maxLoanAmount.trim().isEmpty)
+        ? null
+        : sanitizeMoneyInput(maxLoanAmount);
     await _dio.patch<Map<String, dynamic>>(
       '/groups/$groupId/settings',
       data: {
@@ -157,9 +354,7 @@ class ChamaSetupRepository {
         'loanInterestRatePercent': loanInterestRatePercent,
         'loanInterestType': loanInterestType,
         'maxLoanMultiplier': maxLoanMultiplier,
-        'maxLoanAmount': (!enableLoans || maxLoanAmount == null || maxLoanAmount.trim().isEmpty)
-            ? null
-            : maxLoanAmount.trim(),
+        'maxLoanAmount': (!enableLoans || cleanCap == null || cleanCap == '0.00') ? null : cleanCap,
       },
     );
     await _ref.read(authControllerProvider.notifier).refreshMemberships();
@@ -184,7 +379,7 @@ class ChamaSetupRepository {
       '/groups/$groupId/rules/$ruleId',
       data: {
         'name': ?name,
-        'amount': ?amount,
+        if (amount != null) 'amount': sanitizeMoneyInput(amount),
         'frequency': ?frequency,
         'isMandatory': ?isMandatory,
         'isOptInLocked': ?isOptInLocked,
@@ -233,7 +428,7 @@ class ChamaSetupRepository {
       '/groups/$groupId/rules/$ruleId/slots/$slotId/payout',
       data: {
         'idempotencyKey': generateUuidV4(),
-        if (amount != null && amount.isNotEmpty) 'amount': amount,
+        if (amount != null && amount.isNotEmpty) 'amount': sanitizeMoneyInput(amount),
       },
     );
     await _ref.read(syncControllerProvider.notifier).syncNow();
@@ -267,7 +462,7 @@ class ChamaSetupRepository {
       '/groups/$groupId/payments/stk-push',
       data: {
         'idempotencyKey': generateUuidV4(),
-        'amount': amount.trim(),
+        'amount': sanitizeMoneyInput(amount),
         'purpose': 'CONTRIBUTION',
         if (ruleId != null && ruleId.isNotEmpty) 'ruleId': ruleId,
         'contributionCategory': category,
@@ -288,7 +483,7 @@ class ChamaSetupRepository {
       '/groups/$groupId/loans',
       data: {
         'idempotencyKey': generateUuidV4(),
-        'principalAmount': principalAmount.trim(),
+        'principalAmount': sanitizeMoneyInput(principalAmount),
         'termMonths': termMonths,
         'purpose': purpose.trim(),
       },
@@ -321,6 +516,17 @@ class ChamaSetupRepository {
     if (err is DioException) {
       final data = err.response?.data;
       if (data is Map<String, dynamic>) {
+        final issues = data['issues'];
+        if (issues is List<dynamic> && issues.isNotEmpty) {
+          final first = issues.first;
+          if (first is Map<String, dynamic>) {
+            final path = first['path']?.toString() ?? '';
+            final message = first['message']?.toString() ?? '';
+            if (message.isNotEmpty) {
+              return path.isNotEmpty ? '$path: $message' : message;
+            }
+          }
+        }
         final msg = data['message'];
         if (msg is String && msg.isNotEmpty) return msg;
       }
