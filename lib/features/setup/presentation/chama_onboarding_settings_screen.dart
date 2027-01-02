@@ -409,7 +409,12 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
         if (!mounted) return;
         final code = created['inviteCode']?.toString() ?? '';
         final offlineQueued = created['offlineQueued'] == true;
-        await _showCreatedDialog(name, code, offlineQueued: offlineQueued);
+        await _showCreatedDialog(
+          name,
+          code,
+          offlineQueued: offlineQueued,
+          invitedMembers: membersToSave,
+        );
         if (!mounted) return;
         Navigator.of(context).pop();
       }
@@ -424,53 +429,119 @@ class _ChamaOnboardingSettingsScreenState extends ConsumerState<ChamaOnboardingS
     String chamaName,
     String inviteCode, {
     required bool offlineQueued,
+    List<DraftMemberInput> invitedMembers = const [],
   }) async {
     final shareText = HazinaExternalLauncher.buildInviteMessage(
       chamaName: chamaName,
       inviteCode: inviteCode,
     );
+    final sentPhones = <String>{};
     await showDialog<void>(
       context: context,
       builder: (dlgCtx) {
-        return AlertDialog(
-          title: Text('$chamaName is Ready!'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                offlineQueued
-                    ? 'Saved offline — make sure your phone is connected to the Hazina server IP to sync automatically.'
-                    : 'Your Chama is live! Share this invite link via WhatsApp so members can join:',
+        return StatefulBuilder(
+          builder: (dlgCtx, setDlgState) {
+            final scheme = Theme.of(dlgCtx).colorScheme;
+            return AlertDialog(
+              title: Text('$chamaName is Ready!'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      offlineQueued
+                          ? 'Saved offline — make sure your phone is connected to the Hazina server to sync automatically.'
+                          : 'Your Chama is live! WhatsApp requires you to tap Send from your phone so no paid Business API is needed:',
+                    ),
+                    const Gap(12),
+                    SelectableText(
+                      inviteCode,
+                      style: Theme.of(dlgCtx).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
+                    const Gap(4),
+                    SelectableText(
+                      'https://edwinmambo.github.io/hazina-web/join/$inviteCode',
+                      style: Theme.of(dlgCtx).textTheme.bodySmall?.copyWith(color: scheme.primary),
+                    ),
+                    if (invitedMembers.isNotEmpty) ...[
+                      const Gap(14),
+                      Text(
+                        'Send 1-Tap WhatsApp Invites',
+                        style: Theme.of(dlgCtx).textTheme.labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const Gap(6),
+                      ...invitedMembers.map((m) {
+                        final isSent = sentPhones.contains(m.phone);
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.fullName,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(dlgCtx).textTheme.bodyMedium
+                                          ?.copyWith(fontWeight: FontWeight.w600),
+                                    ),
+                                    Text(
+                                      m.phone,
+                                      style: Theme.of(dlgCtx).textTheme.bodySmall
+                                          ?.copyWith(color: scheme.onSurfaceVariant),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              FilledButton.tonalIcon(
+                                onPressed: () async {
+                                  final personalMsg = HazinaExternalLauncher.buildInviteMessage(
+                                    chamaName: chamaName,
+                                    inviteCode: inviteCode,
+                                    recipientName: m.fullName,
+                                  );
+                                  await HazinaExternalLauncher.openWhatsApp(
+                                    message: personalMsg,
+                                    kenyanPhone: m.phone,
+                                  );
+                                  setDlgState(() => sentPhones.add(m.phone));
+                                },
+                                icon: Icon(
+                                  isSent ? Icons.check_rounded : Icons.chat_rounded,
+                                  size: 16,
+                                ),
+                                label: Text(isSent ? 'Sent' : 'Send'),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                  ],
+                ),
               ),
-              const Gap(12),
-              SelectableText(
-                inviteCode,
-                style: Theme.of(dlgCtx).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800, fontFeatures: AppTheme.tabularFigures),
-              ),
-              const Gap(4),
-              Text(
-                'https://hazina.app/join/$inviteCode',
-                style: Theme.of(dlgCtx).textTheme.bodySmall,
-              ),
-            ],
-          ),
-          actions: [
-            TextButton.icon(
-              onPressed: () async {
-                await HazinaExternalLauncher.openWhatsApp(message: shareText);
-                if (!dlgCtx.mounted) return;
-                Navigator.of(dlgCtx).pop();
-              },
-              icon: const Icon(Icons.chat_rounded, size: 18),
-              label: const Text('Send WhatsApp'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dlgCtx).pop(),
-              child: const Text('Open Chama'),
-            ),
-          ],
+              actions: [
+                TextButton.icon(
+                  onPressed: () async {
+                    await HazinaExternalLauncher.openWhatsApp(message: shareText);
+                  },
+                  icon: const Icon(Icons.share_rounded, size: 18),
+                  label: const Text('Share to Group'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dlgCtx).pop(),
+                  child: const Text('Open Chama'),
+                ),
+              ],
+            );
+          },
         );
       },
     );

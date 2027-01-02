@@ -127,8 +127,8 @@ class HomeScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(
                   color: brightness == Brightness.dark
-                      ? const Color(0xFF913B1E)
-                      : AppTheme.terracottaDeep,
+                      ? AppTheme.mercuryHairlineDark
+                      : AppTheme.mercuryNightRaised,
                 ),
               ),
               child: Column(
@@ -150,9 +150,9 @@ class HomeScreen extends ConsumerWidget {
                                 'Total Contributed',
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Color(0xFFFFE6DF),
+                                  color: AppTheme.mercuryPeriwinkle,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -251,9 +251,9 @@ class HomeScreen extends ConsumerWidget {
                               ? 'Next due: ${summary!.nextDueDate}'
                               : 'Next due: 5th Monthly',
                           style: const TextStyle(
-                            color: Color(0xFFFFE6DF),
+                            color: AppTheme.mercuryFog,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         Text(
@@ -275,7 +275,7 @@ class HomeScreen extends ConsumerWidget {
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: AppTheme.terracottaDeep,
+                          foregroundColor: AppTheme.mercuryNight,
                         ),
                         onPressed: onJumpToContribute,
                         icon: const Icon(Icons.send_to_mobile_rounded, size: 18),

@@ -1,53 +1,59 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Material 3 Design System translated from Stitch DESIGN.md with audited
-/// WCAG AA/AAA contrast ratios (>= 7:1) across BOTH Light and Dark modes:
-/// Terracotta Clay (#882C0D), Warm Alabaster Cream (#FFF8F6), Deep Espresso (#241916),
-/// and Cerulean Slate (#00516B) tertiary highlights.
+/// Mercury Fintech Design System (from DESIGN.md):
+/// - Light World: Pale Canvas (#FBFCFD), Pure White Surface (#FFFFFF), Lavender Cards (#EDECFB),
+///   Deep Ink (#28253B), Secondary Ink (#554E7B), and one confident Indigo Action Pill (#5266EB).
+/// - Night World: Deep Ink-Violet (#171721), Raised Night (#1E1E2A), On-Dark (#EDEDF3),
+///   Fog (#C3C3CC), Periwinkle (#9CB4E8), and Slate (#70707D).
+/// - Quiet refined typography (400–500 weights) and tonal elevation instead of heavy borders/shadows.
 abstract final class AppTheme {
-  // Brand & Surface Tokens (Light)
-  static const Color terracottaPrimary = Color(0xFF882C0D);
-  static const Color terracottaDeep = Color(0xFF631C05);
-  static const Color terracottaContainer = Color(0xFFA84323);
-  static const Color onTerracottaContainer = Color(0xFFFFEDE8);
-  static const Color warmGoldAccent = Color(0xFFF6C47B);
-  static const Color ceruleanTertiary = Color(0xFF00516B);
-  static const Color ceruleanContainer = Color(0xFF006B8C);
-  static const Color warmCreamSurface = Color(0xFFFFF8F6);
-  static const Color surfaceLow = Color(0xFFFFF1ED);
-  static const Color surfaceMid = Color(0xFFFEE9E4);
-  static const Color surfaceHigh = Color(0xFFF9E4DE);
-  static const Color surfaceHighest = Color(0xFFF3DED9);
-  static const Color navIndicatorLight = Color(0xFFFBDCD3);
-  static const Color espressoInk = Color(0xFF201512);
-  static const Color espressoMuted = Color(0xFF4F3A34);
-  static const Color outlineWarm = Color(0xFF7D655E);
-  static const Color hairlineWarm = Color(0xFFD9B8AF);
+  // Mercury Core Brand Tokens (kept aliases for backward compatibility across screens)
+  static const Color mercuryIndigo = Color(0xFF5266EB);
+  static const Color mercuryIndigoDeep = Color(0xFF3E50C9);
+  static const Color mercuryPeriwinkle = Color(0xFF9CB4E8);
+  static const Color mercuryCanvas = Color(0xFFFBFCFD);
+  static const Color mercurySurfaceTint = Color(0xFFFBFBFF);
+  static const Color mercuryLavender = Color(0xFFEDECFB);
+  static const Color mercuryNight = Color(0xFF171721);
+  static const Color mercuryNightRaised = Color(0xFF1E1E2A);
+  static const Color mercuryInk = Color(0xFF28253B);
+  static const Color mercuryInkSecondary = Color(0xFF554E7B);
+  static const Color mercuryOnDark = Color(0xFFEDEDF3);
+  static const Color mercuryFog = Color(0xFFC3C3CC);
+  static const Color mercurySlate = Color(0xFF70707D);
+  static const Color mercuryHairlineLight = Color(0xFFE3E3EE);
+  static const Color mercuryHairlineDark = Color(0xFF303044);
 
-  // Semantic Status Tokens (Light)
-  static const Color success = Color(0xFF145E46);
-  static const Color successContainer = Color(0xFFD6F2E7);
-  static const Color onSuccessContainer = Color(0xFF073626);
-  static const Color warning = Color(0xFF8C5200);
-  static const Color warningContainer = Color(0xFFFFECCE);
-  static const Color onWarningContainer = Color(0xFF452600);
+  // Compatibility aliases mapped cleanly to Mercury tokens
+  static const Color terracottaPrimary = mercuryIndigo;
+  static const Color terracottaDeep = mercuryNight;
+  static const Color terracottaContainer = mercuryIndigo;
+  static const Color warmGoldAccent = mercuryPeriwinkle;
+
+  // Semantic Status Tokens (quiet, high-contrast Mercury-tuned)
+  static const Color success = Color(0xFF146C4B);
+  static const Color successContainer = Color(0xFFE0F5EC);
+  static const Color onSuccessContainer = Color(0xFF0A3D2A);
+  static const Color warning = Color(0xFF8C5808);
+  static const Color warningContainer = Color(0xFFFCF0DC);
+  static const Color onWarningContainer = Color(0xFF4A2E00);
 
   static const List<FontFeature> tabularFigures = [FontFeature.tabularFigures()];
 
-  /// High-contrast Hero Banner gradient that guarantees >= 9:1 text contrast
-  /// in BOTH Light Mode and Dark Mode (never pale text on pastel peach).
+  /// Mercury Signature Night Spotlight Card gradient — guaranteed >= 11:1 text contrast
+  /// in BOTH Light Mode and Dark Mode.
   static LinearGradient heroGradient(Brightness brightness) {
     if (brightness == Brightness.dark) {
       return const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF5D1C07), Color(0xFF3A1003)],
+        colors: [Color(0xFF25243D), Color(0xFF191929)],
       );
     }
     return const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [terracottaPrimary, terracottaDeep],
+      colors: [mercuryNight, Color(0xFF26233E)],
     );
   }
 
@@ -58,68 +64,68 @@ abstract final class AppTheme {
     return switch (status.toUpperCase()) {
       'PAID' =>
         isDark
-            ? (const Color(0xFF103B2C), const Color(0xFFA6F4D3), const Color(0xFF287D5F))
+            ? (const Color(0xFF12362B), const Color(0xFFA6F0D1), const Color(0xFF2A7A5E))
             : (successContainer, onSuccessContainer, success),
       'PARTIAL' =>
         isDark
-            ? (const Color(0xFF4A2B00), const Color(0xFFFFD89E), const Color(0xFFB57214))
+            ? (const Color(0xFF3E2B11), const Color(0xFFFADCA8), const Color(0xFFA97524))
             : (warningContainer, onWarningContainer, warning),
       'NOT_OPTED_IN' =>
         isDark
-            ? (const Color(0xFF342723), const Color(0xFFE5CCC4), const Color(0xFF5B4640))
-            : (const Color(0xFFF1DFD9), const Color(0xFF46322C), hairlineWarm),
+            ? (const Color(0xFF282838), mercuryFog, mercuryHairlineDark)
+            : (mercuryLavender, mercuryInkSecondary, mercuryHairlineLight),
       _ =>
         isDark
-            ? (const Color(0xFF571212), const Color(0xFFFFC7C2), const Color(0xFF9E3535))
-            : (const Color(0xFFFFDAD6), const Color(0xFF7D0007), const Color(0xFFD46A63)),
+            ? (const Color(0xFF461C24), const Color(0xFFFFC5CC), const Color(0xFF9C404E))
+            : (const Color(0xFFFCE4E7), const Color(0xFF7D1C28), const Color(0xFFD67A85)),
     };
   }
 
   static ThemeData get light {
     const scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: terracottaPrimary,
+      primary: mercuryIndigo,
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFFFFDBD1),
-      onPrimaryContainer: Color(0xFF3A0B00),
-      secondary: Color(0xFF774334),
+      primaryContainer: mercuryLavender,
+      onPrimaryContainer: mercuryInk,
+      secondary: mercuryInkSecondary,
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFFFFDBD1),
-      onSecondaryContainer: Color(0xFF2C150F),
-      tertiary: ceruleanTertiary,
-      onTertiary: Colors.white,
-      tertiaryContainer: Color(0xFFC7E7FF),
-      onTertiaryContainer: Color(0xFF001E2B),
-      error: Color(0xFFBA1A1A),
+      secondaryContainer: mercuryLavender,
+      onSecondaryContainer: mercuryInk,
+      tertiary: mercuryPeriwinkle,
+      onTertiary: mercuryNight,
+      tertiaryContainer: Color(0xFFE7EEFC),
+      onTertiaryContainer: mercuryInk,
+      error: Color(0xFFC03444),
       onError: Colors.white,
-      errorContainer: Color(0xFFFFDAD6),
-      onErrorContainer: Color(0xFF690005),
-      surface: warmCreamSurface,
-      onSurface: espressoInk,
+      errorContainer: Color(0xFFFCE4E7),
+      onErrorContainer: Color(0xFF6B141F),
+      surface: mercuryCanvas,
+      onSurface: mercuryInk,
       surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: surfaceLow,
-      surfaceContainer: surfaceMid,
-      surfaceContainerHigh: surfaceHigh,
-      surfaceContainerHighest: surfaceHighest,
-      onSurfaceVariant: espressoMuted,
-      outline: outlineWarm,
-      outlineVariant: hairlineWarm,
-      inverseSurface: Color(0xFF2C201D),
-      onInverseSurface: Color(0xFFFFEDE8),
-      inversePrimary: Color(0xFFFFB59F),
+      surfaceContainerLow: mercurySurfaceTint,
+      surfaceContainer: mercuryLavender,
+      surfaceContainerHigh: Color(0xFFE4E3F6),
+      surfaceContainerHighest: Color(0xFFD9D8EE),
+      onSurfaceVariant: mercuryInkSecondary,
+      outline: Color(0xFF9B9AB0),
+      outlineVariant: mercuryHairlineLight,
+      inverseSurface: mercuryNight,
+      onInverseSurface: mercuryOnDark,
+      inversePrimary: mercuryPeriwinkle,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: warmCreamSurface,
-      dividerTheme: const DividerThemeData(color: hairlineWarm, thickness: 1, space: 1),
+      scaffoldBackgroundColor: mercuryCanvas,
+      dividerTheme: const DividerThemeData(color: mercuryHairlineLight, thickness: 1, space: 1),
       appBarTheme: const AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: warmCreamSurface,
-        foregroundColor: espressoInk,
+        backgroundColor: mercuryCanvas,
+        foregroundColor: mercuryInk,
         surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
@@ -128,83 +134,86 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: hairlineWarm),
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: mercuryHairlineLight),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
         elevation: 0,
-        height: 70,
+        height: 68,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: navIndicatorLight,
+        indicatorColor: mercuryLavender,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: terracottaPrimary, size: 23);
+            return const IconThemeData(color: mercuryIndigo, size: 22);
           }
-          return const IconThemeData(color: espressoMuted, size: 22);
+          return const IconThemeData(color: mercuryInkSecondary, size: 21);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: terracottaPrimary,
-            );
+            return const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: mercuryIndigo);
           }
-          return const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: espressoMuted);
+          return const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: mercuryInkSecondary,
+          );
         }),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceLow,
-        labelStyle: const TextStyle(color: espressoMuted, fontWeight: FontWeight.w600),
-        hintStyle: TextStyle(color: espressoMuted.withValues(alpha: 0.72)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+        fillColor: mercurySurfaceTint,
+        labelStyle: const TextStyle(color: mercuryInkSecondary, fontWeight: FontWeight.w500),
+        hintStyle: TextStyle(color: mercuryInkSecondary.withValues(alpha: 0.65)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: hairlineWarm),
+          borderSide: const BorderSide(color: mercuryHairlineLight),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: hairlineWarm),
+          borderSide: const BorderSide(color: mercuryHairlineLight),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: terracottaPrimary, width: 1.8),
+          borderSide: const BorderSide(color: mercuryIndigo, width: 1.6),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 52),
+          minimumSize: const Size(0, 50),
+          backgroundColor: mercuryIndigo,
+          foregroundColor: Colors.white,
           shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 46),
-          foregroundColor: espressoInk,
+          minimumSize: const Size(0, 44),
+          backgroundColor: mercuryIndigo.withValues(alpha: 0.08),
+          foregroundColor: mercuryInk,
           shape: const StadiumBorder(),
-          side: const BorderSide(color: outlineWarm),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          side: BorderSide.none,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
       ),
       chipTheme: const ChipThemeData(
         shape: StadiumBorder(),
-        side: BorderSide(color: outlineWarm),
-        backgroundColor: Colors.white,
-        disabledColor: surfaceMid,
-        selectedColor: terracottaPrimary,
-        secondarySelectedColor: terracottaPrimary,
+        side: BorderSide(color: mercuryHairlineLight),
+        backgroundColor: mercurySurfaceTint,
+        disabledColor: mercuryLavender,
+        selectedColor: mercuryIndigo,
+        secondarySelectedColor: mercuryIndigo,
         checkmarkColor: Colors.white,
-        iconTheme: IconThemeData(color: terracottaPrimary, size: 17),
-        labelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: espressoInk),
+        iconTheme: IconThemeData(color: mercuryIndigo, size: 16),
+        labelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: mercuryInk),
         secondaryLabelStyle: TextStyle(
           fontSize: 12.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w500,
           color: Colors.white,
         ),
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -213,136 +222,141 @@ abstract final class AppTheme {
   }
 
   static ThemeData get dark {
-    const darkBg = Color(0xFF150E0C);
-    const darkCard = Color(0xFF211714);
-    const darkField = Color(0xFF2A1E1A);
-    const darkInk = Color(0xFFFFF0EC);
-    const darkMuted = Color(0xFFE6C9C0);
-    const darkBorder = Color(0xFF634B44);
-    const darkAccent = Color(0xFFFFB59F);
+    const darkField = Color(0xFF262636);
 
     const scheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: darkAccent,
-      onPrimary: Color(0xFF4C1100),
-      primaryContainer: Color(0xFF732309),
-      onPrimaryContainer: Color(0xFFFFEDE8),
-      secondary: Color(0xFFFDB8A3),
-      onSecondary: Color(0xFF461D11),
-      secondaryContainer: Color(0xFF5D3225),
-      onSecondaryContainer: Color(0xFFFFEDE8),
-      tertiary: Color(0xFF8CD3F8),
-      onTertiary: Color(0xFF003547),
-      tertiaryContainer: Color(0xFF004D66),
-      onTertiaryContainer: Color(0xFFC7E7FF),
-      error: Color(0xFFFFB4AB),
-      onError: Color(0xFF690005),
-      errorContainer: Color(0xFF7E1515),
-      onErrorContainer: Color(0xFFFFDAD6),
-      surface: darkBg,
-      onSurface: darkInk,
-      surfaceContainerLowest: Color(0xFF100A08),
-      surfaceContainerLow: darkCard,
+      primary: mercuryIndigo,
+      onPrimary: Colors.white,
+      primaryContainer: Color(0xFF2A2D4F),
+      onPrimaryContainer: mercuryOnDark,
+      secondary: mercuryPeriwinkle,
+      onSecondary: mercuryNight,
+      secondaryContainer: Color(0xFF2B2D44),
+      onSecondaryContainer: mercuryOnDark,
+      tertiary: mercuryPeriwinkle,
+      onTertiary: mercuryNight,
+      tertiaryContainer: Color(0xFF242B42),
+      onTertiaryContainer: mercuryOnDark,
+      error: Color(0xFFFFA8B2),
+      onError: Color(0xFF56101B),
+      errorContainer: Color(0xFF581D27),
+      onErrorContainer: Color(0xFFFFD9DE),
+      surface: mercuryNight,
+      onSurface: mercuryOnDark,
+      surfaceContainerLowest: Color(0xFF12121B),
+      surfaceContainerLow: mercuryNightRaised,
       surfaceContainer: darkField,
-      surfaceContainerHigh: Color(0xFF362823),
-      surfaceContainerHighest: Color(0xFF43322D),
-      onSurfaceVariant: darkMuted,
-      outline: Color(0xFFA98E86),
-      outlineVariant: darkBorder,
-      inverseSurface: Color(0xFFFFF0EC),
-      onInverseSurface: Color(0xFF261A17),
-      inversePrimary: terracottaPrimary,
+      surfaceContainerHigh: Color(0xFF2F2F42),
+      surfaceContainerHighest: Color(0xFF393950),
+      onSurfaceVariant: mercuryFog,
+      outline: mercurySlate,
+      outlineVariant: mercuryHairlineDark,
+      inverseSurface: mercuryOnDark,
+      onInverseSurface: mercuryNight,
+      inversePrimary: mercuryIndigo,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: darkBg,
-      dividerTheme: const DividerThemeData(color: darkBorder, thickness: 1, space: 1),
+      scaffoldBackgroundColor: mercuryNight,
+      dividerTheme: const DividerThemeData(color: mercuryHairlineDark, thickness: 1, space: 1),
       appBarTheme: const AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: darkBg,
-        foregroundColor: darkInk,
+        backgroundColor: mercuryNight,
+        foregroundColor: mercuryOnDark,
         surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: darkCard,
+        color: mercuryNightRaised,
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: darkBorder),
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: mercuryHairlineDark),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: darkCard,
+        backgroundColor: mercuryNightRaised,
         elevation: 0,
-        height: 70,
+        height: 68,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: const Color(0xFF5D2513),
+        indicatorColor: mercuryPeriwinkle.withValues(alpha: 0.18),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: darkAccent, size: 23);
+            return const IconThemeData(color: mercuryPeriwinkle, size: 22);
           }
-          return const IconThemeData(color: darkMuted, size: 22);
+          return const IconThemeData(color: mercuryFog, size: 21);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: darkAccent);
+            return const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: mercuryPeriwinkle,
+            );
           }
-          return const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: darkMuted);
+          return const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: mercuryFog);
         }),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: darkField,
-        labelStyle: const TextStyle(color: darkMuted, fontWeight: FontWeight.w600),
-        hintStyle: TextStyle(color: darkMuted.withValues(alpha: 0.7)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+        labelStyle: const TextStyle(color: mercuryFog, fontWeight: FontWeight.w500),
+        hintStyle: TextStyle(color: mercuryFog.withValues(alpha: 0.6)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: darkBorder),
+          borderSide: const BorderSide(color: mercuryHairlineDark),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: darkBorder),
+          borderSide: const BorderSide(color: mercuryHairlineDark),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: darkAccent, width: 1.8),
+          borderSide: const BorderSide(color: mercuryPeriwinkle, width: 1.6),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 52),
+          minimumSize: const Size(0, 50),
+          backgroundColor: mercuryIndigo,
+          foregroundColor: Colors.white,
           shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 46),
-          foregroundColor: darkInk,
+          minimumSize: const Size(0, 44),
+          backgroundColor: mercuryPeriwinkle.withValues(alpha: 0.16),
+          foregroundColor: mercuryOnDark,
           shape: const StadiumBorder(),
-          side: const BorderSide(color: Color(0xFF8C7169)),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          side: BorderSide.none,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         ),
       ),
       chipTheme: const ChipThemeData(
         shape: StadiumBorder(),
-        side: BorderSide(color: Color(0xFF8C7169)),
+        side: BorderSide(color: mercuryHairlineDark),
         backgroundColor: darkField,
-        selectedColor: Color(0xFF7A280C),
-        secondarySelectedColor: Color(0xFF7A280C),
-        checkmarkColor: darkInk,
-        iconTheme: IconThemeData(color: darkAccent, size: 17),
-        labelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: darkInk),
-        secondaryLabelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: darkInk),
+        selectedColor: mercuryIndigo,
+        secondarySelectedColor: mercuryIndigo,
+        checkmarkColor: Colors.white,
+        iconTheme: IconThemeData(color: mercuryPeriwinkle, size: 16),
+        labelStyle: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: mercuryOnDark),
+        secondaryLabelStyle: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+        ),
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       ),
     );

@@ -169,10 +169,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  static const _googleWebClientId =
+      '1062029097466-ut3q1r94nr86b3b962mbj1bo7a8lul32.apps.googleusercontent.com';
+
   Future<void> _handleGoogleSignIn() async {
     setState(() => _googleBusy = true);
     try {
-      final googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+      final googleSignIn = GoogleSignIn(
+        serverClientId: _googleWebClientId,
+        scopes: ['email', 'profile'],
+      );
       final account = await googleSignIn.signIn();
       if (!mounted) return;
       if (account == null) {

@@ -24,7 +24,7 @@ class HazinaExternalLauncher {
     return digits.length >= 10 ? digits : null;
   }
 
-  /// Builds a clean Chama invite message with clickable deep link and fallback code.
+  /// Builds a clean Chama invite message with clickable GitHub Pages smart invite link + fallback code.
   static String buildInviteMessage({
     required String chamaName,
     required String inviteCode,
@@ -34,10 +34,10 @@ class HazinaExternalLauncher {
         ? 'Hi ${recipientName.trim().split(' ').first}, '
         : 'Hi! ';
     return '${greeting}you have been invited to join *$chamaName* on Hazina.\n\n'
-        'Tap to accept your invite:\n'
-        'https://hazina.app/join/$inviteCode\n'
-        'App direct link: hazina://join/$inviteCode\n\n'
-        'Or enter Invite Code: *$inviteCode*';
+        'Tap to join on Web or download the Android App:\n'
+        'https://edwinmambo.github.io/hazina-web/join/$inviteCode\n\n'
+        'Already have the app? hazina://join/$inviteCode\n'
+        'Invite Code: *$inviteCode*';
   }
 
   /// Copies [message] to clipboard as backup and opens WhatsApp directly via `wa.me`.

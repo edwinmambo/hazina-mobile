@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_starter/app/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Signature Hazina geometric woven-basket / treasure shield emblem.
+/// Signature Mercury-styled Hazina geometric orbital diamond emblem.
 class HazinaLogoMark extends StatelessWidget {
   const new({this.size = 44, super.key});
 
@@ -18,10 +18,10 @@ class HazinaLogoMark extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppTheme.terracottaPrimary, AppTheme.terracottaDeep],
+          colors: [AppTheme.mercuryNight, Color(0xFF28253B)],
         ),
-        borderRadius: BorderRadius.circular(size * 0.32),
-        border: Border.all(color: AppTheme.warmGoldAccent.withValues(alpha: 0.45), width: 1.2),
+        borderRadius: BorderRadius.circular(size * 0.30),
+        border: Border.all(color: AppTheme.mercuryPeriwinkle.withValues(alpha: 0.45), width: 1.1),
       ),
       child: CustomPaint(painter: _HazinaEmblemPainter()),
     );
@@ -33,20 +33,28 @@ class _HazinaEmblemPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
     final cy = size.height / 2;
-    final r = size.width * 0.29;
+    final r = size.width * 0.28;
 
-    final goldStroke = Paint()
-      ..color = AppTheme.warmGoldAccent
+    final haloPaint = Paint()
+      ..color = AppTheme.mercuryPeriwinkle.withValues(alpha: 0.36)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.062
+      ..strokeWidth = size.width * 0.025;
+
+    final indigoStroke = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppTheme.mercuryPeriwinkle, AppTheme.mercuryIndigo],
+      ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: r))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.068
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
 
-    final creamFill = Paint()
-      ..color = Colors.white
+    final nodeFill = Paint()
+      ..color = AppTheme.mercuryCanvas
       ..style = PaintingStyle.fill;
 
-    // Outer woven diamond (representing collective Chama basket / unity)
     final diamond = Path()
       ..moveTo(cx, cy - r)
       ..lineTo(cx + r, cy)
@@ -54,9 +62,9 @@ class _HazinaEmblemPainter extends CustomPainter {
       ..lineTo(cx - r, cy)
       ..close();
     canvas
-      ..drawPath(diamond, goldStroke)
-      // Inner solid treasure coin node
-      ..drawCircle(Offset(cx, cy), size.width * 0.095, creamFill);
+      ..drawCircle(Offset(cx, cy), r * 1.18, haloPaint)
+      ..drawPath(diamond, indigoStroke)
+      ..drawCircle(Offset(cx, cy), size.width * 0.095, nodeFill);
   }
 
   @override
@@ -214,11 +222,11 @@ class _IslandOverlayPillState extends State<_IslandOverlayPill>
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    final bgColor = widget.isError ? const Color(0xFF5F1111) : const Color(0xFF201512);
-    final accentColor = widget.isError ? const Color(0xFFFFB4AB) : AppTheme.warmGoldAccent;
+    final bgColor = widget.isError ? const Color(0xFF581D27) : AppTheme.mercuryNight;
+    final accentColor = widget.isError ? const Color(0xFFFFA8B2) : AppTheme.mercuryPeriwinkle;
     final borderColor = widget.isError
-        ? const Color(0xFFB54545)
-        : AppTheme.terracottaContainer.withValues(alpha: 0.9);
+        ? const Color(0xFF9C404E)
+        : AppTheme.mercuryIndigo.withValues(alpha: 0.7);
 
     return Positioned(
       top: topInset + 10,

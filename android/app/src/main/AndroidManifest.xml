@@ -33,12 +33,12 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="hazina" android:host="join"/>
             </intent-filter>
-            <!-- HTTPS invite deep link: https://hazina.app/join/HZN-XXXXX -->
+            <!-- HTTPS invite deep link: https://edwinmambo.github.io/hazina-web/join/HZN-XXXXX -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="https" android:host="hazina.app" android:pathPrefix="/join"/>
+                <data android:scheme="https" android:host="edwinmambo.github.io" android:pathPrefix="/hazina-web/join"/>
             </intent-filter>
         </activity>
         <meta-data

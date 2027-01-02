@@ -13,10 +13,10 @@ import 'package:printing/printing.dart';
 class HazinaPdfService {
   new _();
 
-  static const _terracotta = PdfColor.fromInt(0xFFA64B2A);
-  static const _darkInk = PdfColor.fromInt(0xFF1F1B18);
-  static const _mutedInk = PdfColor.fromInt(0xFF6B625B);
-  static const _tintSurface = PdfColor.fromInt(0xFFF6F1EC);
+  static const _terracotta = PdfColor.fromInt(0xFF171721);
+  static const _darkInk = PdfColor.fromInt(0xFF28253B);
+  static const _mutedInk = PdfColor.fromInt(0xFF554E7B);
+  static const _tintSurface = PdfColor.fromInt(0xFFEDECFB);
 
   static Future<void> shareMemberPassbookPdf({
     required MobileUserProfile user,

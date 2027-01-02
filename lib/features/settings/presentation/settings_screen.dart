@@ -446,7 +446,7 @@ class SettingsScreen extends ConsumerWidget {
         const Gap(18),
         Center(
           child: Text(
-            'Hazina v1.6.0 · Server: ${Uri.tryParse(resolveApiBaseUrl(ref.watch(sharedPreferencesProvider).getString(TokenStorageKeys.customApiUrl)))?.host ?? 'local'}',
+            'Hazina v1.7.0 · Server: ${Uri.tryParse(resolveApiBaseUrl(ref.watch(sharedPreferencesProvider).getString(TokenStorageKeys.customApiUrl)))?.host ?? 'local'}',
             style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
         ),
