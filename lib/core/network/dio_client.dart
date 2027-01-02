@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_starter/core/storage/prefs_provider.dart';
 import 'package:flutter_starter/core/storage/secure_storage.dart';
@@ -10,6 +9,8 @@ part 'dio_client.g.dart';
 
 const String _envApiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
+const String _defaultCloudApiUrl = 'https://hazina-api-zva7.onrender.com/api/v1';
+
 String resolveApiBaseUrl([String? customOverride]) {
   if (customOverride != null && customOverride.trim().isNotEmpty) {
     return customOverride.trim();
@@ -17,13 +18,7 @@ String resolveApiBaseUrl([String? customOverride]) {
   if (_envApiBaseUrl.isNotEmpty) {
     return _envApiBaseUrl;
   }
-  if (kIsWeb) {
-    return 'http://localhost:3000/api/v1';
-  }
-  if (defaultTargetPlatform == TargetPlatform.android) {
-    return 'http://10.0.2.2:3000/api/v1';
-  }
-  return 'http://localhost:3000/api/v1';
+  return _defaultCloudApiUrl;
 }
 
 abstract final class TokenStorageKeys {
@@ -41,8 +36,8 @@ Dio dioClient(Ref ref) {
   final dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 12),
-      receiveTimeout: const Duration(seconds: 12),
+      connectTimeout: const Duration(seconds: 65),
+      receiveTimeout: const Duration(seconds: 65),
       headers: const {'Content-Type': 'application/json'},
     ),
   );
