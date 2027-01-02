@@ -190,6 +190,15 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  Future<void> deleteLocalGroup(String groupId) async {
+    await transaction(() async {
+      await (delete(cachedRules)..where((t) => t.groupId.equals(groupId))).go();
+      await (delete(cachedMembers)..where((t) => t.groupId.equals(groupId))).go();
+      await (delete(cachedMemberSummaries)..where((t) => t.groupId.equals(groupId))).go();
+      await (delete(cachedGroups)..where((t) => t.id.equals(groupId))).go();
+    });
+  }
+
   Stream<List<CachedRule>> watchRules(String groupId) {
     return (select(cachedRules)..where((t) => t.groupId.equals(groupId))).watch();
   }

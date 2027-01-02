@@ -122,14 +122,22 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
     setState(() {
       _splitMode = enabled;
       if (enabled && _splitMemberIds.isEmpty) {
-        final selfId = members.any((m) => m.id == active.membershipId)
-            ? active.membershipId
-            : (members.isNotEmpty ? members.first.id : active.membershipId);
-        _addSplitRow(selfId, initialAmount: _mpesaAmtCtrl.text.trim());
-        final peer = members.where((m) => m.id != selfId).firstOrNull;
-        if (peer != null) {
-          _addSplitRow(peer.id, initialAmount: '0');
+        // Never auto-pick a random peer — only pre-select the signed-in member so the user
+        // picks exact members from the full Chama roster checklist below!
+        if (members.any((m) => m.id == active.membershipId)) {
+          _addSplitRow(active.membershipId, initialAmount: _mpesaAmtCtrl.text.trim());
         }
+      }
+    });
+  }
+
+  void _toggleSplitMemberSelection(String membershipId, bool selected) {
+    setState(() {
+      if (selected) {
+        _addSplitRow(membershipId);
+      } else {
+        _splitMemberIds.remove(membershipId);
+        _splitControllers.remove(membershipId)?.dispose();
       }
     });
   }
@@ -956,88 +964,108 @@ class _QuickActionsScreenState extends ConsumerState<QuickActionsScreen> {
                               ? Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Gap(6),
+                                    const Gap(8),
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
-                                          'Member Allocations',
+                                          'Select Members (${_splitMemberIds.length} chosen)',
                                           style: textTheme.labelMedium?.copyWith(
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
-                                        TextButton(
-                                          style: TextButton.styleFrom(
-                                            visualDensity: VisualDensity.compact,
+                                        if (_splitMemberIds.length > 1)
+                                          TextButton(
+                                            style: TextButton.styleFrom(
+                                              visualDensity: VisualDensity.compact,
+                                            ),
+                                            onPressed: _distributeTotalEqually,
+                                            child: const Text('Split Equally'),
                                           ),
-                                          onPressed: _distributeTotalEqually,
-                                          child: const Text('Split Equally'),
-                                        ),
                                       ],
                                     ),
-                                    for (final memId in _splitMemberIds) ...[
-                                      Padding(
-                                        padding: const EdgeInsets.only(bottom: 8),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              flex: 3,
-                                              child: Text(
-                                                members
-                                                        .where((m) => m.id == memId)
-                                                        .map((m) => m.fullName)
-                                                        .firstOrNull ??
-                                                    'Member',
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 13.5,
-                                                ),
-                                              ),
-                                            ),
-                                            const Gap(8),
-                                            Expanded(
-                                              flex: 2,
-                                              child: TextField(
-                                                controller: _splitControllers[memId],
-                                                keyboardType: TextInputType.number,
-                                                decoration: InputDecoration(
-                                                  isDense: true,
-                                                  labelText: active.currency,
-                                                ),
-                                              ),
-                                            ),
-                                            if (_splitMemberIds.length > 1)
-                                              IconButton(
-                                                icon: const Icon(Icons.close_rounded, size: 18),
-                                                onPressed: () {
-                                                  setState(() {
-                                                    _splitMemberIds.remove(memId);
-                                                    _splitControllers.remove(memId)?.dispose();
-                                                  });
-                                                },
-                                              ),
-                                          ],
-                                        ),
+                                    const Gap(6),
+                                    Container(
+                                      constraints: const BoxConstraints(maxHeight: 280),
+                                      decoration: BoxDecoration(
+                                        color: colorScheme.surfaceContainerLow,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: colorScheme.outlineVariant),
                                       ),
-                                    ],
-                                    if (members.any((m) => !_splitMemberIds.contains(m.id)))
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 6,
-                                        children: [
-                                          for (final m in members.where(
-                                            (m) => !_splitMemberIds.contains(m.id),
-                                          ))
-                                            ActionChip(
-                                              avatar: const Icon(Icons.add_rounded, size: 15),
-                                              label: Text(m.fullName.split(' ').first),
-                                              onPressed: () => setState(
-                                                () => _addSplitRow(m.id, initialAmount: '0'),
-                                              ),
+                                      child: ListView.separated(
+                                        shrinkWrap: true,
+                                        itemCount: members.length,
+                                        separatorBuilder: (_, _) =>
+                                            Divider(height: 1, color: colorScheme.outlineVariant),
+                                        itemBuilder: (_, idx) {
+                                          final m = members[idx];
+                                          final isSelected = _splitMemberIds.contains(m.id);
+                                          final isSelf = m.id == active.membershipId;
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 6,
                                             ),
-                                        ],
+                                            child: Row(
+                                              children: [
+                                                Checkbox(
+                                                  value: isSelected,
+                                                  onChanged: (v) =>
+                                                      _toggleSplitMemberSelection(m.id, v ?? false),
+                                                ),
+                                                Expanded(
+                                                  child: InkWell(
+                                                    onTap: () => _toggleSplitMemberSelection(
+                                                      m.id,
+                                                      !isSelected,
+                                                    ),
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text(
+                                                          isSelf
+                                                              ? '${m.fullName} (You)'
+                                                              : m.fullName,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          style: const TextStyle(
+                                                            fontWeight: FontWeight.w700,
+                                                            fontSize: 13.5,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          m.role,
+                                                          style: TextStyle(
+                                                            fontSize: 11.5,
+                                                            color: colorScheme.onSurfaceVariant,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (isSelected) ...[
+                                                  const Gap(8),
+                                                  SizedBox(
+                                                    width: 108,
+                                                    child: TextField(
+                                                      controller: _splitControllers[m.id],
+                                                      keyboardType: TextInputType.number,
+                                                      decoration: InputDecoration(
+                                                        isDense: true,
+                                                        labelText: active.currency,
+                                                        hintText: '1000',
+                                                        fillColor:
+                                                            colorScheme.surfaceContainerLowest,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          );
+                                        },
                                       ),
+                                    ),
                                   ],
                                 )
                               : const SizedBox.shrink(),

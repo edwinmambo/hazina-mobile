@@ -8,6 +8,7 @@ import 'package:flutter_starter/core/database/app_database.dart';
 import 'package:flutter_starter/core/network/dio_client.dart';
 import 'package:flutter_starter/core/storage/prefs_provider.dart';
 import 'package:flutter_starter/core/utils/connectivity_provider.dart';
+import 'package:flutter_starter/core/utils/formatters.dart';
 import 'package:flutter_starter/features/setup/presentation/chama_onboarding_settings_screen.dart';
 import 'package:flutter_starter/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,9 @@ void main() {
   testWidgets('redirects unauthenticated users to Hazina Login screen with demo role chips', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     final prefs = _MockPrefs();
     final dio = _MockDio();
     final db = AppDatabase(NativeDatabase.memory());
@@ -45,7 +49,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Hazina'), findsOneWidget);
-    expect(find.text('Sign in to your Chama'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Create Free Account'), findsOneWidget);
+    expect(find.text('Sign In with Email or Phone'), findsOneWidget);
+
+    // Expand Quick Demo Accounts and verify role chips appear
+    await tester.ensureVisible(find.text('Quick Demo Accounts'));
+    await tester.tap(find.text('Quick Demo Accounts'));
+    await tester.pumpAndSettle();
     expect(find.text('Otieno · TREASURER'), findsOneWidget);
     expect(find.text('Brian · Asst CHAIR'), findsOneWidget);
 
@@ -115,7 +126,7 @@ void main() {
           memberName: 'Kamau Njoroge',
           category: 'MONTHLY_DUES',
           amount: '5000.00',
-          periodMonth: '2026-12',
+          periodMonth: currentPeriodMonth(),
           paymentMethod: 'CASH',
           paidAt: DateTime.utc(2026, 12, 28),
           syncStatus: const Value('pending'),
@@ -321,31 +332,35 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Set Up Your Chama'), findsOneWidget);
+
+      // Step 1: Enter Chama Name and continue to Step 2 (Contribution Pots)
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Chama Name'),
+        'Kilimani Builders Chama',
+      );
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      // Step 2: Verify unlimited frequency presets & Custom schedule builder
       expect(find.text('Thrice / Month'), findsOneWidget);
       expect(find.text('Half-Yearly'), findsOneWidget);
       expect(find.text('Yearly'), findsOneWidget);
       expect(find.text('Ad-Hoc'), findsOneWidget);
       expect(find.text('Custom...'), findsOneWidget);
 
-      // Fill generic Chama name while top card is visible
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Chama Name'),
-        'Kilimani Builders Chama',
-      );
-
-      // Tap Custom... and verify custom interval builder animates open
       await tester.ensureVisible(find.text('Custom...'));
       await tester.tap(find.text('Custom...'));
       await tester.pumpAndSettle();
       expect(find.text('Custom Schedule Pattern'), findsOneWidget);
 
-      // Scroll to Save Chama Setup and save offline
-      await tester.scrollUntilVisible(
-        find.text('Save Chama Setup'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Save Chama Setup'));
+      // Step 2 -> Step 3 -> Step 4 (Review & Create)
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      // Create Chama offline from Step 4 Review screen
+      await tester.tap(find.text('Create Chama'));
       await tester.pumpAndSettle();
 
       expect(find.text('Kilimani Builders Chama is Ready!'), findsOneWidget);

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_starter/core/network/dio_client.dart';
+import 'package:flutter_starter/core/storage/prefs_provider.dart';
 import 'package:flutter_starter/core/sync/sync_controller.dart';
 import 'package:flutter_starter/core/sync/sync_models.dart';
 import 'package:flutter_starter/features/auth/presentation/auth_controller.dart';
@@ -439,6 +441,13 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: () => unawaited(ref.read(authControllerProvider.notifier).logout()),
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Sign Out'),
+          ),
+        ),
+        const Gap(18),
+        Center(
+          child: Text(
+            'Hazina v1.6.0 · Server: ${Uri.tryParse(resolveApiBaseUrl(ref.watch(sharedPreferencesProvider).getString(TokenStorageKeys.customApiUrl)))?.host ?? 'local'}',
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
         ),
       ],

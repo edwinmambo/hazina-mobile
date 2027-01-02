@@ -239,7 +239,9 @@ class SyncController extends _$SyncController {
     try {
       await _flushPendingOutbox();
       if (!ref.mounted) return;
-      await refreshGroupCaches(activeGroup);
+      final effectiveGroup =
+          ref.read(authControllerProvider).activeMembership?.groupId ?? activeGroup;
+      await refreshGroupCaches(effectiveGroup);
       if (!ref.mounted) return;
       state = SyncState(
         lastSyncedAt: DateTime.now(),
@@ -269,6 +271,7 @@ class SyncController extends _$SyncController {
           if (op.entityType == 'GROUP_CREATE' && res.data is Map<String, dynamic>) {
             final created = res.data as Map<String, dynamic>;
             final serverId = created['id'] as String?;
+            await db.deleteLocalGroup(op.localEntityId);
             await ref.read(authControllerProvider.notifier).refreshMemberships();
             if (serverId != null && serverId.isNotEmpty) {
               await ref.read(authControllerProvider.notifier).selectGroup(serverId);

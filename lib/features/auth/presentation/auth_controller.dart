@@ -120,6 +120,51 @@ class AuthController extends _$AuthController {
     }
   }
 
+  Future<bool> signInWithGoogle({
+    String? idToken,
+    String? email,
+    String? fullName,
+    String? phone,
+    String? inviteCode,
+  }) async {
+    state = state.copyWith(isBusy: true, clearError: true);
+    try {
+      final dio = ref.read(dioClientProvider);
+      final res = await dio.post<Map<String, dynamic>>(
+        '/auth/google',
+        data: {
+          if (idToken != null && idToken.trim().isNotEmpty) 'idToken': idToken.trim(),
+          if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+          if (fullName != null && fullName.trim().isNotEmpty) 'fullName': fullName.trim(),
+          if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+          if (inviteCode != null && inviteCode.trim().isNotEmpty) 'inviteCode': inviteCode.trim(),
+        },
+      );
+      if (!ref.mounted) return false;
+      final data = res.data;
+      if (data == null) {
+        state = state.copyWith(isBusy: false, errorMessage: 'Empty server response');
+        return false;
+      }
+      await _persistAuthResponse(data);
+      return true;
+    } on DioException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isBusy: false,
+        errorMessage: _extractErrorMessage(e, 'Google sign-in failed — check server connection'),
+      );
+      return false;
+    } on Object {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isBusy: false,
+        errorMessage: 'Could not reach Hazina server for Google sign-in',
+      );
+      return false;
+    }
+  }
+
   Future<void> selectGroup(String groupId) async {
     state = state.copyWith(activeGroupId: groupId);
     final prefs = ref.read(sharedPreferencesProvider);
